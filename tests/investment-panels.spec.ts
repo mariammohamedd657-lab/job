@@ -33,13 +33,11 @@ test("editable targets, independent monthly results, scenario dropdown and reset
  await inv.locator('[data-investment-quantity="removed"]').fill("0");
  await inv.locator('[data-investment-quantity="averageRevenue"]').click();await inv.locator('[data-investment-quantity="averageRevenue"]').fill("500");
  await inv.locator('[data-investment-quantity="averageProfit"]').click();await inv.locator('[data-investment-quantity="averageProfit"]').fill("200");
- await expect(inv.locator('[data-investment-quantity="tb:Revenue"]')).toHaveValue("10");
+ await expect(inv.getByRole("button",{name:"Required extra closes",exact:true}).locator("..")).toContainText("10");
  await expect(inv.locator('[data-investment-quantity="gain-profit"]')).toHaveValue("2000");
  await expect(inv.locator('[data-investment-quantity="cash-gain"]')).toHaveValue("1000");
  await expect(inv.getByRole("combobox",{name:"Required scenario calculation"})).toBeVisible();
  await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
- await inv.getByRole("combobox",{name:"Expected performance calculation"}).click();
- await inv.getByRole("option",{name:"Expected extra buyers",exact:true}).click();
  await inv.locator('[data-investment-quantity="expectedBuyers"]').fill("15");
  await expect(inv.locator('[data-investment-quantity="gain-profit"]')).toHaveValue("3000");
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
