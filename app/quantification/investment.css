@@ -5,3 +5,6 @@
 
 /* Shared solver result values occupy the existing result position. */
 .inv-result-head{display:flex;align-items:center;gap:8px;position:relative;padding-right:34px;min-height:48px;color:var(--inv-accent)}.inv-result-head .inv-header{flex:1;min-width:0;padding-right:0;width:auto}.inv-result-head .q-arrow{position:absolute;right:12px;pointer-events:none}.inv-result-head .inv-unit{flex-shrink:0}.inv-result-value{font:inherit;font-weight:500;font-variant-numeric:tabular-nums;min-width:0;width:100px;max-width:35%;padding:2px 0;color:var(--inv-accent);border:1px solid transparent;background:transparent;text-align:right;appearance:textfield;-moz-appearance:textfield}.inv-result-value::-webkit-inner-spin-button,.inv-result-value::-webkit-outer-spin-button{appearance:none;margin:0}.inv-result-value::placeholder{color:var(--inv-accent);opacity:.85}.inv-result-value:focus{border-color:#555;border-radius:5px;outline:none}.inv-result .inv-header>.inv-result-value{margin-left:auto}.inv-result-head .inv-header:focus-visible{outline:2px solid var(--inv-accent);outline-offset:-2px}
+
+/* Numbers now: distinct pastel peach, with existing warning colors preserved. */
+.inv-numbers{--inv-accent:#F3C5A6}.inv-numbers .inv-result-block:not(.inv-red):not(.inv-yellow){--inv-accent:#F3C5A6}

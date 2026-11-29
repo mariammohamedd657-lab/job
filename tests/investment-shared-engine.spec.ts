@@ -80,7 +80,7 @@ test("browser: identical historical buyer amounts transfer in both directions",a
  const historical=page.locator('[data-financial-impact="F7"] input[data-quantity="fin:average-revenue-buyer"]').first();
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- const shared=inv.locator('[data-investment-quantity="averageRevenue"]');
+ const shared=page.locator('.inv-numbers [data-investment-quantity="averageRevenue"]');
  await historical.fill("500");
  await expect(shared).toHaveValue("500");
  await expect(shared).toHaveAttribute("data-shared-historical-quantity","fin:average-revenue-buyer");
@@ -122,8 +122,8 @@ test("browser: average profit panel has three routes and shares profit with sale
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- const panel=inv.locator("[data-deal-profit-panel]");
- const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
+ const panel=page.locator(".inv-numbers [data-deal-profit-panel]");
+ const field=(key:string)=>["expectedBuyers","gain-profit"].includes(key)?inv.locator('[data-investment-quantity="'+key+'"]'):panel.locator('[data-investment-quantity="'+key+'"]');
  await expect(panel.getByRole("button",{name:"Direct amount",exact:true})).toHaveCount(0);
  await expect(inv.getByLabel("Average profit per buyer",{exact:true})).toHaveCount(0);
  await field("deal-revenue").fill("10000");
@@ -178,7 +178,12 @@ test("average revenue shares historical and profit equations, with midpoint only
 });
 test("browser: revenue panel position, direct entry, two routes and shared profit quantities",async({page})=>{
  await page.goto("/quantification");
- const inv=page.locator(".inv-investment"),rev=inv.locator("[data-deal-revenue-panel]"),profit=inv.locator("[data-deal-profit-panel]");
+ const inv=page.locator(".inv-investment"),numbers=page.locator(".inv-numbers"),rev=numbers.locator("[data-deal-revenue-panel]"),profit=numbers.locator("[data-deal-profit-panel]");
+ await expect(numbers.getByRole("heading",{name:"Numbers now",exact:true})).toBeVisible();
+ expect(await numbers.evaluate(e=>[e.previousElementSibling?.classList.contains("inv-target"),e.nextElementSibling?.classList.contains("inv-investment")])).toEqual([true,true]);
+ await expect(inv.locator("[data-deal-revenue-panel], [data-deal-profit-panel]")).toHaveCount(0);
+ await expect(page.locator("[data-deal-revenue-panel]")).toHaveCount(1);
+ await expect(page.locator("[data-deal-profit-panel]")).toHaveCount(1);
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  const field=(key:string)=>rev.locator('[data-investment-quantity="'+key+'"]');
  const pfield=(key:string)=>profit.locator('[data-investment-quantity="'+key+'"]');
@@ -219,8 +224,8 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
 
 test("browser: payback and ROI targets live in Target, and closes replace the old sales rectangle",async({page})=>{
  await page.goto("/quantification");
- const target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
- const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
+ const target=page.locator(".inv-target"),inv=page.locator(".inv-investment"),numbers=page.locator(".inv-numbers");
+ const field=(key:string)=>(["averageRevenue","averageProfit"].includes(key)?numbers:inv).locator('[data-investment-quantity="'+key+'"]');
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
  await target.locator('[data-investment-quantity="target:Revenue:change"]').fill("5000");
  await target.locator('[data-investment-quantity="target:Revenue:deadline"]').fill("12");
