@@ -173,7 +173,8 @@ test("average revenue shares historical and profit equations, with midpoint only
  expect(solveDealProfit({dealLow:"5000",dealHigh:"15000",averageRevenue:"20000"}).errors.length).toBeGreaterThan(0);
  expect(resolved(solveDealProfit({dealTotalRevenue:"0",dealCloses:"0"}),"averageRevenue")).toBeUndefined();
  expect(resolved(solveDealProfit({dealTotalRevenue:"0",dealCloses:"50"}),"averageRevenue")).toBe(0);
- expect(resolved(solveDealProfit({dealTotalRevenue:"55000",dealLow:"5000",dealHigh:"15000"}),"dealCloses")).toBeUndefined();
+ const partial=solveDealProfit({dealTotalRevenue:"55000",dealLow:"5000",dealHigh:"15000"});
+ expect(resolved(partial,"dealCloses")).toBeUndefined();expect(resolved(partial,"dealTotalRevenue")).toBe(55000);
 });
 test("browser: revenue panel position, direct entry, two routes and shared profit quantities",async({page})=>{
  await page.goto("/quantification");
@@ -202,6 +203,11 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
  await inv.getByRole("option",{name:"AED",exact:true}).click();
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
+ // Reset clears investment-local facts, not shared historical entries.
+ await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","calculated");
+ await rev.getByRole("button",{name:"Total closes",exact:true}).click();
+ await field("dealTotalRevenue").fill("");await field("dealCloses").fill("");
+ await rev.getByRole("button",{name:"Deal size range",exact:true}).click();
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","estimated");
  await rev.getByRole("button",{name:"Average revenue per deal",exact:true}).click();

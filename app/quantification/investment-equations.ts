@@ -50,7 +50,7 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
   labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes",dealTotalRevenue:"Total revenue from sales",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
   signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
   actualIntegerKeys:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
-  extraFields:["dealLow","dealHigh"],
+  extraFields:["dealLow","dealHigh","dealTotalRevenue","dealTotalProfit","dealCloses"],
   subsets:[{population:"dealHigh",member:"dealLow",label:"Lowest deal size cannot exceed highest deal size"},{population:"averageRevenue",member:"dealLow",label:"Average revenue cannot be below the lowest deal size"},{population:"dealHigh",member:"averageRevenue",label:"Average revenue cannot exceed the highest deal size"}]
  };
  const actual=graph(raw,facts,relations,opts);
