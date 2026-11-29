@@ -17,14 +17,14 @@ const positive=(result:string,difference:string,label:string):Relation=>({keys:[
  derive:(v,key)=>key===result?Math.max(0,v[difference]):v[result]>0?v[result]:undefined,
  valid:v=>close(v[result],Math.max(0,v[difference]))});
 const p=(a:string,b:string,c:string,f=1)=>product(a,b,c,f,a+" = "+b+" × "+c+(f===.01?" ÷ 100":""));
-type GraphOptions={labels?:Record<string,string>;actualIntegerKeys?:string[];signed?:string[];rates?:string[];unboundedRates?:string[];positiveParts?:{result:string;difference:string}[];denominators?:{rate:string;denominator:string}[];subsets?:{population:string;member:string;label:string}[];extraFields?:string[];bounds?:boolean};
+type GraphOptions={estimatedKeys?:string[];labels?:Record<string,string>;actualIntegerKeys?:string[];signed?:string[];rates?:string[];unboundedRates?:string[];positiveParts?:{result:string;difference:string}[];denominators?:{rate:string;denominator:string}[];subsets?:{population:string;member:string;label:string}[];extraFields?:string[];bounds?:boolean};
 function graph(raw:Values,facts:Record<string,Num>,relations:Relation[],options:GraphOptions={}):Result{
  const keys=new Set([...relations.flatMap(r=>r.keys),...Object.keys(facts),...(options.extraFields??[])]);
  const figures:Figures={};
  for(const key of keys){if(raw[key]?.trim())figures[key]=raw[key];if(facts[key]!==undefined)figures[key]=String(facts[key]);}
  const additional:AdditionalEquations={
   fields:[...keys].map(key=>({key,label:options.labels?.[key]??key,unit:options.rates?.includes(key)||options.unboundedRates?.includes(key)?"%":"Units"})),
-  relations,signedKeys:options.signed,unboundedRateKeys:options.unboundedRates,integerKeys:options.actualIntegerKeys,actualIntegerKeys:options.actualIntegerKeys,
+  relations,estimatedKeys:options.estimatedKeys,signedKeys:options.signed,unboundedRateKeys:options.unboundedRates,integerKeys:options.actualIntegerKeys,actualIntegerKeys:options.actualIntegerKeys,
   positiveParts:options.positiveParts,undefinedRates:options.denominators,
   populationLinks:options.subsets?.map(x=>({...x,kind:"subset" as const})),
   inferZeros:v=>relations.flatMap(r=>{
@@ -38,17 +38,30 @@ function graph(raw:Values,facts:Record<string,Num>,relations:Relation[],options:
  return solve(config,figures,additional,{includeBounds:options.bounds??Object.keys(figures).length>0});
 }
 
-// All three routes remain active regardless of the selected display tab.
+// The profit and revenue panels use one graph and one set of inputs.
 export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
- return graph(raw,facts,[
+ const relations=[
   product("averageProfit","averageRevenue","dealMargin",.01,"Average profit per deal = average revenue per deal × profit margin ÷ 100"),
   linear("Average profit per deal = average revenue per deal − average direct cost per deal",{averageProfit:1,averageRevenue:-1,dealCost:1}),
-  product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × total closes")
- ],{
-  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes"},
+  product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × total closes"),
+  product("dealTotalRevenue","averageRevenue","dealCloses",1,"Total revenue from sales = average revenue per deal × total closes")
+ ];
+ const opts:GraphOptions={
+  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes",dealTotalRevenue:"Total revenue from sales",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
   signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
-  actualIntegerKeys:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}]
- });
+  actualIntegerKeys:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
+  extraFields:["dealLow","dealHigh"],
+  subsets:[{population:"dealHigh",member:"dealLow",label:"Lowest deal size cannot exceed highest deal size"},{population:"averageRevenue",member:"dealLow",label:"Average revenue cannot be below the lowest deal size"},{population:"dealHigh",member:"averageRevenue",label:"Average revenue cannot exceed the highest deal size"}]
+ };
+ const actual=graph(raw,facts,relations,opts);
+ // The midpoint is a fallback estimate, not an identity between real deal
+ // extrema and the actual average. Never force actual historical counts to
+ // match an approximate average. The real historical route takes priority.
+ const low=resolved(actual,"dealLow"),high=resolved(actual,"dealHigh");
+ if(actual.errors.length||resolved(actual,"averageRevenue")!==undefined||low===undefined||high===undefined)return actual;
+ const noCount=resolved(actual,"dealCloses")===undefined;
+ const estimateRelations=noCount&&(resolved(actual,"dealTotalRevenue")!==undefined||resolved(actual,"dealTotalProfit")!==undefined)?relations.filter(r=>!r.keys.includes("dealCloses")):relations;
+ return graph(raw,facts,[...estimateRelations,linear("Estimated average revenue per deal = midpoint of deal size range",{averageRevenue:2,dealLow:-1,dealHigh:-1})],{...opts,estimatedKeys:["averageRevenue"]});
 }
 
 export function solveInvestmentExpected(raw:Values,pool:Num,conversion:Num,averageProfit:Num){
