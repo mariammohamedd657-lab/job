@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,resolved} from "../app/quantification/investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
@@ -88,4 +88,68 @@ test("browser: identical historical buyer amounts transfer in both directions",a
  await expect(historical).toHaveValue("750");
  await shared.fill("");
  await expect(historical).toHaveValue("");
+});
+
+test("average profit per deal: every forward and reverse route shares the same solver",()=>{
+ const cases:[Record<string,string>,string,number][]=[
+ [{averageRevenue:"10000",dealMargin:"40"},"averageProfit",4000],
+ [{averageProfit:"4000",averageRevenue:"10000"},"dealMargin",40],
+ [{averageProfit:"4000",dealMargin:"40"},"averageRevenue",10000],
+ [{averageRevenue:"10000",dealCost:"6000"},"averageProfit",4000],
+ [{averageProfit:"4000",averageRevenue:"10000"},"dealCost",6000],
+ [{averageProfit:"4000",dealCost:"6000"},"averageRevenue",10000],
+ [{dealTotalProfit:"200000",dealCloses:"50"},"averageProfit",4000],
+ [{averageProfit:"4000",dealCloses:"50"},"dealTotalProfit",200000],
+ [{dealTotalProfit:"200000",averageProfit:"4000"},"dealCloses",50]
+ ];
+ for(const [raw,key,value] of cases){
+  const r=solveDealProfit(raw);
+  expect(r.errors,JSON.stringify(raw)).toEqual([]);
+  expect(resolved(r,key)).toBeCloseTo(value);
+ }
+ const chain=solveDealProfit({dealTotalProfit:"200000",dealCloses:"50",dealMargin:"40"});
+ expect(resolved(chain,"averageRevenue")).toBe(10000);
+ expect(resolved(chain,"dealCost")).toBe(6000);
+ expect(solveDealProfit({averageProfit:"4000",averageRevenue:"10000",dealCost:"7000"}).errors.length).toBeGreaterThan(0);
+ expect(resolved(solveDealProfit({dealTotalProfit:"0",dealCloses:"0"}),"averageProfit")).toBeUndefined();
+ expect(resolved(solveDealProfit({averageRevenue:"10000",dealMargin:"0"}),"averageProfit")).toBe(0);
+ expect(resolved(solveDealProfit({averageRevenue:"100",dealCost:"150"}),"averageProfit")).toBe(-50);
+ expect(solveDealProfit({dealCloses:"1.5"}).errors.length).toBeGreaterThan(0);
+ expect(solveDealProfit({averageRevenue:"10000"}).bounds?.averageProfit?.max).toBe(10000);
+ expect(resolved(solveDealProfit({averageProfit:"0"}),"averageProfit")).toBe(0);
+});
+test("browser: average profit panel has three routes and shares profit with sales",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ await inv.getByRole("button",{name:"Expand all",exact:true}).click();
+ const panel=inv.locator("[data-deal-profit-panel]");
+ const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
+ await expect(panel.getByRole("button",{name:"Direct amount",exact:true})).toHaveCount(0);
+ await expect(inv.getByLabel("Average profit per buyer",{exact:true})).toHaveCount(0);
+ await field("deal-revenue").fill("10000");
+ await field("dealMargin").fill("40");
+ expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
+ await panel.getByRole("button",{name:"Cost per deal",exact:true}).click();
+ await expect(field("dealCost")).toHaveValue("6000");
+ await panel.getByRole("button",{name:"Total closes",exact:true}).click();
+ await field("dealCloses").fill("50");
+ await expect(field("dealTotalProfit")).toHaveValue("200000");
+ await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
+ await field("expectedBuyers").fill("10");
+ await expect(field("gain-profit")).toHaveValue("40000");
+ await inv.getByRole("combobox",{name:"Money saved and gained period",exact:true}).click();
+ await inv.getByRole("option",{name:"Yearly",exact:true}).click();
+ expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
+ await expect(field("dealCloses")).toHaveValue("50");
+ await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
+ await inv.getByRole("option",{name:"USD",exact:true}).click();
+ expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBeCloseTo(4000/3.6725,3);
+ await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
+ await inv.getByRole("option",{name:"AED",exact:true}).click();
+ expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
+ await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
+ await field("averageProfit").click();await field("averageProfit").fill("4000");await field("averageProfit").blur();
+ await inv.getByRole("button",{name:"Expand all",exact:true}).click();
+ await expect(field("dealTotalProfit")).toHaveValue("200000");
+ await expect(field("averageProfit")).toHaveAttribute("data-quantity-source","manual");
 });

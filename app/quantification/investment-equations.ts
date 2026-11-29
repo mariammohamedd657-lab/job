@@ -17,14 +17,14 @@ const positive=(result:string,difference:string,label:string):Relation=>({keys:[
  derive:(v,key)=>key===result?Math.max(0,v[difference]):v[result]>0?v[result]:undefined,
  valid:v=>close(v[result],Math.max(0,v[difference]))});
 const p=(a:string,b:string,c:string,f=1)=>product(a,b,c,f,a+" = "+b+" × "+c+(f===.01?" ÷ 100":""));
-type GraphOptions={signed?:string[];rates?:string[];unboundedRates?:string[];positiveParts?:{result:string;difference:string}[];denominators?:{rate:string;denominator:string}[];subsets?:{population:string;member:string;label:string}[];extraFields?:string[];bounds?:boolean};
+type GraphOptions={labels?:Record<string,string>;actualIntegerKeys?:string[];signed?:string[];rates?:string[];unboundedRates?:string[];positiveParts?:{result:string;difference:string}[];denominators?:{rate:string;denominator:string}[];subsets?:{population:string;member:string;label:string}[];extraFields?:string[];bounds?:boolean};
 function graph(raw:Values,facts:Record<string,Num>,relations:Relation[],options:GraphOptions={}):Result{
  const keys=new Set([...relations.flatMap(r=>r.keys),...Object.keys(facts),...(options.extraFields??[])]);
  const figures:Figures={};
  for(const key of keys){if(raw[key]?.trim())figures[key]=raw[key];if(facts[key]!==undefined)figures[key]=String(facts[key]);}
  const additional:AdditionalEquations={
-  fields:[...keys].map(key=>({key,label:key,unit:options.rates?.includes(key)||options.unboundedRates?.includes(key)?"%":"Units"})),
-  relations,signedKeys:options.signed,unboundedRateKeys:options.unboundedRates,
+  fields:[...keys].map(key=>({key,label:options.labels?.[key]??key,unit:options.rates?.includes(key)||options.unboundedRates?.includes(key)?"%":"Units"})),
+  relations,signedKeys:options.signed,unboundedRateKeys:options.unboundedRates,integerKeys:options.actualIntegerKeys,actualIntegerKeys:options.actualIntegerKeys,
   positiveParts:options.positiveParts,undefinedRates:options.denominators,
   populationLinks:options.subsets?.map(x=>({...x,kind:"subset" as const})),
   inferZeros:v=>relations.flatMap(r=>{
@@ -38,11 +38,24 @@ function graph(raw:Values,facts:Record<string,Num>,relations:Relation[],options:
  return solve(config,figures,additional,{includeBounds:options.bounds??Object.keys(figures).length>0});
 }
 
+// All three routes remain active regardless of the selected display tab.
+export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
+ return graph(raw,facts,[
+  product("averageProfit","averageRevenue","dealMargin",.01,"Average profit per deal = average revenue per deal × profit margin ÷ 100"),
+  linear("Average profit per deal = average revenue per deal − average direct cost per deal",{averageProfit:1,averageRevenue:-1,dealCost:1}),
+  product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × total closes")
+ ],{
+  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes"},
+  signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
+  actualIntegerKeys:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}]
+ });
+}
+
 export function solveInvestmentExpected(raw:Values,pool:Num,conversion:Num,averageProfit:Num){
  const input:Values={expectedRate:raw.expectedRate??"",expectedRecovered:raw.expectedRecovered??"",expectedBuyers:raw.expectedBuyers??"",expectedProfit:raw.expectedProfit??""};
  const r=graph(input,{pool,conversion,averageProfit},[
   p("expectedRecovered","pool","expectedRate",.01),p("expectedBuyers","expectedRecovered","conversion",.01),p("expectedProfit","expectedBuyers","averageProfit")
- ],{rates:["expectedRate","conversion"],subsets:[{population:"pool",member:"expectedRecovered",label:"Recovered opportunities cannot exceed lost opportunities"}]});
+ ],{signed:["averageProfit","expectedProfit"],rates:["expectedRate","conversion"],subsets:[{population:"pool",member:"expectedRecovered",label:"Recovered opportunities cannot exceed lost opportunities"}]});
  return {pool:resolved(r,"pool"),conversion:resolved(r,"conversion"),averageProfit:resolved(r,"averageProfit"),rate:resolved(r,"expectedRate"),recovered:resolved(r,"expectedRecovered"),buyers:resolved(r,"expectedBuyers"),profit:resolved(r,"expectedProfit"),errors:r.errors,result:r};
 }
 
@@ -76,7 +89,7 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  ];
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
- const opts:GraphOptions={signed:["saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
+ const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
  const input={...raw};
  // Optional additions default to zero, but when a direct result or reverse
  // constraint determines them, that determination takes precedence.
