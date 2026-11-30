@@ -534,3 +534,36 @@ test("browser: all six primary targets, periods, currency and independent soluti
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(original);
 });
+
+test("current conversion rates and actual funnel counts use one independent solver in both directions",()=>{
+ const sf={averageRevenue:5000,averageCost:3000,averageProfit:2000};
+ const a=solveInvestmentCore({currentLeads:"1000",currentQualified:"400",currentBookings:"200",currentAttendance:"160",currentCloses:"50"},facts,false,true,sf);
+ expect(a.errors).toEqual([]);
+ for(const [key,value] of Object.entries({leadQualified:40,qualifiedBooking:50,bookingAttendance:80,attendanceClose:31.25,leadClose:5,qualifiedClose:12.5,bookingClose:25}))expect(resolved(a,key),key).toBeCloseTo(value);
+ const b=solveInvestmentCore({currentCloses:"50",leadQualified:"40",qualifiedBooking:"50",bookingAttendance:"80",attendanceClose:"31.25"},facts,false,true,sf);
+ expect(b.errors).toEqual([]);
+ expect(resolved(b,"currentLeads")).toBeCloseTo(1000);expect(resolved(b,"leadClose")).toBeCloseTo(5);
+ const c=solveInvestmentCore({currentLeads:"0",currentQualified:"0"},facts,false,true,sf);
+ expect(resolved(c,"leadQualified")).toBeUndefined();
+ const d=solveInvestmentCore({currentLeads:"1000",currentQualified:"400",leadQualified:"50",running:"1000"},facts,false,true,sf);
+ expect(d.errors.length).toBeGreaterThan(0);expect(resolved(d,"leadQualified")).toBeUndefined();
+ expect(resolved(d,"monthlyCost")).toBeCloseTo(1000);
+});
+test("browser: supporting comparisons calculate historical rates from the current funnel",async({page})=>{
+ test.setTimeout(90000);
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ for(const [name,value] of [["Current leads","1000"],["Current qualified leads","400"],["Current bookings","200"],["Current attendance","160"],["Current closes","50"]])await now.getByLabel(name,{exact:true}).fill(value);
+ await now.getByRole("button",{name:"Current conversion rates",exact:true}).click();
+ await expect(now.locator('[data-investment-quantity="now:leadClose"]')).toHaveValue("5");
+ await target.getByRole("checkbox",{name:"Closes",exact:true}).check();
+ await target.getByLabel("Target closes",{exact:true}).fill("70");
+ await target.getByRole("button",{name:"Method",exact:true}).click();
+ await expect(target.locator('[data-investment-quantity="method:Buyers:leads"]')).toHaveValue("400");
+ await inv.getByLabel("Extra leads value",{exact:true}).fill("300");
+ await inv.getByLabel("Extra closes value",{exact:true}).fill("25");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toContainText("Falls short by 100 leads");
+ await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above target by 5 closes");
+});
