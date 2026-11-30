@@ -232,7 +232,7 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await expect(target.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveValue("12");
  await expect(inv.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveCount(0);
  await target.getByRole("spinbutton",{name:"Target payback period",exact:true}).fill("8");
- await expect(target.getByRole("spinbutton",{name:"Monthly gain needed after payments",exact:true})).toHaveValue("10500");
+ await expect(target.getByRole("spinbutton",{name:"Final extra monthly profit needed",exact:true})).toHaveValue("10500");
  await target.getByRole("checkbox",{name:"Target ROI",exact:true}).check();
  await target.getByRole("spinbutton",{name:"Target return on investment",exact:true}).fill("25");
  await expect(inv.getByRole("spinbutton",{name:"Target return on investment",exact:true})).toHaveCount(0);
