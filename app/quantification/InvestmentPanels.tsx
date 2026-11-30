@@ -120,7 +120,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  // scoped registry entry, not a second manual fact. Never write a hypothetical
  // scenario result back to historical data. Period-normalized opportunity counts
  // remain read transfers until their measurement scope is explicitly verified.
- const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:!targets["Buyers"].conflict&&(sameSalesPopulation||historicalCurrent("Buyers")===undefined)?targets["Buyers"].current:undefined};
+ const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:!targets["Buyers"].conflict?targets["Buyers"].current:undefined};
  const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:n("period")===undefined?target?.deadline:undefined,profit:undefined,currentCosts:baseline.blocked.has("currentCosts")||targets["Monthly costs"].conflict?undefined:targets["Monthly costs"].current,invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
  const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";for(const stage of solutionStages)coreRaw[stage.current]=raw[currentStageStore(stage.current)]??"";for(const key of ["averageRevenue","averageCost","averageProfit"])delete coreRaw[key];
  const core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
@@ -181,12 +181,12 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const costUnits=["Hours","Employees","Hours","Leads","Subscriptions","Tasks"];
  const categories=[["staffing","Staffing costs"],["overtime","Overtime costs"],["marketing","Paid lead costs"],["software","Software subscription costs"],["outsourcing","Outsourcing costs"],["otherCosts","Other costs"]];
  const methodIds=["now:sales-process",...targetNames.map(x=>"method:"+x),"method:payback","method:roi","now:rates","now:costs","now:breakdown",...categories.map(x=>"now:category:"+x[0]),...targetNames.filter(x=>x!=="Monthly costs").map(x=>"now:current:"+x)];
- const graphField=(label:string,scope:string,key:string,unit:string,r:Result,factor=1,alias?:string,fallback?:Num)=>{
+ const graphField=(label:string,scope:string,key:string,unit:string,r:Result,factor=1,alias?:string,fallback?:Num,locked=false)=>{
   const store=alias??scope+":"+key;
-  const manual=read(raw[store]),value=manual??resolved(r,key)??fallback;
+  const manual=read(raw[store]),value=locked?resolved(r,key)??fallback:manual??resolved(r,key)??fallback;
   const bounds=r.bounds?.[key],blocked=r.blocked.has(key);
   const hint=bounds&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min/factor):"",bounds.max!==undefined?"Max: "+fmt(bounds.max/factor):""].filter(Boolean).join(" · "):"";
-  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} className={manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
+  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={locked?"transferred":manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} readOnly={locked} className={locked?"inv-locked":manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
  };
  const graphErrors=(r:Result)=>r.errors.length>0?<div className="inv-warning inv-red" role="alert">{r.errors.map(x=><p key={x}>{x}</p>)}</div>:null;
  const methodBox=(id:string,body:ReactNode)=> <div className="inv-method">{section(id,"Method",body,false)}</div>;
@@ -214,7 +214,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  };
  const nowSalesProcess=()=>{
   const factor=monthlyFactor(nowPeriods["Buyers"]??"Monthly");
-  return <div className="inv-now-group">{section("now:sales-process","Current sales process",<><div className="inv-target-period">{dropdown("Current sales process period",targetPeriods,nowPeriods["Buyers"]??"Monthly",x=>setNowPeriods(old=>({...old,Buyers:x as TargetPeriod})))}</div>{solutionStages.map(stage=>graphField("Current "+stage.label,"now",stage.current,stage.unit,core,factor,currentStageStore(stage.current),stage.current==="currentCloses"?targets["Buyers"].current:undefined))}</>,false)}</div>;
+  return <div className="inv-now-group">{section("now:sales-process","Current sales process",<><div className="inv-target-period">{dropdown("Current sales process period",targetPeriods,nowPeriods["Buyers"]??"Monthly",x=>setNowPeriods(old=>({...old,Buyers:x as TargetPeriod})))}</div>{solutionStages.map(stage=>graphField("Current "+stage.label,"now",stage.current,stage.unit,core,factor,currentStageStore(stage.current),stage.current==="currentCloses"?targets["Buyers"].current:undefined,stage.current==="currentCloses"&&historicalCurrent("Buyers")!==undefined))}</>,false)}</div>;
  };
  const nowCosts=()=>{
   const id="now:costs",factor=monthlyFactor(costPeriod),key=targetKey("Monthly costs","current"),value=targets["Monthly costs"].current;
@@ -233,7 +233,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const name="Extra "+stage.label,afterLabel=stage.label.charAt(0).toUpperCase()+stage.label.slice(1)+" after solution";
   const current=v(stage.current),after=v(stage.after),extra=v(stage.key),previous=solutionStages[index-1];
   const rate="rate" in stage?v(stage.rate):undefined,previousAfter=previous?v(previous.after):undefined;
-  const calculation=<><div>{afterLabel} − Current {stage.label} = {name}</div><div>{fmt(after)} − {fmt(current)} = {fmt(extra)} {stage.unit}</div>{"rate" in stage&&<><hr/><div>{previous.label.charAt(0).toUpperCase()+previous.label.slice(1)} after solution × {newRateNames[index]} ÷ 100 = {afterLabel}</div><div>{fmt(previousAfter)} × {fmt(rate)} ÷ 100 = {fmt(after)} {stage.unit}</div><div>{newRateNames[index]} = {afterLabel} ÷ {previous.label} after solution × 100</div><div>{fmt(after)} ÷ {fmt(previousAfter)} × 100 = {fmt(rate)}%</div></>}</>;
+  const calculation=<><div>{afterLabel} − Current {stage.label} = {name}</div><div>{fmt(after)} − {fmt(current)} = {fmt(extra)} {stage.unit}</div>{"rate" in stage&&<><hr/><div>{previous.label.charAt(0).toUpperCase()+previous.label.slice(1)} after solution × {newRateNames[index]} ÷ 100 = {afterLabel}</div><div>{fmt(previousAfter)} × {fmt(rate)} ÷ 100 = {fmt(after)} {stage.unit}</div><div>{newRateNames[index]} = {afterLabel} ÷ {previous.label} after solution × 100</div><div>{previousAfter===0?"The conversion rate is undefined when "+previous.label+" after solution is zero.":fmt(after)+" ÷ "+fmt(previousAfter)+" × 100 = "+fmt(rate)+"%"}</div></>}</>;
   return solutionResult(stage.key,name,stage.unit,calculation,<>{solutionInput(afterLabel,stage.after,stage.unit)}{"rate" in stage&&solutionInput(newRateNames[index],stage.rate,"%")}</>);
  };
  const resultIds=[...methodIds,"payback","upfront","monthly","total","averageRevenue","averageProfit","dealCost","shortage",...solutionStages.map(x=>x.key)];

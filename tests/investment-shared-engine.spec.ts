@@ -379,3 +379,18 @@ test("browser: simplified operational panels share current quantities and reveal
  await expect(inv.getByText("600 − 400 = 200 Leads",{exact:true})).toBeVisible();
  await expect(inv.getByText("1,000 × 60 ÷ 100 = 600 Leads",{exact:true})).toBeVisible();
 });
+
+test("browser: the current sales process reuses the existing current closes quantity and period",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ const current=now.locator('[data-investment-quantity="target:Buyers:current"]');
+ await expect(current).toHaveCount(1);
+ await current.fill("50");
+ await inv.getByRole("button",{name:"Extra closes",exact:true}).click();
+ await inv.getByLabel("Closes after solution",{exact:true}).fill("75");
+ await expect.poll(async()=>Number((await inv.getByLabel("Extra closes value",{exact:true}).inputValue()).replaceAll(",",""))).toBe(25);
+ await expect(inv.getByLabel("Current closes",{exact:true})).toHaveCount(0);
+ await current.fill("60");
+ await expect.poll(async()=>Number((await inv.getByLabel("Extra closes value",{exact:true}).inputValue()).replaceAll(",",""))).toBe(15);
+});
