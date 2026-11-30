@@ -332,3 +332,18 @@ test("browser: financial headings and non-expandable result rectangles use the a
  await expect(inv.getByRole("button",{name:"Maximum cash shortage",exact:true})).toBeVisible();
  await expect(inv.getByRole("button",{name:"Implementation period",exact:true})).toBeVisible();
 });
+
+test("browser: revenue, extra close costs and ROI are standalone editable results",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ await inv.getByRole("button",{name:"Expand all",exact:true}).click();
+ for(const name of ["Extra monthly revenue","Extra monthly costs of extra closes","Return on investment (ROI)"]){
+  await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
+  await expect(inv.getByRole("button",{name,exact:true})).toHaveCount(0);
+ }
+ await expect(inv.getByLabel("Extra monthly closes",{exact:true})).toHaveCount(0);
+ await expect(inv.getByText("Automatically calculated using Extra closes and Average cost per deal.",{exact:true})).toHaveCount(0);
+ await expect(inv.locator('[data-investment-quantity="roi-gain"],[data-investment-quantity="roi-investment"]')).toHaveCount(0);
+ await expect(inv.getByLabel("Extra closes value",{exact:true})).toBeVisible();
+ await expect(inv.getByLabel("Total payments value",{exact:true})).toBeVisible();
+});
