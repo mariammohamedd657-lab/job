@@ -90,10 +90,10 @@ test("requested pastel headings and compact agent headers across all problems", 
     await card.getByRole("button", { name: /^Expand/ }).click();
     await expect(card.locator(".selection-heading, .confirmed-problem")).toHaveCount(0);
     await expect(card.locator(".problem-content > .discovery-divider + .impact-columns")).toBeVisible();
-    await expect(card.locator(".impact-tone-operational")).toHaveCSS("color", "rgb(245, 230, 163)");
-    await expect(card.locator(".impact-tone-operational")).toHaveCSS("background-color", "rgba(245, 230, 163, 0.08)");
-    await expect(card.locator(".impact-tone-financial")).toHaveCSS("color", "rgb(174, 203, 244)");
-    await expect(card.locator(".impact-tone-financial")).toHaveCSS("background-color", "rgba(174, 203, 244, 0.08)");
+    await expect(card.locator(".impact-tone-operational")).toHaveCSS("color", "rgb(240, 217, 133)");
+    await expect(card.locator(".impact-tone-operational")).toHaveCSS("background-color", "rgba(240, 217, 133, 0.08)");
+    await expect(card.locator(".impact-tone-financial")).toHaveCSS("color", "rgb(170, 203, 242)");
+    await expect(card.locator(".impact-tone-financial")).toHaveCSS("background-color", "rgba(170, 203, 242, 0.08)");
     await expect(card.getByRole("heading", { name: "Solution", exact: true })).toHaveCSS("color", "rgb(183, 223, 190)");
     for (const header of await card.locator(".agent-header").all()) {
       await expect(header.locator("h3")).toHaveCSS("color", "rgb(183, 223, 190)");
@@ -105,11 +105,11 @@ test("requested pastel headings and compact agent headers across all problems", 
       await expect(heading).toHaveCSS("color", "rgb(244, 244, 244)");
     }
     for (const heading of await card.locator(".outcome-tone-operational").all()) {
-      await expect(heading).toHaveCSS("color", "rgb(245, 230, 163)");
+      await expect(heading).toHaveCSS("color", "rgb(240, 217, 133)");
       await expect(heading).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     }
     for (const heading of await card.locator(".outcome-tone-financial").all()) {
-      await expect(heading).toHaveCSS("color", "rgb(174, 203, 244)");
+      await expect(heading).toHaveCSS("color", "rgb(170, 203, 242)");
       await expect(heading).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     }
     await card.getByRole("button", { name: /^Collapse/ }).click();
@@ -1515,7 +1515,7 @@ test("every card displays exact approved explanations in order in both viewing m
       for (const kind of ["operational","financial"] as const) {
         const panel = entry.locator("details").filter({has: page.locator("summary", {hasText: "How it produces " + kind + " outcomes"})});
         const heading = panel.locator("summary > span");
-        await expect(heading).toHaveCSS("color", kind === "operational" ? "rgb(245, 230, 163)" : "rgb(174, 203, 244)");
+        await expect(heading).toHaveCSS("color", kind === "operational" ? "rgb(240, 217, 133)" : "rgb(170, 203, 242)");
         await expect(heading).toHaveCSS("color", await entry.locator(".outcome-heading > .outcome-tone-" + kind).evaluate(el => getComputedStyle(el).color));
         await panel.locator("summary").click();
         await expect(panel.locator(".explanation")).toHaveCount(0);

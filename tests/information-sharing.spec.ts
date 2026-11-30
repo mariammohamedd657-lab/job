@@ -38,7 +38,7 @@ test("all 43 impact assignments use the same problem values and respect attribut
  }
  expect(count).toBe(43);
 });
-test("missed calls and outside-hours calls do not impose a unique-lead count ceiling",()=>{
+test("missed and unanswered calls bound the distinct affected lead subset without equating populations",()=>{
  for(const id of ["problem-1","problem-2"]){
   const c=config(id),eq=operationalEquations(panels(id));
   const screenshot=solve(c,{affected:"100",[unique]:"67",[pending]:"7"},eq);
@@ -51,15 +51,15 @@ test("missed calls and outside-hours calls do not impose a unique-lead count cei
   const shared=solve(c,{total:"80",unaffected:"13",[pending]:"7",[lost]:"60"},eq);
   expect(shared.errors).toEqual([]);
   expect(shared.values.affected).toBe(67);
-  expect(shared.values[unique]).toBeUndefined();
-  expect(shared.values[recovered]).toBeUndefined();
+  expect(shared.values[unique]).toBe(67);
+  expect(shared.values[recovered]).toBe(0);
   const reverse=solve(c,{total:"67",[unique]:"67"},eq);
-  expect(reverse.values.affected).toBeUndefined();expect(reverse.values.unaffected).toBeUndefined();
+  expect(reverse.values.affected).toBe(67);expect(reverse.values.unaffected).toBe(0);
   const ambiguous=solve(c,{affected:"67"},eq);
   expect(ambiguous.values[unique]).toBeUndefined();
   expect(ambiguous.values[lost]).toBeUndefined();
   const conflict=solve(c,{affected:"66",[unique]:"67",months:"2"},eq);
-  expect(conflict.errors).toEqual([]);
+  expect(conflict.errors.length).toBeGreaterThan(0);
   expect(conflict.values.months).toBe(2);
   expect(conflict.values.affected).toBe(66);expect(conflict.values[unique]).toBe(67);
   const changed=solve(c,{total:"80",unaffected:"12",[pending]:"7",[lost]:"60"},eq);
@@ -100,7 +100,7 @@ test("logical population links transfer values across visible inputs and recalcu
  const panel=page.locator(".op-impact-card");
  const op=(key:string)=>panel.locator('input[data-quantity="'+key+'"]');
  await op(pending).fill("7");await op(lost).fill("60");
- await expect(op(unique)).toHaveValue("");await expect(op(recovered)).toHaveValue("");
+ await expect(op(unique)).toHaveValue("67");await expect(op(recovered)).toHaveValue("0");
  await expect(affected).toHaveValue("67");await expect(field("Frequency","affected")).toHaveValue("67");
  await unaffected.fill("12");
  await expect(op(unique)).toHaveValue("");await expect(op(recovered)).toHaveValue("");
@@ -108,7 +108,7 @@ test("logical population links transfer values across visible inputs and recalcu
  await expect(op(recovered)).toHaveValue("0");
  await unaffected.fill("");
  await total.fill("67");
- await expect(affected).toHaveValue("");await expect(unaffected).toHaveValue("");
+ await expect(affected).toHaveValue("67");await expect(unaffected).toHaveValue("0");
  await panel.locator(".op-impact-toggle").click();
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
  await page.getByRole("link",{name:"Quantification"}).click();
@@ -184,7 +184,7 @@ test("independent finite lead-population oracle with explicitly known unique lea
     const groups=new Map<string,number[][]>();
     for(const model of models){const k=model.filter((_,j)=>mask&(1<<j)).join(",");const group=groups.get(k)??[];group.push(model);groups.set(k,group);}
     for(const group of groups.values()){
-     const raw:Record<string,string>={affected:"1",[unique]:String(population)};
+     const raw:Record<string,string>={affected:String(Math.max(1,population)),[unique]:String(population)};
      keys.forEach((key,j)=>{if(mask&(1<<j))raw[key]=String(group[0][j]);});
      // Zero population is incompatible with positive primary impact, not with a call event.
      const result=solve(c,raw,e,{includeBounds:true});

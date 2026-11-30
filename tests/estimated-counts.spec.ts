@@ -111,7 +111,7 @@ test("fractional operational estimates appear in actual editable browser fields 
  await expect(base("affected")).toHaveValue("51.6");await expect(base("unaffected")).toHaveValue("77.4");
  await expect(op("affected")).toHaveValue("51.6");
  await op(rate).fill("40");await expect(op(lost)).toHaveValue("20.64");
- await expect(panel.locator(".op-result")).toContainText("Estimated");
+ await expect(op(lost)).toHaveAttribute("data-amount-evidence","estimated");
  await expect(panel.locator(".op-result-row strong")).toHaveText("20.64");
  await op(pending).fill("7");await expect(op(recovered)).toHaveValue("23.96");
  await expect(op(lost)).toBeEditable();

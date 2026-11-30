@@ -235,7 +235,9 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await expect(target.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveValue("12");
  await expect(inv.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveCount(0);
  await target.getByRole("spinbutton",{name:"Target payback period",exact:true}).fill("8");
- await expect(target.getByRole("spinbutton",{name:"Final extra monthly profit needed",exact:true})).toHaveValue("10500");
+ const requiredProfit=target.getByRole("spinbutton",{name:"Final extra monthly profit needed",exact:true});
+ await expect(requiredProfit).toHaveCount(2);
+ for(const field of await requiredProfit.all())await expect(field).toHaveValue("10500");
  await target.getByRole("checkbox",{name:"Target ROI",exact:true}).check();
  await target.getByRole("spinbutton",{name:"Target return on investment",exact:true}).fill("25");
  await expect(inv.getByRole("spinbutton",{name:"Target return on investment",exact:true})).toHaveCount(0);
@@ -494,4 +496,41 @@ test("browser: target-only inferred closes do not populate Numbers now or expect
  await target.getByLabel("Target closes",{exact:true}).fill("60");
  await expect(inv.getByLabel("Closes after solution",{exact:true})).toHaveValue("75");
  await expect(now.getByLabel("Current closes",{exact:true})).toHaveValue("");
+});
+
+test("browser: all six primary targets, periods, currency and independent solution figures",async({page})=>{
+ test.setTimeout(90000);
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await now.getByLabel("Current closes",{exact:true}).fill("50");
+ const fill=async(scope:typeof now,key:string,value:string)=>{await scope.locator('[data-investment-quantity="'+key+'"]:visible').first().fill(value);};
+ await fill(now,"averageRevenue","5000");await fill(now,"averageProfit","2000");
+ await fill(now,"target:Revenue:current","250000");await fill(now,"target:Profit from sales:current","100000");
+ await fill(now,"target:Monthly costs:current","50000");
+ await fill(inv,"otherUpfront","16500");await fill(inv,"running","15000");await fill(inv,"period","12");
+ await fill(inv,"solutionCloses","25");await fill(inv,"businessCostsAfter","40000");
+ for(const name of ["Revenue","Profit from sales","Operating costs","Closes","Target payback period","Target ROI"])await target.getByRole("checkbox",{name,exact:true}).check();
+ const select=async(scope:typeof now,label:string,option:string)=>{await scope.getByRole("combobox",{name:label,exact:true}).click();await scope.getByRole("option",{name:option,exact:true}).click();};
+ await select(target,"Revenue period","Yearly");
+ await fill(target,"target:Revenue:target","4200000");await fill(target,"target:Profit from sales:target","160000");
+ await fill(target,"target:Monthly costs:target","45000");await fill(target,"target:Buyers:target","70");
+ await fill(target,"targetPayback","4");await fill(target,"roiTarget","200");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
+ const note=(key:string)=>inv.locator('[data-comparison-for="'+key+'"] .inv-comparison-comment').first();
+ for(const [key,message] of [["salesRevenue","Above target by 25,000 AED"],["profit","Falls short by 10,000 AED"],["businessCostsAfter","Below target by 5,000 AED"],["solutionCloses","Above target by 5 closes"],["payback","Earlier than target by 1 month"]])await expect(note(key)).toHaveText(message);
+ await expect(note("roi")).toContainText("Falls short by 41.1765 percentage points");
+ const values=async()=>Promise.all(["solutionCloses","salesRevenue","profit","businessCostsAfter","gain","net","roi"].map(key=>inv.locator('[data-investment-quantity="'+key+'"]:visible').first().inputValue()));
+ const original=await values();
+ for(const [period,amount] of [["Daily",350000*12/365],["Weekly",350000*12/52],["Monthly",350000],["Yearly",4200000]] as const){
+  await select(target,"Revenue period",period);await fill(target,"target:Revenue:target",String(amount));
+  await expect(note("salesRevenue")).toHaveText("Above target by 25,000 AED");
+  expect(await values()).toEqual(original);
+ }
+ await select(inv,"Investment currency","USD");
+ await expect(note("salesRevenue")).toContainText("USD");await expect(note("solutionCloses")).toHaveText("Above target by 5 closes");
+ await select(inv,"Investment currency","AED");expect(await values()).toEqual(original);
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
+ await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(original);
 });
