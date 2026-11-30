@@ -45,3 +45,26 @@ test("potential revenue is calculated in the selected editable website field",as
  await field("potential-buyers").fill("30");await expect(field("potential-revenue")).toHaveValue("15000");
  await field("potential-buyers").fill("");await expect(field("potential-revenue")).toHaveValue("");
 });
+
+test("three-factor invoice routes retain nonzero results and do not infer unknown factors as zero",()=>{
+ for(const c of configs.filter(c=>c.id==="problem-22"||c.id==="problem-23")){
+  const e=financialEquations(c,{fields:[],relations:[]});
+  const fixtures:Figures[]=[
+   {"fin:pending-unpaid":"20000","fin:expected-unrecoverable":"25"},
+   {"fin:pending-invoices":"100","fin:expected-invoice-rate":"20","fin:average-expected-unrecoverable":"250"}
+  ];
+  for(const raw of fixtures){
+   const r=solve(c,raw,e,{includeBounds:true});
+   expect(r.errors).toEqual([]);
+   expect(r.values["fin:estimated-invoice-loss"]).toBeCloseTo(5000);
+  }
+  const partial=solve(c,{"fin:estimated-invoice-loss":"5000"},e,{includeBounds:true});
+  expect(partial.errors).toEqual([]);
+  expect(partial.values["fin:pending-invoices"]).toBeUndefined();
+  expect(partial.values["fin:expected-invoice-rate"]).toBeUndefined();
+  expect(partial.values["fin:average-expected-unrecoverable"]).toBeUndefined();
+  const reverse=solve(c,{"fin:estimated-invoice-loss":"5000","fin:pending-invoices":"100","fin:expected-invoice-rate":"20"},e,{includeBounds:true});
+  expect(reverse.errors).toEqual([]);
+  expect(reverse.values["fin:average-expected-unrecoverable"]).toBeCloseTo(250);
+ }
+});

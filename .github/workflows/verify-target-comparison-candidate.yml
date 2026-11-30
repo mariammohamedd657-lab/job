@@ -1,0 +1,24 @@
+name: Verify final menu dismissal regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [verification/target-comparison-final]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a4e5784afc3d0565c8dc5d4956a2fbe75148748f
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- tests/quantification.spec.ts -g "custom problem menu renders" --reporter=list

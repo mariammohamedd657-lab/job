@@ -2,7 +2,24 @@ import {test,expect} from "@playwright/test";
 import {targetValues,finance,packages,editTarget,expectedValues,paymentFinance,solveExpectedValues,monthlyFactor} from "../app/quantification/investment-model";
 test("target calculations work in reverse",()=>{expect(targetValues("Buyers",{current:"50",target:"456"},undefined).change).toBe(406);expect(targetValues("Buyers",{target:"456",rate:"812"},undefined).current).toBeCloseTo(50);expect(targetValues("Monthly costs",{current:"1000",rate:"20"},undefined).target).toBe(800)});
 test("investment math uses full period and launch delay",()=>{const f=finance(110250,16650,5,1,1624000,-16650,0,200000,0);expect(f.total).toBe(193500);expect(f.payback).toBeCloseTo(1.07895,4);expect(f.gain).toBe(1607350);expect(packages.Growth.setup+12*packages.Growth.monthly).toBe(150000);expect(finance(100,10,5,1,0,-10,0,0,0).noPayback).toBe(true);expect(finance(100,undefined,5,1,0,undefined,0,0,0).total).toBeUndefined()});
-test("target and investment panels appear with twelve results",async({page})=>{await page.goto("/quantification");await expect(page.locator(".inv-target")).toBeVisible();await expect(page.locator(".inv-result")).toHaveCount(12);await page.locator(".inv-target").getByRole("checkbox",{name:"Buyers",exact:true}).check();await page.getByRole("spinbutton",{name:"Current buyers",exact:true}).fill("50");await page.getByRole("spinbutton",{name:"Target buyers",exact:true}).fill("456");await expect(page.getByRole("spinbutton",{name:"Increase needed",exact:true})).toHaveValue("406");await expect(page.getByRole("spinbutton",{name:"Increase rate needed",exact:true})).toHaveValue("812");await page.getByRole("button",{name:"Growth",exact:true}).click();await expect(page.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("110250");await page.getByRole("button",{name:"Expand all",exact:true}).click();await expect(page.locator(".inv-result > .inv-result-head > .inv-header[aria-expanded=true]")).toHaveCount(9);await page.getByRole("button",{name:"Collapse all",exact:true}).click();await expect(page.locator(".inv-result > .inv-result-head > .inv-header[aria-expanded=false]")).toHaveCount(9)});
+test("approved target, Numbers now and investment results are available with consistent current closes",async({page})=>{
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await expect(target).toBeVisible();await expect(now).toBeVisible();await expect(inv).toBeVisible();
+ for(const name of ["Extra leads","Extra qualified leads","Extra bookings","Extra attendance","Extra closes","Extra monthly delivery costs","Total new operating costs","Operating costs removed","Extra monthly revenue from closes only","Extra monthly profit from closes only","Extra monthly profit from closes and operating costs saved","Final extra monthly profit","Final extra profit","Return on investment (ROI)"])await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
+ await target.getByRole("checkbox",{name:"Closes",exact:true}).check();
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await now.getByRole("spinbutton",{name:"Current closes",exact:true}).fill("50");
+ await target.getByRole("spinbutton",{name:"Target closes",exact:true}).fill("456");
+ await expect(target.getByRole("spinbutton",{name:"Increase needed",exact:true})).toHaveValue("406");
+ await expect(target.getByRole("spinbutton",{name:"Increase rate needed",exact:true})).toHaveValue("812");
+ await inv.getByRole("button",{name:"Growth",exact:true}).click();
+ await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("110250");
+ await inv.getByRole("button",{name:"Expand all",exact:true}).click();
+ for(const name of ["Package","Extra leads","Extra qualified leads","Extra bookings","Extra attendance","Extra closes","Payback period","Maximum cash shortage","Implementation period"])await expect(inv.getByRole("button",{name,exact:true})).toHaveAttribute("aria-expanded","true");
+ await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
+ for(const name of ["Package","Extra leads","Extra qualified leads","Extra bookings","Extra attendance","Extra closes","Payback period","Maximum cash shortage","Implementation period"])await expect(inv.getByRole("button",{name,exact:true})).toHaveAttribute("aria-expanded","false");
+});
 
 test("editing target increase or percentage replaces obsolete goal across all targets",()=>{
  for(const name of ["Revenue","Profit from sales","Monthly costs","Buyers"] as const){
@@ -20,26 +37,32 @@ test("monthly results do not require a deadline",()=>{
  expect(expectedValues("Expected extra buyers",{expectedBuyers:"10"},undefined,undefined,200).profit).toBe(2000);
  expect(expectedValues("Expected extra monthly profit from sales",{expectedProfit:"3000"},undefined,undefined,undefined).profit).toBe(3000);
 });
-test("editable targets, independent monthly results, scenario dropdown and reset",async({page})=>{
+test("editable targets, independent monthly results, comparison toggle and reset",async({page})=>{
  await page.goto("/quantification");
- const target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
  const field=(key:string)=>target.locator('[data-investment-quantity="target:Revenue:'+key+'"]');
- await field("current").fill("10000");await field("target").fill("12000");await expect(field("change")).toHaveValue("2000");
+ await now.locator('[data-investment-quantity="target:Revenue:current"]').fill("10000");
+ await field("target").fill("12000");await expect(field("change")).toHaveValue("2000");
  await field("change").fill("4000");await expect(field("target")).toHaveValue("14000");await expect(field("rate")).toHaveValue("40");
  await field("rate").fill("50");await expect(field("target")).toHaveValue("15000");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  await inv.locator('[data-investment-quantity="running"]').fill("1000");
  await inv.locator('[data-investment-quantity="removed"]').fill("0");
- await inv.locator('[data-investment-quantity="averageRevenue"]').click();await inv.locator('[data-investment-quantity="averageRevenue"]').fill("500");
- await inv.locator('[data-investment-quantity="averageProfit"]').click();await inv.locator('[data-investment-quantity="averageProfit"]').fill("200");
- await expect(inv.getByRole("button",{name:"Required extra closes",exact:true}).locator("..")).toContainText("10");
- await expect(inv.locator('[data-investment-quantity="gain-profit"]')).toHaveValue("2000");
- await expect(inv.locator('[data-investment-quantity="cash-gain"]')).toHaveValue("1000");
- await expect(inv.getByRole("combobox",{name:"Required scenario calculation"})).toBeVisible();
- await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
- await inv.locator('[data-investment-quantity="expectedBuyers"]').fill("15");
- await expect(inv.locator('[data-investment-quantity="gain-profit"]')).toHaveValue("3000");
+ await now.locator('[data-investment-quantity="averageRevenue"]:visible').first().fill("500");
+ await now.locator('[data-investment-quantity="averageProfit"]:visible').first().fill("200");
+ await target.getByRole("button",{name:"Method",exact:true}).click();
+ await expect(target.locator('[data-investment-quantity="method:Revenue:closes"]')).toHaveValue("10");
+ await expect(inv.locator('[data-investment-quantity="solutionCloses"]')).toHaveValue("");
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Insufficient information");
+ await inv.locator('[data-investment-quantity="solutionCloses"]').fill("15");
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
+ await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Above target by 2,500 AED");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
+ await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
  await expect(field("target")).toHaveValue("");await expect(inv.locator('[data-investment-quantity="running"]')).toHaveValue("");
  await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("73500");
@@ -66,39 +89,39 @@ test("expected routes support reverse calculation, chaining and conflicting manu
  expect(solveExpectedValues({expectedBuyers:"20",expectedProfit:"1000"},undefined,undefined,100).errors.length).toBeGreaterThan(0);
  expect(solveExpectedValues({expectedRate:"150"},100,25,100).errors.length).toBeGreaterThan(0);
 });
-test("approved investment layout preserves controls and converts currency and period without losing inputs",async({page})=>{
+test("approved investment layout preserves controls and converts currency and target periods without losing inputs",async({page})=>{
  await page.goto("/quantification");
- const inv=page.locator(".inv-investment");
+ const inv=page.locator(".inv-investment"),target=page.locator(".inv-target"),now=page.locator(".inv-numbers");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
- const select=async(label:string,option:string)=>{
-  await inv.getByRole("combobox",{name:label,exact:true}).click();
-  await inv.getByRole("option",{name:option,exact:true}).click();
+ const select=async(scope:typeof inv,label:string,option:string)=>{
+  await scope.getByRole("combobox",{name:label,exact:true}).click();
+  await scope.getByRole("option",{name:option,exact:true}).click();
  };
  await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("73500");
- await field("otherUpfront").fill("5000");
- await field("running").fill("16650");
- await field("period").fill("12");
- await field("removed").fill("20000");
- await expect(field("gain-saved")).toHaveValue("3350");
- await select("Money saved and gained period","Yearly");
- await expect(field("removed")).toHaveValue("240000");
- await expect(field("gain-saved")).toHaveValue("40200");
- await select("Money saved and gained period","Daily");
- expect(Number(await field("removed").inputValue())).toBeCloseTo(20000/monthlyFactor("Daily"));
- await select("Money saved and gained period","Weekly");
- expect(Number(await field("removed").inputValue())).toBeCloseTo(20000/monthlyFactor("Weekly"));
- await select("Money saved and gained period","Monthly");
- await expect(field("removed")).toHaveValue("20000");
- await select("Investment currency","USD");
+ await field("otherUpfront").fill("5000");await field("running").fill("16650");await field("period").fill("12");await field("removed").fill("20000");
+ await field("profit").fill("0");
+ await expect(field("gain")).toHaveValue("3,350");
+ await now.locator('[data-investment-quantity="target:Monthly costs:current"]').fill("50000");
+ await target.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
+ await target.getByLabel("Target operating costs",{exact:true}).fill("30000");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ const note=inv.locator('[data-comparison-for="businessCostsAfter"]');
+ await expect(note).toHaveText("Target met");
+ const targetValue=target.getByLabel("Target operating costs",{exact:true});
+ for(const period of ["Yearly","Daily","Weekly","Monthly"] as const){
+  await select(target,"Monthly costs period",period);
+  expect(Number(await targetValue.inputValue())).toBeCloseTo(30000/monthlyFactor(period),6);
+  await expect(note).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("3,350");
+ }
+ await select(inv,"Investment currency","USD");
  expect(Number(await field("running").inputValue())).toBeCloseTo(16650/3.6725);
- await select("Investment currency","AED");
- await expect(field("running")).toHaveValue("16650");
- await expect(field("otherUpfront")).toHaveValue("5000");
+ await select(inv,"Investment currency","AED");
+ await expect(field("running")).toHaveValue("16650");await expect(field("otherUpfront")).toHaveValue("5000");
  await expect(inv.getByRole("spinbutton",{name:"Upfront payment budget (optional)",exact:true})).toBeVisible();
  await expect(inv.getByRole("spinbutton",{name:"Extra cash needed upfront",exact:true})).toBeVisible();
  await expect(inv.getByRole("button",{name:"Implementation period",exact:true})).toBeVisible();
  await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- await expect(field("removed")).toHaveValue("20000");
+ await expect(field("removed")).toHaveValue("20,000");
 });

@@ -115,6 +115,25 @@ export function rangeConsequences(equations:AlgebraEquation[],known:Record<strin
    // Fully known equations have already been checked by the original
    // validation pass with display-precision tolerance. Do not reinterpret them.
    if(equation.keys.every(k=>Number.isFinite(known[k])))continue;
+   // A product with three or more factors is not a linear sum. Handle
+   // nonnegative multi-factor bounds explicitly; never discard its monomial.
+   const multiProduct=equation.terms.find(t=>t.keys.length>2);
+   if(multiProduct){
+    const linear=equation.terms.find(t=>t.keys.length===1);
+    if(!linear||equation.terms.length!==2)continue;
+    const a=linear.keys[0],f=-multiProduct.coefficient/linear.coefficient,keys=multiProduct.keys;
+    const A=ranges.get(a)!;
+    if(f<=0||A.lo.value<0||keys.some(k=>ranges.get(k)!.lo.value<0))continue;
+    const bound=(factors:string[],edge:"lo"|"hi")=>factors.reduce((acc,k)=>multiply(acc,ranges.get(k)![edge],1),limit(f));
+    narrow(a,"lo",bound(keys,"lo"),equation.label);
+    narrow(a,"hi",bound(keys,"hi"),equation.label);
+    for(const [i,key] of keys.entries()){
+     const others=keys.filter((_,j)=>i!==j),low=bound(others,"lo"),high=bound(others,"hi");
+     if(high.value>0&&Number.isFinite(high.value))narrow(key,"lo",limit(A.lo.value/high.value,deps(A.lo,high)),equation.label);
+     if(low.value>0&&Number.isFinite(A.hi.value))narrow(key,"hi",limit(A.hi.value/low.value,deps(A.hi,low)),equation.label);
+    }
+    continue;
+   }
    const product=equation.terms.find(t=>t.keys.length===2);
    if(product){
     const linear=equation.terms.find(t=>t.keys.length===1);

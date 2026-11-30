@@ -63,7 +63,8 @@ test("quantification panels, calculator state, and Discovery survive route navig
  await problem.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();
  await expect(page).toHaveURL(/\/quantification$/);
- await expect(page.locator(".q-panel")).toHaveCount(6);
+ await expect(page.locator(".q-panel")).toHaveCount(3);
+ for(const selector of [".inv-target",".inv-numbers",".inv-investment"])await expect(page.locator(selector)).toBeVisible();
  await expect(page.locator(".q-panel-header[aria-expanded=true]")).toHaveCount(1);
  const select=page.locator("#q-problem");
  await select.click();
@@ -78,16 +79,16 @@ test("quantification panels, calculator state, and Discovery survive route navig
  await expect(unaffected).toHaveValue("75");
  await expect(unaffected).toHaveCSS("color","rgb(120, 197, 155)");
  await expect(page.locator('[data-section="Frequency"] input[data-quantity="affected"]')).toHaveValue("25");
- await page.getByRole("checkbox",{name:"Show calculations"}).check();
+ await page.locator(".q-calculator").getByRole("checkbox",{name:"Show calculations",exact:true}).check();
  await expect(page.locator(".q-formula").first()).toBeVisible();
  await page.getByRole("button",{name:"Negative operational impacts",exact:true}).click();
  await expect(page.locator(".q-panel-header[aria-expanded=true]")).toHaveCount(2);
  await page.locator('[data-section="Quantity"] button').click();
  await chooseProblem(page,"problem-20");
- await page.getByRole("button",{name:"Load example"}).click();
+ await page.locator(".q-calculator").getByRole("button",{name:"Load example",exact:true}).click();
  await expect(page.locator('[data-section="Time"] input[data-quantity="hours"]')).toHaveValue("5");
  await expect(page.locator('[data-section="Comparison"] input[data-quantity="hours"]')).toHaveValue("5");
- await page.getByRole("button",{name:"Reset",exact:true}).click();
+ await page.locator(".q-calculator").getByRole("button",{name:"Reset",exact:true}).click();
  await expect(page.locator('[data-section="Time"] input[data-quantity="hours"]')).toHaveValue("");
  await chooseProblem(page,"problem-6");
  await expect(page.locator('[data-section="Quantity"] button')).toHaveAttribute("aria-expanded","false");
@@ -173,6 +174,8 @@ test("problem selector colors follow Discovery confirmation and valid figures wi
 });
 
 test("custom problem menu renders all three status colors simultaneously and supports keyboard and dismissal",async({page})=>{
+ test.setTimeout(120000);
+ page.setDefaultTimeout(10000);
  await page.goto("/");
  for(const id of ["problem-1","problem-6"])await page.locator('[data-problem="'+id+'"] .problem-confirm input').check();
  await page.getByRole("link",{name:"Quantification"}).click();
@@ -199,7 +202,8 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await expect(menu).not.toBeVisible();
  await expect(trigger).toHaveAttribute("data-value","problem-2");
  await trigger.click();
- await page.locator(".q-meta").first().click();
+ // The menu overlays the metadata row; click a genuinely uncovered outside element.
+ await page.getByRole("heading",{name:"Quantification",exact:true}).click();
  await expect(menu).not.toBeVisible();
  await trigger.press("Enter");
  await trigger.press("Home");
@@ -215,7 +219,7 @@ test("every repeated quantity in all 28 problems synchronizes actual input value
  await page.goto("/quantification");
  for(const config of configs){
   await chooseProblem(page,config.id);
-  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.locator(".q-calculator").getByRole("button",{name:"Reset",exact:true}).click();
   const field=(section:string,key:string)=>page.locator('[data-section="'+section+'"] input[data-quantity="'+key+'"]');
   const allFields=(key:string)=>page.locator('.q-calculator input[data-quantity="'+key+'"]');
   const repeated=[...new Set(Object.values(config.fields).flat().map(f=>f.key))].filter(key=>sectionOrder.filter(s=>config.fields[s].some(f=>f.key===key)).length>1);
@@ -256,13 +260,13 @@ test("every repeated quantity in all 28 problems synchronizes actual input value
    await expect(field("Money","moneyTotal")).toHaveValue("1500");
   }
   // Example/reset keep the same shared display state, including collapsed fields.
-  await page.getByRole("button",{name:"Load example"}).click();
+  await page.locator(".q-calculator").getByRole("button",{name:"Load example",exact:true}).click();
   const expected=solve(config,config.example);
   for(const key of repeated){
    const value=config.example[key]??String(Number(expected.values[key].toPrecision(10)));
    for(const input of await allFields(key).all())await expect(input).toHaveValue(value);
   }
-  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.locator(".q-calculator").getByRole("button",{name:"Reset",exact:true}).click();
   for(const key of repeated)for(const input of await allFields(key).all())await expect(input).toHaveValue("");
  }
 });

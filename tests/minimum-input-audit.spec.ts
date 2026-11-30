@@ -266,9 +266,10 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
  await page.locator("#q-problem").click();
  await page.locator('#q-problem-options [data-value="'+c.id+'"]').click();
  await page.locator(".op-panel > button").click();
- const input=page.locator('.q-page input[type="number"]');
+ const scope=['.q-calculator','.op-panel .op-impact-fields'];
+ const input=page.locator(scope.map(s=>s+' input[type="number"][data-quantity]').join(','));
  const keyOf=async(i:number)=>(await input.nth(i).getAttribute("data-quantity"))!;
- const copies=(key:string)=>page.locator('.q-page input[type="number"][data-quantity="'+key+'"]');
+ const copies=(key:string)=>page.locator(scope.map(s=>s+' input[type="number"][data-quantity="'+key+'"]').join(','));
  const count=await input.count();
  const expectedFields=Object.values(c.fields).flat().length+panels.reduce((n,p)=>n+p.fields.length,0);
  expect(count).toBe(expectedFields);
@@ -303,10 +304,7 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
   if(derivable.has(key)){
    await expect(field).toHaveValue(expected(key));
    await expect(field).toBeEditable();
-   const row=field.locator("xpath=../..");
-   if(await field.locator("xpath=ancestor::section[contains(@class,'op-impact-card')]").count())
-    await expect(row.locator(".op-auto")).toHaveText("Automatically calculated");
-   else await expect(field).toHaveClass(/q-calculated/);
+   await expect(field).toHaveAttribute("data-quantity-source","calculated");
    // Important: delete the actual displayed derived value before typing.
    // Previously it was immediately restored, obstructing sequential entry.
    await field.click();

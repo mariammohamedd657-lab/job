@@ -21,8 +21,8 @@ test("proactive lead limits, estimated values and correction of invalid entries"
   expect(result.estimated.has(lost)).toBe(true);expect(result.estimated.has(pending)).toBe(true);
  }
  const limited=run({affected:"123",[recovered]:"78",[pending]:"7"});
- expect(limited.bounds?.[rate].max).toBe(100);
- expect(limited.bounds?.[unique].max).toBeUndefined();
+ expect(limited.bounds?.[rate].max).toBeCloseTo(38/123*100,12);
+ expect(limited.bounds?.[unique].max).toBe(123);
  const zero=run({[unique]:"123",[recovered]:"123"});
  expect(zero.values[lost]).toBe(0);expect(zero.values[pending]).toBe(0);
  const deleted=run({[unique]:"123"});
