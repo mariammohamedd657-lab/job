@@ -1,4 +1,4 @@
-name: Verify target comparison candidate
+name: Verify existing main baseline
 on:
   pull_request:
     branches: [main]
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 84b5fc07f5103f60efe807c55e4cb7f3bb923265
+          ref: f3e681cf9c23d4f187952ef4b2c9e4a52c79f63e
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
