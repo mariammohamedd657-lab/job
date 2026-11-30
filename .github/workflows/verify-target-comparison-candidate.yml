@@ -1,4 +1,4 @@
-name: Verify corrected website
+name: Verify final menu dismissal regression
 on:
   pull_request:
     branches: [main]
@@ -9,15 +9,11 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a2fc289b17bd2f1c033a26b068403f7fb904f0a6
+          ref: a4e5784afc3d0565c8dc5d4956a2fbe75148748f
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -25,4 +21,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=list --workers=2
+      - run: npm run test:e2e -- tests/quantification.spec.ts -g "custom problem menu renders" --reporter=list

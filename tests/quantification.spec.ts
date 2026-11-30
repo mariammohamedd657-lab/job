@@ -175,6 +175,7 @@ test("problem selector colors follow Discovery confirmation and valid figures wi
 
 test("custom problem menu renders all three status colors simultaneously and supports keyboard and dismissal",async({page})=>{
  test.setTimeout(120000);
+ page.setDefaultTimeout(10000);
  await page.goto("/");
  for(const id of ["problem-1","problem-6"])await page.locator('[data-problem="'+id+'"] .problem-confirm input').check();
  await page.getByRole("link",{name:"Quantification"}).click();
@@ -201,7 +202,8 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await expect(menu).not.toBeVisible();
  await expect(trigger).toHaveAttribute("data-value","problem-2");
  await trigger.click();
- await page.locator(".q-meta").first().click();
+ // The menu overlays the metadata row; click a genuinely uncovered outside element.
+ await page.getByRole("heading",{name:"Quantification",exact:true}).click();
  await expect(menu).not.toBeVisible();
  await trigger.press("Enter");
  await trigger.press("Home");
