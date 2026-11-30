@@ -5,6 +5,10 @@ import {fieldReference,canShare,instanceState} from "../app/quantification/quant
 import {registryFor,registeredPopulationRelationships} from "../app/quantification/quantity-registry";
 import {problemPairRelationships,crossPanelIdentitySpecification,populationRelationshipSpecification} from "../app/quantification/canonical-relationships";
 import {solve} from "../app/quantification/solver";
+import {problems} from "../app/discovery/data";
+import {financialContent} from "../app/quantification/step2-content";
+import {financialEquations} from "../app/quantification/financial-equations";
+import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
 test("canonical registry resolves every visible and hidden field and every registered route across all 28 problems",()=>{
  let fields=0,instances=0,routes=0,conditional=0;
  expect(configs.length).toBe(28);
@@ -61,34 +65,66 @@ test("identical explicit keys share an instance; similar or conditional measurem
  expect(instanceState(r1.instances.affected,raw,result).manualValue).toBe("25");
 });
 test("browser uses canonical field identities in all 28 problem selectors and financial routes",async({page})=>{
- test.setTimeout(120000);
- await page.goto("/quantification");
+ test.setTimeout(180000);
+ await page.goto("/");
+ for(const problem of problems){
+  const card=page.locator('[data-problem="'+problem.id+'"]');
+  await card.getByRole("button",{name:/^Expand/}).click();
+  for(const impact of problem.financialImpacts)await card.getByRole("checkbox",{name:impact.label,exact:true}).check();
+  await card.getByRole("button",{name:/^Collapse/}).click();
+ }
+ await page.getByRole("link",{name:"Quantification"}).click();
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  for(const c of configs){
   await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+c.id+'"]').click();
-  const registry=registryFor(c.id);
+  const registry=registryFor(c.id),problem=problems.find(p=>p.id===c.id)!;
+  const selected=selectedFinancialOutcomes(problem.financialImpacts.map(i=>i.id));
+  const visible=financialContent(c).filter(outcome=>selected.includes(outcome.id));
   const base=page.locator('.q-calculator input[data-quantity="affected"]').first();
   await expect(base).toHaveAttribute("data-canonical-quantity",registry.instances.affected.canonicalId);
   await expect(base).toHaveAttribute("data-quantity-instance",registry.instances.affected.instanceId);
-  const check=page.locator(".fin-card").first().getByRole("checkbox");await check.check();
-  for(const field of await page.locator(".fin-card").first().locator("input[data-quantity]").all()){
-   const key=await field.getAttribute("data-quantity");await expect(field).toHaveAttribute("data-quantity-instance",registry.instances[key!].instanceId);
-   await expect(field).toBeEditable();
+  await expect(page.locator(".fin-card")).toHaveCount(visible.length);
+  for(const outcome of visible){
+   const card=page.locator('[data-financial-impact="'+outcome.id+'"]');
+   await expect(card).toBeVisible();
+   for(const field of await card.locator("input[data-quantity]").all()){
+    const key=await field.getAttribute("data-quantity");await expect(field).toHaveAttribute("data-quantity-instance",registry.instances[key!].instanceId);
+    await expect(field).toBeEditable();
+   }
   }
-  await check.uncheck();
  }
 });
-test("canonical browser references preserve shared values and enforce new financial count domains",async({page})=>{
- await page.goto("/quantification");await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
- const card=(id:string)=>page.locator('[data-financial-impact="'+id+'"]');
- await card("F1").getByRole("checkbox").check();await card("F2").getByRole("checkbox").check();
- const count=card("F1").locator('input[data-quantity="fin:confirmed-purchases"]');
- await expect(count).toHaveAttribute("data-numerical-type","COUNT");await count.fill("12.5");await expect(count).toHaveClass(/q-invalid/);
+
+test("confirmed financial routes preserve count restrictions, shared instances and signed profit in the engine",()=>{
+ const c=configs.find(c=>c.id==="problem-1")!,e=financialEquations(c,{fields:[],relations:[]}),registry=registryFor(c.id);
+ const bad=solve(c,{"fin:confirmed-purchases":"12.5"},e);
+ expect(bad.blocked.has("fin:confirmed-purchases")).toBe(true);
+ const raw={"fin:confirmed-purchases":"12","fin:confirmed-revenue":"1200","fin:confirmed-profit":"-4500"};
+ const r=solve(c,raw,e,{includeBounds:true});
+ expect(r.errors).toEqual([]);expect(r.values["fin:confirmed-profit"]).toBe(-4500);
+ expect(r.values["fin:avoided-variable"]).toBe(5700);
+ const refs=financialContent(c).filter(o=>["F1","F2"].includes(o.id)).flatMap(o=>o.fields.filter(f=>f.key==="fin:confirmed-revenue").map(f=>fieldReference(c.id,f)));
+ expect(refs.length).toBe(2);expect(refs[0].instanceId).toBe(refs[1].instanceId);
+ for(const ref of refs)expect(instanceState(ref,raw,r).manualValue).toBe("1200");
+ expect(registry.instances["fin:confirmed-purchases"].type).toBe("COUNT");
+});
+test("canonical browser references preserve visible estimated counts and actual historical count domains",async({page})=>{
+ await page.goto("/");
+ const problem=page.locator('[data-problem="problem-1"]');
+ await problem.getByRole("button",{name:/^Expand/}).click();
+ await problem.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ const card=page.locator('[data-financial-impact="F7"]'),buyers=card.locator('input[data-quantity="fin:potential-buyers"]');
+ await buyers.fill("15.544");await expect(buyers).not.toHaveClass(/q-invalid/);
+ await expect(buyers).toHaveAttribute("data-numerical-type","EST_COUNT");
+ await card.getByRole("button",{name:"Average revenue per buyer",exact:true}).click();
+ const count=card.locator('input[data-quantity="fin:total-buyers"]');
+ await expect(count).toHaveAttribute("data-numerical-type","COUNT");
+ await count.fill("12.5");await expect(count).toHaveClass(/q-invalid/);
  await count.fill("12");await expect(count).not.toHaveClass(/q-invalid/);
- const loss=card("F1").locator('input[data-quantity="fin:confirmed-revenue"]'),copy=card("F2").locator('input[data-quantity="fin:confirmed-revenue"]');
- await loss.fill("1200");await expect(copy).toHaveValue("1200");await expect(copy).toHaveAttribute("data-quantity-instance",(await loss.getAttribute("data-quantity-instance"))!);
- await card("F2").locator('input[data-quantity="fin:confirmed-profit"]').fill("-4500");await expect(card("F2").locator(".op-result-row strong")).toHaveText("-4500");
- await card("F7").getByRole("checkbox").check();const buyers=card("F7").locator('input[data-quantity="fin:potential-buyers"]');await buyers.fill("15.544");await expect(buyers).not.toHaveClass(/q-invalid/);
+ await card.locator('input[data-quantity="fin:average-revenue-buyer"]').fill("500");
+ await expect(page.locator('.inv-numbers [data-investment-quantity="averageRevenue"]')).toHaveValue("500");
 });
 
 test("unknown scopes across all 378 problem pairs never activate sharing merely from a matching type",()=>{
