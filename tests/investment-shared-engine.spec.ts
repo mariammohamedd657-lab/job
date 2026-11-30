@@ -58,14 +58,14 @@ test("browser: cost reduction and monthly payments share values across the appro
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment"),now=page.locator(".inv-numbers");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- await now.getByLabel("Total current costs value",{exact:true}).fill("1000");
- await inv.getByLabel("Current monthly costs removed value",{exact:true}).fill("689");
+ await now.getByLabel("Total current operating costs value",{exact:true}).fill("1000");
+ await inv.getByLabel("Operating costs removed value",{exact:true}).fill("689");
  await inv.getByLabel("Total monthly payments value",{exact:true}).fill("610");
  expect(Number(await inv.locator('[data-investment-quantity="running"]').inputValue())).toBeCloseTo(610);
- expect(Number((await inv.getByLabel("Monthly costs after solution value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(311);
+ expect(Number((await inv.getByLabel("Total new operating costs value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(311);
  await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- expect(Number((await inv.getByLabel("Current monthly costs removed value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(689);
+ expect(Number((await inv.getByLabel("Operating costs removed value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(689);
 });
 
 test("browser: identical historical buyer amounts transfer in both directions",async({page})=>{
@@ -227,7 +227,7 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await field("averageProfit").click();await field("averageProfit").fill("200");
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
  await expect(inv.getByRole("button",{name:"Extra profit from sales",exact:true})).toHaveCount(0);
- await field("running").fill("1000");await inv.getByLabel("Current monthly costs removed value",{exact:true}).fill("0");
+ await field("running").fill("1000");await inv.getByLabel("Operating costs removed value",{exact:true}).fill("0");
  await target.getByRole("checkbox",{name:"Target payback period",exact:true}).check();
  await expect(target.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveValue("12");
  await expect(inv.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveCount(0);
@@ -273,7 +273,7 @@ test("browser: current values and rates moved out of Target, and required closes
  await expect(target.getByLabel("Lead-to-qualified-lead rate",{exact:true})).toHaveCount(0);
 });
 
-test("average cost per deal shares the existing deal solver and supports both directions",()=>{
+test("Average delivery cost per deal shares the existing deal solver and supports both directions",()=>{
  const cases:[Record<string,string>,string,number][]=[
   [{averageRevenue:"5000",averageProfit:"2000"},"dealCost",3000],
   [{dealTotalCost:"75000",dealCloses:"25"},"dealCost",3000],
@@ -286,12 +286,12 @@ test("average cost per deal shares the existing deal solver and supports both di
  expect(solveDealProfit({dealCost:"3000",dealTotalCost:"80000",dealCloses:"25"}).errors.length).toBeGreaterThan(0);
  expect(resolved(solveDealProfit({dealTotalCost:"0",dealCloses:"0"}),"dealCost")).toBeUndefined();
 });
-test("browser: standalone Average cost per deal uses the existing cost field and stays outside total current costs",async({page})=>{
+test("browser: standalone Average delivery cost per deal uses the existing cost field and stays outside Total current operating costs",async({page})=>{
  await page.goto("/quantification");
  const numbers=page.locator(".inv-numbers"),cost=numbers.locator("[data-deal-cost-panel]"),profit=numbers.locator("[data-deal-profit-panel]");
  await expect(cost).toHaveCount(1);
  expect(await profit.evaluate(e=>e.nextElementSibling?.hasAttribute("data-deal-cost-panel"))).toBe(true);
- await cost.getByRole("button",{name:"Average cost per deal",exact:true}).click();
+ await cost.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
  await cost.getByRole("button",{name:"Total closes",exact:true}).click();
  await cost.locator('[data-investment-quantity="dealTotalCost"]').fill("75000");
  await cost.locator('[data-investment-quantity="cost-closes"]').fill("25");
@@ -323,7 +323,7 @@ test("browser: financial headings and non-expandable result rectangles use the a
  const inv=page.locator(".inv-investment");
  const headings=await inv.locator("h5").allTextContents();
  expect(headings.filter(x=>["Payments","Costs","Money saved","Money gained","Combined profit","Financial feasibility"].includes(x))).toEqual(["Payments","Costs","Money saved","Money gained","Combined profit","Financial feasibility"]);
- for(const name of ["Extra monthly profit from extra closes","Current monthly costs removed","Extra monthly profit before payments","Extra monthly profit after monthly payments","Extra total profit after all payments"]){
+ for(const name of ["Extra monthly profit from closes only","Operating costs removed","Extra monthly profit from closes and operating costs saved","Final extra monthly profit","Final extra profit"]){
   await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
   await expect(inv.getByRole("button",{name,exact:true})).toHaveCount(0);
  }
@@ -337,12 +337,12 @@ test("browser: revenue, extra close costs and ROI are standalone editable result
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- for(const name of ["Extra monthly revenue","Extra monthly costs of extra closes","Return on investment (ROI)"]){
+ for(const name of ["Extra monthly revenue from closes only","Extra monthly delivery costs","Return on investment (ROI)"]){
   await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
   await expect(inv.getByRole("button",{name,exact:true})).toHaveCount(0);
  }
  await expect(inv.getByLabel("Extra monthly closes",{exact:true})).toHaveCount(0);
- await expect(inv.getByText("Automatically calculated using Extra closes and Average cost per deal.",{exact:true})).toHaveCount(0);
+ await expect(inv.getByText("Automatically calculated using Extra closes and Average delivery cost per deal.",{exact:true})).toHaveCount(0);
  await expect(inv.locator('[data-investment-quantity="roi-gain"],[data-investment-quantity="roi-investment"]')).toHaveCount(0);
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toBeVisible();
  await expect(inv.getByLabel("Total payments value",{exact:true})).toBeVisible();
