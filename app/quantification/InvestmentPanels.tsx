@@ -26,6 +26,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const [raw,setRaw]=useState<Values>({}),[selected,setSelected]=useState<TargetName[]>([]),[closed,setClosed]=useState<Record<string,boolean>>({}),[show,setShow]=useState(false);
  const [mode,setMode]=useState("Relevant quantities"),[pkg,setPkg]=useState<"Starter"|"Growth"|"Enterprise">("Starter"),[payment,setPayment]=useState("Ownership"),[timeline,setTimeline]=useState("Standard roadmap"),[main,setMain]=useState<TargetName>("Revenue"),[runningMode,setRunningMode]=useState("Direct amount");
  const [optional,setOptional]=useState<Record<string,boolean>>({});
+ const [comparisonView,setComparisonView]=useState("Solution results"),[compareSupporting,setCompareSupporting]=useState(true);
  const [targetPeriodsByName,setTargetPeriods]=useState<Partial<Record<TargetName,TargetPeriod>>>({});
  const [currency,setCurrency]=useState<"AED"|"USD">("AED");
  const gainPeriod:TargetPeriod="Monthly";
@@ -174,8 +175,80 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const timing=paymentFinance(v("upfront"),v("monthlyCost"),v("period"),v("launch"),profit,v("saved"),v("extras"),v("cash"),v("reserve"),n("cash-gain"));
  const financial={...timing,after:v("after"),total:v("totalPayments"),gain:v("gain"),gross:v("gross"),net:v("net"),roi:v("roi"),payback:v("upfront")===0?0:v("payback"),shortage:timing.shortage};
  const money=(v:Num,recurring=false)=>fmt(mul(v,fx/(recurring?gainFactor:1)))+" "+currency,bad=(x:Num)=>x!==undefined&&x<0;
+
+ // Comparison is read-only presentation: use the existing monthly AED values
+ // and target method results. Never write a target requirement into the solution.
+ type ComparisonStatus="met"|"miss"|"unknown";
+ type Comparison={status:ComparisonStatus;comment:string;label?:string;intermediate?:string;calculation?:string};
+ const comparing=comparisonView==="Target comparison";
+ const comparisonLabel=(name:TargetName)=>name==="Monthly costs"?"Operating costs":targetDisplay(name);
+ const compareAmount=(actual:Num,required:Num,unit:string,lower=false,label?:string):Comparison=>{
+  if(actual===undefined||required===undefined||!Number.isFinite(actual)||!Number.isFinite(required))return {status:"unknown",comment:"Insufficient information",label};
+  const delta=actual-required,eq=Math.abs(delta)<=1e-9*Math.max(1,Math.abs(actual),Math.abs(required));
+  const amount=fmt(unit==="AED"?Math.abs(delta)*fx:Math.abs(delta));
+  const suffix=unit==="AED"?currency:unit==="%"?"percentage points":unit==="Months"?(Math.abs(delta)===1?"month":"months"):unit.toLowerCase();
+  const comment=eq?(label?"Requirement met":"Target met"):unit==="Months"?(delta<0?"Earlier than target by ":"Later than target by ")+amount+" "+suffix:lower?(delta<0?"Below target by ":"Exceeds target by ")+amount+" "+suffix:(delta>0?(label?"Above requirement by ":"Above target by "):"Falls short by ")+amount+" "+suffix;
+  return {status:eq||(lower?delta<0:delta>0)?"met":"miss",comment,label};
+ };
+ const primaryComparisons=new Map<string,Comparison>();
+ const primaryNames=new Map<string,string>();
+ if(comparing){
+  for(const name of selected){
+   const t=targets[name],label=comparisonLabel(name),isCost=name==="Monthly costs",isCloses=name==="Buyers";
+   const key=isCost?"businessCostsAfter":isCloses?"solutionCloses":name==="Revenue"?"salesRevenue":"profit";
+   const invalid=t.conflict||(isCost?baseline.blocked.has("currentCosts"):currentSales.blocked.has(currentSaleKeys[name]));
+   const current=invalid?undefined:linkCurrent(name);
+   const extra=invalid?undefined:v(key);
+   const total=invalid?undefined:isCost?v(key):isCloses?v("afterCloses"):add(current,extra);
+   const useTotal=total!==undefined&&t.target!==undefined;
+   const compare=compareAmount(useTotal?total:isCost?v("removed"):extra,invalid?undefined:useTotal?t.target:t.change,isCloses?"Closes":"AED",isCost&&useTotal);
+   if(!invalid&&!isCost&&!isCloses&&useTotal){
+    compare.intermediate=(name==="Revenue"?"Total new monthly revenue":"Total new monthly profit from sales")+": "+money(total);
+    compare.calculation=fmt(mul(current,fx))+" + "+fmt(mul(extra,fx))+" = "+money(total);
+   }
+   primaryComparisons.set(key,compare);primaryNames.set(key,label);
+  }
+  if(optional.payback){
+   const required=req.conflict?undefined:req.deadline;
+   const comparison=financial.noPayback&&required!==undefined&&!core.blocked.has("payback")?{status:"miss" as const,comment:"Investment not recovered"}:compareAmount(core.blocked.has("payback")?undefined:financial.payback,required,"Months",true);
+   primaryComparisons.set("payback",comparison);primaryNames.set("payback","Payback");
+  }
+  if(optional.roi){
+   primaryComparisons.set("roi",compareAmount(financial.roi,roiTarget,"%"));primaryNames.set("roi","ROI");
+  }
+ }
+ const supportComparisons=new Map<string,Comparison[]>();
+ if(comparing&&compareSupporting){
+  const methodKeys=["leads","qualified","bookings","attendance","closes"];
+  for(const name of selected){
+   if(name==="Monthly costs")continue;
+   const method=targetMethods.get(name),route=salesRoute(name),first=targetSalesRoutes.indexOf(route as typeof targetSalesRoutes[number])-1;
+   solutionStages.forEach((stage,i)=>{
+    if(route!=="Full sales process"&&i!==first&&i!==4)return;
+    if(i===4&&name==="Buyers")return; // the primary closes comparison already covers it
+    const required=method&&!targets[name].conflict?resolved(method,methodKeys[i]):undefined;
+    const comparison=compareAmount(v(stage.key),required,stage.unit,false,comparisonLabel(name));
+    if(required!==undefined)comparison.calculation="Required extra "+stage.label+" at current conversion rates: "+fmt(required)+" "+stage.unit;
+    supportComparisons.set(stage.key,[...(supportComparisons.get(stage.key)??[]),comparison]);
+   });
+  }
+ }
+ const comparisonClass=(key:string)=>{
+  const primary=primaryComparisons.get(key),support=supportComparisons.get(key)??[];
+  const status=primary?.status??(support.some(x=>x.status==="miss")?"miss":support.some(x=>x.status==="unknown")?"unknown":support.length?"met":undefined);
+  return status?" inv-comparison-"+status:"";
+ };
+ const comparisonNotes=(key:string)=>{
+  const primary=primaryComparisons.get(key),support=supportComparisons.get(key)??[];
+  if(!primary&&!support.length)return null;
+  return <div className="inv-comparison-notes" data-comparison-for={key}>
+   {primary&&<>{primary.intermediate&&<div className="inv-comparison-detail">{primary.intermediate}</div>}<div className={"inv-comparison-comment inv-comparison-text-"+primary.status}>{primary.comment}</div>{show&&primary.calculation&&<div className="inv-comparison-detail">{primary.calculation}</div>}</>}
+   {support.map(item=><div key={item.label} className={"inv-comparison-comment inv-comparison-text-"+item.status}>{item.label}: {item.comment}{show&&item.calculation&&<div className="inv-comparison-detail">{item.calculation}</div>}</div>)}
+   {support.length>0&&<div className="inv-comparison-detail">At current conversion rates</div>}
+  </div>;
+ };
  const budgetWarning=(value:Num,key:string)=>value!==undefined&&n(key)!==undefined&&value>n(key)!?"The investment exceeds the entered budget by "+money(value-n(key)!)+".":"";
- const resultBox=(id:string,title:string,value:Num,unit:string,body:ReactNode,warning="",yellow=false,display?:string)=><div className={"inv-result-block "+(warning?(yellow?"inv-yellow":"inv-red"):"")} key={id}><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{title}</span><Arrow open={closed[id]===false}/></button>{coreAliases[id]?<InvestmentValue label={title} blocked={core.blocked.has(coreAliases[id])} display={display} value={mul(read(raw[keyFor(id)])??value,unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1)} onChange={value=>update(id,value===""?"":String(Number(value)/(unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1)))}/>:<strong>{display??fmt(mul(value,unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1))}</strong>}<span className="inv-unit">{unit==="AED"?currency:unit}</span></div><div className="inv-body" hidden={closed[id]!==false}>{body}</div></section>{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
+ const resultBox=(id:string,title:string,value:Num,unit:string,body:ReactNode,warning="",yellow=false,display?:string)=><div className={"inv-result-block "+(warning?(yellow?"inv-yellow":"inv-red"):"")} key={id}><section className={"inv-result"+comparisonClass(id)}><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{title}</span><Arrow open={closed[id]===false}/></button>{coreAliases[id]?<InvestmentValue label={title} blocked={core.blocked.has(coreAliases[id])} display={display} value={mul(read(raw[keyFor(id)])??value,unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1)} onChange={value=>update(id,value===""?"":String(Number(value)/(unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1)))}/>:<strong>{display??fmt(mul(value,unit==="AED"?fx/(["saved","sales","gain"].includes(id)?gainFactor:1):1))}</strong>}<span className="inv-unit">{unit==="AED"?currency:unit}</span></div>{comparisonNotes(id)}<div className="inv-body" hidden={closed[id]!==false}>{body}</div></section>{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
  const toggleTarget=(key:"payback"|"roi",checked:boolean)=>setOptional(old=>({...old,[key]:checked}));
  const rateLabels=["Lead-to-qualified-lead rate","Qualified-lead-to-booking rate","Booking-to-attendance rate","Attendance-to-close rate","Lead-to-close rate","Qualified-lead-to-close rate","Booking-to-close rate"];
  const avgCostLabels=["Average cost per paid working hour","Average cost per employee","Average cost per overtime hour","Average cost per paid lead","Average cost per subscription","Average cost per outsourced task"];
@@ -226,7 +299,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const manual=n(key),value=v(key),blocked=core.blocked.has(key),bounds=core.bounds?.[key];
   const hint=bounds&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min*scale):"",bounds.max!==undefined?"Max: "+fmt(bounds.max*scale):""].filter(Boolean).join(" · "):"";
   const open=closed[key]===false;
-  return <div key={key} className={"inv-result-block "+(blocked||warning?(yellow&&!blocked?"inv-yellow":"inv-red"):"")}><section className="inv-result"><div className="inv-result-head">{body!==undefined?<button className="inv-header" type="button" aria-expanded={open} onClick={()=>setClosed(old=>({...old,[key]:old[key]===false}))}><span>{label}</span><Arrow open={open}/></button>:<span className="inv-header inv-direct-label">{label}</span>}<InvestmentValue label={label} quantity={key} source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} blocked={blocked} value={mul(manual??value,scale)} onChange={x=>update(key,x===""?"":String(Number(x)/scale))}/><span className="inv-unit">{unit==="AED"?currency:unit}</span></div>{body!==undefined&&<div className="inv-body" hidden={!open}>{body}</div>}{(hint||show&&formula)&&<div className="inv-body">{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}{show&&formula&&<div className="q-formula">{formula}</div>}</div>}</section>{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
+  return <div key={key} className={"inv-result-block "+(blocked||warning?(yellow&&!blocked?"inv-yellow":"inv-red"):"")}><section className={"inv-result"+comparisonClass(key)}><div className="inv-result-head">{body!==undefined?<button className="inv-header" type="button" aria-expanded={open} onClick={()=>setClosed(old=>({...old,[key]:old[key]===false}))}><span>{label}</span><Arrow open={open}/></button>:<span className="inv-header inv-direct-label">{label}</span>}<InvestmentValue label={label} quantity={key} source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} blocked={blocked} value={mul(manual??value,scale)} onChange={x=>update(key,x===""?"":String(Number(x)/scale))}/><span className="inv-unit">{unit==="AED"?currency:unit}</span></div>{comparisonNotes(key)}{body!==undefined&&<div className="inv-body" hidden={!open}>{body}</div>}{(hint||show&&formula)&&<div className="inv-body">{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}{show&&formula&&<div className="q-formula">{formula}</div>}</div>}</section>{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
  };
  const solutionInput=(label:string,key:string,unit:string)=>graphField(label,"solution",key,unit,core,1, keyFor(key));
  const newRateNames=["","New lead-to-qualified-lead rate","New qualified-lead-to-booking rate","New booking-to-attendance rate","New attendance-to-close rate"];
@@ -249,7 +322,8 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  {nowCurrent("Revenue","Current revenue")}{nowCurrent("Profit from sales","Current profit from sales")}
  {nowCosts()}
   </section>
- <section className="inv-panel inv-investment"><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><h3 style={{margin:0}}>Investment and solution</h3><div style={{width:84,flexShrink:0}}>{dropdown("Investment currency",["AED","USD"],currency,v=>setCurrency(v as "AED"|"USD"))}</div></div>{choices(["Relevant quantities","All quantities"],mode,setMode)}<p className="inv-selected">↗ Selected targets: <span>{[...selected.map(targetDisplay),...(optional.payback?["Payback"]:[]),...(optional.roi?["ROI"]:[])].join(", ")||"None"}</span></p>
+ <section className="inv-panel inv-investment"><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><h3 style={{margin:0}}>Investment and solution</h3><div style={{width:84,flexShrink:0}}>{dropdown("Investment currency",["AED","USD"],currency,v=>setCurrency(v as "AED"|"USD"))}</div></div>{choices(["Solution results","Target comparison"],comparisonView,setComparisonView)}{choices(["Relevant quantities","All quantities"],mode,setMode)}<p className="inv-selected">↗ Selected targets: <span>{[...selected.map(targetDisplay),...(optional.payback?["Payback"]:[]),...(optional.roi?["ROI"]:[])].join(", ")||"None"}</span></p>
+ {comparing&&<div className="inv-comparison-options"><div className="inv-comparison-legend"><span className="inv-comparison-text-met">● Met</span><span className="inv-comparison-text-miss">● Not met</span><span className="inv-comparison-text-unknown">● Insufficient information</span></div><label className="inv-comparison-support"><input type="checkbox" checked={compareSupporting} onChange={e=>setCompareSupporting(e.target.checked)}/>Compare supporting requirements</label></div>}
  {section("package","Package",<>{choices(["Starter","Growth","Enterprise"],pkg,v=>setPkg(v as typeof pkg))}{choices(["Ownership","Subscription"],payment,setPayment)}<div className="inv-agent-count">{calc("Number of agents","agents",agentCount,"Agents")}<button type="button" className="inv-recommendation-button" aria-expanded={recommendationOpen} onClick={()=>setRecommendationOpen(v=>!v)}>Recommendation</button></div>{recommendationOpen&&<p className="inv-note">{agentCount===0?"Select business problems in Discovery to receive a package recommendation.":"Recommended package: "+packageRecommendation(agentCount)+" ("+agentCount+" distinct agents)."}</p>}<hr/><h5>Upfront payments</h5>{packagePrice("Package payments",payment==="Ownership"?"enterpriseOwnership":"enterpriseSetup",upFee,!!fixed)}{row("Other upfront payments","otherUpfront","AED",n("otherUpfront")??0)}<hr/><h5>Ongoing payments</h5>{packagePrice("Subscription payments","enterpriseMonthly",subFee,payment==="Ownership"||!!fixed,true)}{choices(["Direct amount","Cost breakdown"],runningMode,setRunningMode)}{runningMode==="Direct amount"?<>{row("Monthly running payments","running")}{[[1000,10000,16650,17400],[1500,15000,23550,24600]].map(([leads,mins,lo,hi])=><div className="inv-estimate" key={leads}>{fmt(leads)} leads per month — {fmt(mins)} call minutes — {fmt(mul(lo,fx))}–{fmt(mul(hi,fx))} {currency}<div><button onClick={()=>update("running",String(lo))}>Low</button><button onClick={()=>update("running",String(hi))}>High</button></div></div>)}</>:<>{row("Monthly AI call minutes","minutes","Minutes")}{row("Cost per call minute","minuteCost","AED")}{row("Lines and platform costs","lines","AED",n("lines")??0)}{row("WhatsApp and summary costs","whatsapp","AED",n("whatsapp")??0)}{calc("Total call costs","call-cost",callCost,"AED",fmt(n("minutes"))+" × "+fmt(n("minuteCost")))}{calc("Total monthly running payments","running-total",breakdown)}</>}{row("Other monthly payments","otherMonthly","AED",n("otherMonthly")??0)}<hr/>{row("Payment period","period","Months",v("period"))}{calc("Months after launch","after",financial.after,"Months","Payment period − time until launch")}{payment==="Subscription"&&period!==undefined&&period<12&&<p className="inv-note">The business still commits to the minimum 12-month subscription term.</p>}{payment==="Ownership"?calc("Tuning included through month","tuning",4,""): <>{calc("Minimum subscription term","term",12,"Months")}{calc("First-year subscription package fees","firstYear",add(upFee,mul(subFee,12)),"AED")}{section("conversion","Optional ownership conversion after month 12",packagePrice("Optional ownership conversion fee after month 12","enterpriseConversion",fixed?.conversion??n("enterpriseConversion"),!!fixed),false)}</>}</>)}
  <hr/><h2>Extra operational impacts</h2><p className="inv-note">Monthly solution results</p>{solutionStages.map(operationalResult)}
  <hr/><h2>Money</h2><h5>Payments</h5>
@@ -275,5 +349,6 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  {core.errors.length>0&&<div className="q-errors" role="alert">{core.errors.map(message=><div key={message}>{message}</div>)}</div>}
 
  <div className="q-controls"><label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>Show calculations</label><div><button type="button" onClick={()=>{setRaw({})}}>Reset</button><button type="button" onClick={()=>setClosed(Object.fromEntries([...resultIds,"package","timeline","other-gains","conversion",...selected.flatMap(x=>["business:"+x,"pay:"+x,"both:"+x])].map(x=>[x,false])))}>Expand all</button><button type="button" onClick={()=>setClosed(Object.fromEntries([...resultIds,"package","timeline","other-gains","conversion",...selected.flatMap(x=>["business:"+x,"pay:"+x,"both:"+x])].map(x=>[x,true])))}>Collapse all</button></div></div>
+ {comparing&&primaryComparisons.size>0&&<div className="inv-comparison-summary" aria-label="Primary target results"><h5>Primary target results</h5><div className="inv-comparison-summary-counts">{(["met","miss","unknown"] as const).map((status)=><span key={status} className={"inv-comparison-text-"+status}>{[...primaryComparisons.values()].filter(x=>x.status===status).length} {status==="met"?"met":status==="miss"?"not met":"undetermined"}</span>)}</div>{[...primaryComparisons].map(([key,item])=><div className="inv-comparison-summary-row" key={key}><span>{primaryNames.get(key)}</span><span className={"inv-comparison-text-"+item.status}>{item.status==="met"?"Met":item.status==="miss"?"Not met":"Undetermined"}</span></div>)}</div>}
  </section></>;
 }

@@ -402,3 +402,39 @@ test("browser: the current sales process reuses the existing current closes quan
  await current.fill("60");
  await expect.poll(async()=>Number((await inv.getByLabel("Extra closes value",{exact:true}).inputValue()).replaceAll(",",""))).toBe(15);
 });
+
+test("browser: target comparison is read-only, right-aligned and respects independent operating cost results",async({page})=>{
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByLabel("Total current operating costs value",{exact:true}).fill("50000");
+ await inv.getByLabel("Total new operating costs value",{exact:true}).fill("40000");
+ await target.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
+ await target.getByLabel("Target operating costs",{exact:true}).fill("45000");
+ const value=inv.getByLabel("Total new operating costs value",{exact:true});
+ const notes=inv.locator('[data-comparison-for="businessCostsAfter"]');
+ await expect(notes).toHaveCount(0);
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(notes).toHaveText("Below target by 5,000 AED");
+ await expect(notes).toHaveCSS("text-align","right");
+ await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
+ await target.getByLabel("Target operating costs",{exact:true}).fill("35000");
+ await expect(notes).toHaveText("Exceeds target by 5,000 AED");
+ await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
+ await expect(notes).toHaveCount(0);
+ await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await target.getByRole("checkbox",{name:"Operating costs",exact:true}).uncheck();
+ await expect(notes).toHaveCount(0);
+});
+test("browser: unknown primary comparison does not invent a solution result",async({page})=>{
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
+ await target.getByLabel("Target revenue",{exact:true}).fill("100000");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toHaveText("Insufficient information");
+ await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("");
+ await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
+ await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toHaveCount(0);
+});
