@@ -49,10 +49,11 @@ test("potential revenue is calculated in the selected editable website field",as
 test("three-factor invoice routes retain nonzero results and do not infer unknown factors as zero",()=>{
  for(const c of configs.filter(c=>c.id==="problem-22"||c.id==="problem-23")){
   const e=financialEquations(c,{fields:[],relations:[]});
-  for(const raw of [
+  const fixtures:Figures[]=[
    {"fin:pending-unpaid":"20000","fin:expected-unrecoverable":"25"},
    {"fin:pending-invoices":"100","fin:expected-invoice-rate":"20","fin:average-expected-unrecoverable":"250"}
-  ]){
+  ];
+  for(const raw of fixtures){
    const r=solve(c,raw,e,{includeBounds:true});
    expect(r.errors).toEqual([]);
    expect(r.values["fin:estimated-invoice-loss"]).toBeCloseTo(5000);
