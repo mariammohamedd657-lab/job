@@ -303,7 +303,7 @@ test("browser: standalone Average cost per deal uses the existing cost field and
 });
 
 test("standalone solution graph calculates the approved financial structure in either direction",()=>{
- const sf={averageRevenue:5000,averageCost:3000,averageProfit:2000,linkedRates:[]};
+ const sf={averageRevenue:5000,averageCost:3000,averageProfit:2000};
  const r=solveInvestmentCore({solutionCloses:"25",businessCostsAfter:"40000",running:"15000",otherUpfront:"16500",period:"12"},{...facts,currentCosts:50000},false,true,sf);
  expect(r.errors).toEqual([]);
  for(const [key,value] of Object.entries({salesRevenue:125000,salesCosts:75000,profit:50000,removed:10000,gross:60000,gain:45000,net:405000,totalPayments:255000,after:11,payback:3}))expect(resolved(r,key),key).toBeCloseTo(value);
@@ -313,7 +313,7 @@ test("standalone solution graph calculates the approved financial structure in e
  expect(resolved(reverse,"businessCostsAfter")).toBeCloseTo(40000);
  const blank=solveInvestmentCore({},facts,false,true,sf);
  expect(resolved(blank,"solutionCloses")).toBeUndefined();
- const operations=solveInvestmentCore({currentLeads:"100",afterLeads:"150",solutionLeadQualified:"40"},facts,false,true,{...sf,linkedRates:["solutionLeadQualified"]});
+ const operations=solveInvestmentCore({currentLeads:"100",currentQualified:"40",afterLeads:"150",solutionLeadQualified:"40"},facts,false,true,sf);
  expect(resolved(operations,"solutionLeads")).toBeCloseTo(50);
  expect(resolved(operations,"solutionQualified")).toBeCloseTo(20);
 });
@@ -346,4 +346,36 @@ test("browser: revenue, extra close costs and ROI are standalone editable result
  await expect(inv.locator('[data-investment-quantity="roi-gain"],[data-investment-quantity="roi-investment"]')).toHaveCount(0);
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toBeVisible();
  await expect(inv.getByLabel("Total payments value",{exact:true})).toBeVisible();
+});
+
+test("new conversion rates use full post-solution volumes and can improve results without additional leads",()=>{
+ const sf={averageRevenue:5000,averageCost:3000,averageProfit:2000};
+ const r=solveInvestmentCore({currentLeads:"1000",currentQualified:"400",currentBookings:"200",currentAttendance:"160",currentCloses:"50",afterLeads:"1000",solutionLeadQualified:"60",solutionQualifiedBooking:"50",solutionBookingAttendance:"80",solutionAttendanceClose:"31.25"},facts,false,true,sf);
+ expect(r.errors).toEqual([]);
+ for(const [key,value] of Object.entries({solutionLeads:0,afterQualified:600,solutionQualified:200,afterBookings:300,solutionBookings:100,afterAttendance:240,solutionAttendance:80,afterCloses:75,solutionCloses:25,salesRevenue:125000}))expect(resolved(r,key),key).toBeCloseTo(value);
+ const reverse=solveInvestmentCore({afterLeads:"1000",afterQualified:"600"},facts,false,true,sf);
+ expect(resolved(reverse,"solutionLeadQualified")).toBeCloseTo(60);
+ const missing=solveInvestmentCore({currentQualified:"400",afterLeads:"1000"},facts,false,true,sf);
+ expect(resolved(missing,"solutionQualified")).toBeUndefined();
+ const conflict=solveInvestmentCore({afterLeads:"1000",afterQualified:"500",solutionLeadQualified:"60"},facts,false,true,sf);
+ expect(conflict.errors.length).toBeGreaterThan(0);
+});
+test("browser: simplified operational panels share current quantities and reveal numeric formulas only on request",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await now.getByLabel("Current leads",{exact:true}).fill("1000");
+ await now.getByLabel("Current qualified leads",{exact:true}).fill("400");
+ await inv.getByRole("button",{name:"Extra leads",exact:true}).click();
+ await inv.getByLabel("Leads after solution",{exact:true}).fill("1000");
+ await inv.getByRole("button",{name:"Extra qualified leads",exact:true}).click();
+ await inv.getByLabel("New lead-to-qualified-lead rate",{exact:true}).fill("60");
+ await expect(inv.getByLabel("Qualified leads after solution",{exact:true})).toHaveValue("600");
+ await expect.poll(async()=>Number((await inv.getByLabel("Extra qualified leads value",{exact:true}).inputValue()).replaceAll(",",""))).toBe(200);
+ await expect(inv.getByLabel("Current qualified leads",{exact:true})).toHaveCount(0);
+ await expect(inv.getByRole("checkbox",{name:/estimate extra/i})).toHaveCount(0);
+ await expect(inv.getByText("600 − 400 = 200 Leads",{exact:true})).toHaveCount(0);
+ await inv.getByRole("checkbox",{name:"Show calculations",exact:true}).check();
+ await expect(inv.getByText("600 − 400 = 200 Leads",{exact:true})).toBeVisible();
+ await expect(inv.getByText("1,000 × 60 ÷ 100 = 600 Leads",{exact:true})).toBeVisible();
 });

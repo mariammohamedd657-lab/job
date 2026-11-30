@@ -90,7 +90,7 @@ export const solutionStages=[
  {key:"solutionAttendance",current:"currentAttendance",after:"afterAttendance",label:"attendance",unit:"Appointments",rate:"solutionBookingAttendance"},
  {key:"solutionCloses",current:"currentCloses",after:"afterCloses",label:"closes",unit:"Closes",rate:"solutionAttendanceClose"}
 ] as const;
-export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num;linkedRates:readonly string[]};
+export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts){
  const equations=[
   linear("Total upfront payment = package payments + other upfront payments",{upfront:1,packageFee:-1,otherUpfront:-1}),
@@ -118,15 +118,17 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
    p("profit","solutionCloses","averageProfit")
   );
   for(const stage of solutionStages)equations.push(linear("Extra "+stage.label+" = "+stage.label+" after solution − current "+stage.label,{[stage.key]:1,[stage.after]:-1,[stage.current]:1}));
-  solutionStages.forEach((stage,i)=>{if("rate" in stage&&solution.linkedRates.includes(stage.rate))equations.push(p(stage.key,solutionStages[i-1].key,stage.rate,.01));});
+  solutionStages.forEach((stage,i)=>{if("rate" in stage)equations.push(product(stage.after,solutionStages[i-1].after,stage.rate,.01,stage.label+" after solution = "+solutionStages[i-1].label+" after solution × new conversion rate ÷ 100"));});
  }
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
  const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
  if(solution){
   opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
-  opts.rates=solution.linkedRates.slice();
-  opts.extraFields=solutionStages.flatMap(x=>"rate" in x&&solution.linkedRates.includes(x.rate)?[x.rate]:[]);
+  opts.rates=solutionStages.flatMap(x=>"rate" in x?[x.rate]:[]);
+  opts.denominators=[...(opts.denominators??[]),...solutionStages.flatMap((x,i)=>"rate" in x?[{rate:x.rate,denominator:solutionStages[i-1].after}]:[])];
+  opts.extraFields=opts.rates;
+  opts.labels=Object.fromEntries(solutionStages.flatMap(x=>[[x.key,"Extra "+x.label],[x.current,"Current "+x.label],[x.after,x.label+" after solution"],...("rate" in x?[[x.rate,"New conversion rate to "+x.label]]:[])]));
  }
  const solverFacts:Record<string,Num>={...facts,...(solution?{averageRevenue:solution.averageRevenue,averageCost:solution.averageCost,averageProfit:solution.averageProfit,currentCloses:solution.currentCloses}:{})};
  const input={...raw};
