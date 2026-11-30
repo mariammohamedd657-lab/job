@@ -228,6 +228,8 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
  await expect(inv.getByRole("button",{name:"Extra profit from sales",exact:true})).toHaveCount(0);
  await field("running").fill("1000");await inv.getByLabel("Operating costs removed value",{exact:true}).fill("0");
+ await expect(field("period")).toHaveValue("");
+ await field("period").fill("12");
  await target.getByRole("checkbox",{name:"Target payback period",exact:true}).check();
  await expect(target.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveValue("12");
  await expect(inv.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveCount(0);
@@ -241,6 +243,12 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  expect(Number((await field("profit").inputValue()).replaceAll(",",""))).toBe(3000);
  await target.locator('[data-investment-quantity="target:Revenue:change"]').fill("8000");
  await expect(field("solutionCloses")).toHaveValue("15");
+ const net=await field("net").inputValue(),roi=await field("roi").inputValue();
+ expect(net).not.toBe("");expect(roi).not.toBe("");
+ await target.locator('[data-investment-quantity="target:Revenue:deadline"]').fill("6");
+ await expect(field("period")).toHaveValue("12");
+ await expect(field("net")).toHaveValue(net);
+ await expect(field("roi")).toHaveValue(roi);
 });
 
 test("baseline costs and required sales methods share the existing solver",()=>{
