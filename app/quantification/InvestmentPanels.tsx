@@ -59,7 +59,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const months=known("months"),monthly=(k:string)=>months!==undefined&&months>0?div(known(k),months):undefined;
  const linkCurrent=(name:TargetName):Num=>name==="Monthly costs"?resolved(baseline,"currentCosts"):name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
  const targets=Object.fromEntries(targetNames.map(name=>[name,targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),linkCurrent(name))])) as Record<TargetName,ReturnType<typeof targetValues>>;
- const active=selected.includes(main)?main:selected[0],target=active?targets[active]:undefined;
+ const active=selected.includes(main)?main:selected[0];let target=active?targets[active]:undefined;
  const recurringKey=(k:string)=>k==="removed"||k==="after-costs"||k==="target-costs"||k==="savings"||k.startsWith("remove-")||k.startsWith("pool:")||["expectedRecovered","expectedBuyers","expectedProfit","expected-revenue","used-buyers","used-recovered","gain-profit","gain-saved","invoices","otherLost"].includes(k)||/^(tb|tr|tc|trev|tprofit|pb|pr|pg|pp|bb|br):/.test(k);
  const displayNumber=(v:Num,scale:number)=>{
   if(v===undefined)return "";
@@ -136,7 +136,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const targetMethods=new Map<TargetName,Result>();
  for(const name of targetNames){
   const t=targets[name],scope=methodScope(name)+(name==="Monthly costs"?":"+costRoute:"");
-  const avg=name==="Revenue"?avgRevenue:avgProfit;
+  const avg=name==="Revenue"?(dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue")):baseDealProfit;
   const solveMethod=(change:Num)=>name==="Monthly costs"?solveTargetCosts(methodRaw(scope),change,resolved(baseline,costSpec.average)):solveTargetSales(methodRaw(scope),{change,average:avg,rates:baselineRateValues},name,salesRoute(name));
   let r=solveMethod(t.conflict?undefined:t.change);
   const inferred=resolved(r,"change");
@@ -146,6 +146,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   }
   targetMethods.set(name,r);
  }
+ target=active?targets[active]:undefined;
  const buyersForProfit=(amount:Num)=>amount===undefined?undefined:amount<=0?0:avgProfit!==undefined&&avgProfit>0?ceil(div(amount,avgProfit)):undefined;
  const requirementCache=new Map<TargetName,ReturnType<typeof makeRequirements>>();
  function makeRequirements(name:TargetName){
@@ -194,7 +195,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const manual=read(raw[store]),value=manual??resolved(r,key)??fallback;
   const bounds=r.bounds?.[key],blocked=r.blocked.has(key);
   const hint=bounds&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min/factor):"",bounds.max!==undefined?"Max: "+fmt(bounds.max/factor):""].filter(Boolean).join(" · "):"";
-  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={label} data-investment-quantity={store} data-quantity-source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} className={manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
+  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} className={manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
  };
  const graphErrors=(r:Result)=>r.errors.length>0?<div className="inv-warning inv-red" role="alert">{r.errors.map(x=><p key={x}>{x}</p>)}</div>:null;
  const methodBox=(id:string,body:ReactNode)=> <div className="inv-method">{section(id,"Method",body,false)}</div>;
@@ -212,7 +213,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const isROI=key==="roi",scope="method:"+key,activeName=active??main;
   const manual=methodRaw(scope);
   if(!isROI){manual.netMonthly=raw["ng:"+activeName]??"";manual.gross=raw["bg:"+activeName]??"";}
-  const r=solveTargetInvestment(manual,isROI?{roi:roiTarget,after:financial.after,totalPayments:financial.total,upfront,monthlyCost,averageProfit:avgProfit}:{deadline:req.deadline,launch,upfront,monthlyCost,averageProfit:avgProfit},isROI);
+  const r=solveTargetInvestment(manual,isROI?{roi:roiTarget,after:financial.after,totalPayments:financial.total,upfront,monthlyCost,averageProfit:baseDealProfit}:{deadline:req.deadline,launch,upfront,monthlyCost,averageProfit:baseDealProfit},isROI);
   const fields=[...(isROI?[["totalProfit","Extra total profit after all payments needed","AED"]]:[["after","Months after launch","Months"]]),["netMonthly","Extra monthly profit after monthly payments needed","AED"],["gross","Extra monthly profit before payments needed","AED"],["costReduction","− Monthly costs","AED"],["salesProfit","Extra monthly profit from extra closes needed","AED"],["closes","Extra monthly closes needed","Closes"]];
   return methodBox(scope,<>{graphField(isROI?"Target ROI":"Target payback period",scope,isROI?"roi":"deadline",isROI?"%":"Months",r,1,isROI?"roiTarget":"targetPayback")}{fields.map(([k,label,unit])=>graphField(label,scope,k,unit,r,1,!isROI&&k==="netMonthly"?"ng:"+activeName:!isROI&&k==="gross"?"bg:"+activeName:undefined))}{graphErrors(r)}</>);
  };
