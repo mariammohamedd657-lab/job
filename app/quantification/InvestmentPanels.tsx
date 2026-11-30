@@ -118,9 +118,9 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  // scoped registry entry, not a second manual fact. Never write a hypothetical
  // scenario result back to historical data. Period-normalized opportunity counts
  // remain read transfers until their measurement scope is explicitly verified.
- const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:sameSalesPopulation?targets["Buyers"].current:undefined,linkedRates:linkedSolutionRates};
- const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:n("period")===undefined?target?.deadline:undefined,profit:undefined,currentCosts:targets["Monthly costs"].current,invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
- const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";
+ const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:sameSalesPopulation?resolved(currentSales,"buyers"):undefined,linkedRates:linkedSolutionRates};
+ const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:n("period")===undefined?target?.deadline:undefined,profit:undefined,currentCosts:baseline.blocked.has("currentCosts")||targets["Monthly costs"].conflict?undefined:targets["Monthly costs"].current,invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
+ const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";for(const key of ["averageRevenue","averageCost","averageProfit"])delete coreRaw[key];
  const core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
  const v=(key:string)=>resolved(core,key);
  const b=v;
@@ -162,7 +162,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  }
  const requirements=(name:TargetName)=>{const cached=requirementCache.get(name);if(cached)return cached;const r=makeRequirements(name);requirementCache.set(name,r);return r;};
  const req=requirements(active??main),roiTarget=optional.roi?n("roiTarget"):undefined;
- const profit=v("profit"),buyers=v("solutionCloses");
+ const profit=v("profit");
  const upFee=fixedFee??v("packageFee"),subFee=payment==="Ownership"?0:fixed?.monthly??v("subscription"),callCost=v("callCost"),breakdown=v("running");
  // Retain the nonlinear cash timing calculation. Core financial quantities
  // are resolved by the same solver as the problem and impact panels.
@@ -242,13 +242,13 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  {([{id:"upfront",label:"Total upfront payment",value:v("upfront"),budget:"upBudget",formula:"Package payments + other upfront payments"},{id:"monthly",label:"Total monthly payments",value:v("monthlyCost"),budget:"monthlyBudget",formula:"Subscription payments + monthly running payments + other monthly payments"},{id:"total",label:"Total payments",value:financial.total,budget:"totalBudget",formula:"Total upfront payment + total monthly payments × time after launch"}]).map(a=><div key={a.id} className={"inv-result-block "+(budgetWarning(a.value,a.budget)?"inv-red":"")}><section className="inv-result"><div className="inv-header" style={{cursor:"default"}}><span>{a.label}</span><InvestmentValue label={a.label} blocked={core.blocked.has(coreAliases[a.id])} value={mul(read(raw[keyFor(a.id)])??a.value,fx)} onChange={value=>update(a.id,value===""?"":String(Number(value)/fx))}/><span className="inv-unit">{currency}</span></div>{show&&<div className="inv-body"><div className="q-formula">{a.formula}</div>{a.id==="total"&&selected.map(name=>calc("Payments until "+name+" target deadline","total:"+name,add(upfront,mul(monthlyCost,nonnegative(sub(targets[name].deadline,launch))))))}</div>}</section>{budgetWarning(a.value,a.budget)&&<p className="inv-warning">ⓘ {budgetWarning(a.value,a.budget)}</p>}</div>)}
  <h5>Costs</h5>
  {solutionResult("salesCosts","Extra monthly costs of extra closes","AED","Extra closes × average cost per deal",<p className="inv-note">Automatically calculated using Extra closes and Average cost per deal.</p>)}
- {solutionResult("businessCostsAfter","Monthly costs after solution","AED","Total current costs − current monthly costs removed")}
+ {solutionResult("businessCostsAfter","Monthly costs after solution","AED","Total current costs − current monthly costs removed. Excludes solution payments and the extra costs of extra closes.")}
  <h5>Money saved</h5>
  {solutionResult("removed","Current monthly costs removed","AED","Total current costs − monthly costs after solution",undefined,bad(v("removed"))?"Existing business costs increase after the solution.":"")}
  <h5>Money gained</h5>
  {solutionResult("salesRevenue","Extra monthly revenue","AED","Extra closes × average deal size",<>{solutionInput("Extra monthly closes","solutionCloses","Closes")}</>)}
  {solutionResult("profit","Extra monthly profit from extra closes","AED","Extra monthly revenue − extra monthly costs of extra closes")}
- {section("other-gains","Optional other gains and losses",<>{check("Money saved from otherwise unpaid invoices","invoices")}{optional.invoices&&row("Money saved from otherwise unpaid invoices","invoices")}{check("Other money lost","otherLost")}{optional.otherLost&&row("Other money lost","otherLost")}</>,false)}
+ {(mode==="All quantities"||optional.invoices||optional.otherLost)&&section("other-gains","Optional other gains and losses",<>{check("Money saved from otherwise unpaid invoices","invoices")}{optional.invoices&&row("Money saved from otherwise unpaid invoices","invoices")}{check("Other money lost","otherLost")}{optional.otherLost&&row("Other money lost","otherLost")}</>,false)}
  <h5>Combined profit</h5>
  {solutionResult("gross","Extra monthly profit before payments","AED","Extra monthly profit from extra closes + current monthly costs removed"+(optional.invoices||optional.otherLost?" + optional other net gains":""))}
  {solutionResult("gain","Extra monthly profit after monthly payments","AED","Extra monthly profit before payments − total monthly payments",undefined,bad(financial.gain)?"The solution payments exceed the money the business saves and gains by "+money(-financial.gain!)+".":financial.gain===0?"The business makes no gain after payments.":"",financial.gain===0)}

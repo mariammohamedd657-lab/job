@@ -317,3 +317,18 @@ test("standalone solution graph calculates the approved financial structure in e
  expect(resolved(operations,"solutionLeads")).toBeCloseTo(50);
  expect(resolved(operations,"solutionQualified")).toBeCloseTo(20);
 });
+
+test("browser: financial headings and non-expandable result rectangles use the approved order",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ const headings=await inv.locator("h5").allTextContents();
+ expect(headings.filter(x=>["Payments","Costs","Money saved","Money gained","Combined profit","Financial feasibility"].includes(x))).toEqual(["Payments","Costs","Money saved","Money gained","Combined profit","Financial feasibility"]);
+ for(const name of ["Extra monthly profit from extra closes","Current monthly costs removed","Extra monthly profit before payments","Extra monthly profit after monthly payments","Extra total profit after all payments"]){
+  await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
+  await expect(inv.getByRole("button",{name,exact:true})).toHaveCount(0);
+ }
+ await expect(inv.getByRole("button",{name:"Package",exact:true})).toBeVisible();
+ await expect(inv.getByLabel("Months after launch",{exact:true})).toBeVisible();
+ await expect(inv.getByRole("button",{name:"Maximum cash shortage",exact:true})).toBeVisible();
+ await expect(inv.getByRole("button",{name:"Implementation period",exact:true})).toBeVisible();
+});
