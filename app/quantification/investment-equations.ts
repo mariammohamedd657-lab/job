@@ -120,3 +120,43 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  if(resolved(final,"totalPayments")===0&&input.roi?.trim()){final.errors.push("ROI is undefined when total payments are zero.");final.blocked.add("roi");}
  return final;
 }
+
+/** Business-wide baseline inputs; no solution performance is written here. */
+export const baselineRates=["leadQualified","qualifiedBooking","bookingAttendance","attendanceClose","leadClose","qualifiedClose","bookingClose"] as const;
+export const baselineCostRoutes=[
+ {name:"Paid working hours",quantity:"paidHours",average:"hourCost",category:"staffing"},
+ {name:"Employees",quantity:"employees",average:"employeeCost",category:"staffing"},
+ {name:"Paid overtime hours",quantity:"overtimeHours",average:"overtimeCost",category:"overtime"},
+ {name:"Paid leads",quantity:"paidLeads",average:"leadCost",category:"marketing"},
+ {name:"Software subscriptions",quantity:"subscriptions",average:"subscriptionCost",category:"software"},
+ {name:"Outsourced tasks",quantity:"outsourcedTasks",average:"taskCost",category:"outsourcing"}
+] as const;
+export function solveBusinessBaseline(raw:Values){
+ const relations=baselineCostRoutes.map(x=>p(x.category,x.quantity,x.average));
+ relations.push(linear("Total current costs = staffing + overtime + paid leads + software + outsourcing + other costs",{currentCosts:1,staffing:-1,overtime:-1,marketing:-1,software:-1,outsourcing:-1,otherCosts:-1}));
+ return graph(raw,{},relations,{rates:[...baselineRates],extraFields:[...baselineRates],actualIntegerKeys:[],bounds:true});
+}
+export const targetSalesRoutes=["Full sales process","Leads","Qualified leads","Bookings","Attendance"] as const;
+export function solveTargetSales(raw:Values,facts:{change:Num;average:Num;rates:Record<string,Num>},name:string,route:string){
+ const edges=route==="Full sales process"?[["qualified","leads","leadQualified"],["bookings","qualified","qualifiedBooking"],["attendance","bookings","bookingAttendance"],["closes","attendance","attendanceClose"]]:[[ "closes",route==="Leads"?"leads":route==="Qualified leads"?"qualified":route==="Bookings"?"bookings":"attendance",route==="Leads"?"leadClose":route==="Qualified leads"?"qualifiedClose":route==="Bookings"?"bookingClose":"attendanceClose"]];
+ const relations=edges.map(([a,b,c])=>p(a,b,c,.01));
+ if(name==="Buyers")relations.push(linear("Required extra buyers = required extra closes, when one buyer is one close",{change:1,closes:-1}));
+ else relations.push(p("change","closes","average"));
+ const fixed:Record<string,Num>={change:facts.change};
+ if(name!=="Buyers")fixed.average=facts.average;
+ for(const [, ,rate] of edges)fixed[rate]=facts.rates[rate];
+ return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),signed:["change","average"],bounds:true});
+}
+export function solveTargetCosts(raw:Values,change:Num,average:Num){
+ return graph(raw,{change,average},[p("change","decrease","average")],{signed:["change"],bounds:true});
+}
+export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:boolean){
+ const equations=[
+  linear("Required profit before payments = required profit after monthly payments + monthly payments",{gross:1,netMonthly:-1,monthlyCost:-1}),
+  linear("Required profit before payments = required sales profit + required cost reduction",{gross:1,salesProfit:-1,costReduction:-1}),
+  p("salesProfit","closes","averageProfit")
+ ];
+ if(roi)equations.push(p("totalProfit","totalPayments","roi",.01),p("accumulated","netMonthly","after"),linear("Required total profit = accumulated monthly profit − upfront payment",{totalProfit:1,accumulated:-1,upfront:1}));
+ else equations.push(linear("Payback deadline = launch delay + months available",{deadline:1,launch:-1,after:-1}),p("upfront","after","netMonthly"));
+ return graph(raw,facts,equations,{signed:["gross","netMonthly","salesProfit","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],bounds:true});
+}

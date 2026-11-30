@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved} from "../app/quantification/investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveTargetSales,solveTargetCosts,solveTargetInvestment} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
@@ -251,4 +251,34 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await expect(inv.getByRole("button",{name:"Required extra closes",exact:true})).toBeVisible();
  await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
  await expect(field("expectedBuyers")).toHaveValue("15");
+});
+
+test("baseline costs and required sales methods share the existing solver",()=>{
+ const baseline=solveBusinessBaseline({leadQualified:"50",qualifiedBooking:"50",bookingAttendance:"80",attendanceClose:"25",paidHours:"100",hourCost:"20",overtime:"0",marketing:"0",software:"0",outsourcing:"0",otherCosts:"0"});
+ expect(resolved(baseline,"currentCosts")).toBe(2000);
+ const rates=Object.fromEntries(["leadQualified","qualifiedBooking","bookingAttendance","attendanceClose"].map(k=>[k,resolved(baseline,k)]));
+ const target=solveTargetSales({}, {change:10000,average:1000,rates},"Revenue","Full sales process");
+ expect(resolved(target,"closes")).toBeCloseTo(10);
+ expect(resolved(target,"leads")).toBeCloseTo(200);
+ expect(resolved(solveTargetSales({closes:"10"},{change:undefined,average:1000,rates},"Revenue","Full sales process"),"change")).toBe(10000);
+ expect(resolved(solveTargetCosts({},1000,20),"decrease")).toBe(50);
+ expect(resolved(solveTargetInvestment({costReduction:"0"},{deadline:8,launch:1,upfront:73500,monthlyCost:1000,averageProfit:500},false),"closes")).toBeCloseTo(23);
+});
+test("browser: current values and rates moved out of Target, and required closes calculate",async({page})=>{
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers");
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
+ await target.getByRole("button",{name:"Method",exact:true}).click();
+ await expect(target.locator('[data-investment-quantity="target:Revenue:current"]')).toHaveCount(0);
+ await now.locator('[data-investment-quantity="target:Revenue:current"]').fill("50000");
+ await target.locator('[data-investment-quantity="target:Revenue:target"]').fill("60000");
+ await now.locator('[data-investment-quantity="averageRevenue"]').fill("1000");
+ await now.getByRole("button",{name:"Current conversion rates",exact:true}).click();
+ await now.locator('[data-investment-quantity="now:leadQualified"]').fill("50");
+ await now.locator('[data-investment-quantity="now:qualifiedBooking"]').fill("50");
+ await now.locator('[data-investment-quantity="now:bookingAttendance"]').fill("80");
+ await now.locator('[data-investment-quantity="now:attendanceClose"]').fill("25");
+ await expect(target.locator('[data-investment-quantity="method:Revenue:closes"]')).toHaveValue("10");
+ await expect(target.locator('[data-investment-quantity="method:Revenue:leads"]')).toHaveValue("200");
+ await expect(target.getByLabel("Lead-to-qualified-lead rate",{exact:true})).toHaveCount(0);
 });
