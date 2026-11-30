@@ -282,3 +282,32 @@ test("browser: current values and rates moved out of Target, and required closes
  await expect(target.locator('[data-investment-quantity="method:Revenue:leads"]')).toHaveValue("200");
  await expect(target.getByLabel("Lead-to-qualified-lead rate",{exact:true})).toHaveCount(0);
 });
+
+test("average cost per deal shares the existing deal solver and supports both directions",()=>{
+ const cases:[Record<string,string>,string,number][]=[
+  [{averageRevenue:"5000",averageProfit:"2000"},"dealCost",3000],
+  [{dealTotalCost:"75000",dealCloses:"25"},"dealCost",3000],
+  [{dealCost:"3000",dealCloses:"25"},"dealTotalCost",75000],
+  [{dealTotalCost:"75000",dealCost:"3000"},"dealCloses",25],
+  [{dealCost:"3000",averageRevenue:"5000"},"averageProfit",2000],
+  [{dealTotalCost:"75000",dealCloses:"25",averageProfit:"2000"},"averageRevenue",5000]
+ ];
+ for(const [raw,key,value] of cases){const r=solveDealProfit(raw);expect(r.errors,JSON.stringify(raw)).toEqual([]);expect(resolved(r,key)).toBeCloseTo(value);}
+ expect(solveDealProfit({dealCost:"3000",dealTotalCost:"80000",dealCloses:"25"}).errors.length).toBeGreaterThan(0);
+ expect(resolved(solveDealProfit({dealTotalCost:"0",dealCloses:"0"}),"dealCost")).toBeUndefined();
+});
+test("browser: standalone Average cost per deal uses the existing cost field and stays outside total current costs",async({page})=>{
+ await page.goto("/quantification");
+ const numbers=page.locator(".inv-numbers"),cost=numbers.locator("[data-deal-cost-panel]"),profit=numbers.locator("[data-deal-profit-panel]");
+ await expect(cost).toHaveCount(1);
+ expect(await profit.evaluate(e=>e.nextElementSibling?.hasAttribute("data-deal-cost-panel"))).toBe(true);
+ await cost.getByRole("button",{name:"Average cost per deal",exact:true}).click();
+ await cost.getByRole("button",{name:"Total closes",exact:true}).click();
+ await cost.locator('[data-investment-quantity="dealTotalCost"]').fill("75000");
+ await cost.locator('[data-investment-quantity="cost-closes"]').fill("25");
+ await expect.poll(async()=>Number((await cost.locator('[data-investment-quantity="dealCost"]').inputValue()).replaceAll(",",""))).toBe(3000);
+ await profit.getByRole("button",{name:"Average profit per deal",exact:true}).click();
+ await profit.getByRole("button",{name:"Cost per deal",exact:true}).click();
+ await expect(profit.locator('[data-investment-quantity="dealCost"]')).toHaveValue("3000");
+ await expect(numbers.locator('[data-investment-quantity="target:Monthly costs:current"]')).toHaveValue("");
+});

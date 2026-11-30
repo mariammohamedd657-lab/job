@@ -44,13 +44,14 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
   product("averageProfit","averageRevenue","dealMargin",.01,"Average profit per deal = average revenue per deal × profit margin ÷ 100"),
   linear("Average profit per deal = average revenue per deal − average direct cost per deal",{averageProfit:1,averageRevenue:-1,dealCost:1}),
   product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × total closes"),
-  product("dealTotalRevenue","averageRevenue","dealCloses",1,"Total revenue from sales = average revenue per deal × total closes")
+  product("dealTotalRevenue","averageRevenue","dealCloses",1,"Total revenue from sales = average revenue per deal × total closes"),
+  product("dealTotalCost","dealCost","dealCloses",1,"Total direct costs of closes = average direct cost per deal × total closes")
  ];
  const opts:GraphOptions={
-  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes",dealTotalRevenue:"Total revenue from sales",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
+  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes",dealTotalRevenue:"Total revenue from sales",dealTotalCost:"Total direct costs of closes",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
   signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
   actualIntegerKeys:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
-  extraFields:["dealLow","dealHigh","dealTotalRevenue","dealTotalProfit","dealCloses"],
+  extraFields:["dealLow","dealHigh","dealTotalRevenue","dealTotalProfit","dealTotalCost","dealCloses"],
   subsets:[{population:"dealHigh",member:"dealLow",label:"Lowest deal size cannot exceed highest deal size"},{population:"averageRevenue",member:"dealLow",label:"Average revenue cannot be below the lowest deal size"},{population:"dealHigh",member:"averageRevenue",label:"Average revenue cannot exceed the highest deal size"}]
  };
  const actual=graph(raw,facts,relations,opts);
@@ -60,7 +61,7 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
  const low=resolved(actual,"dealLow"),high=resolved(actual,"dealHigh");
  if(actual.errors.length||resolved(actual,"averageRevenue")!==undefined||low===undefined||high===undefined)return actual;
  const noCount=resolved(actual,"dealCloses")===undefined;
- const estimateRelations=noCount&&(resolved(actual,"dealTotalRevenue")!==undefined||resolved(actual,"dealTotalProfit")!==undefined)?relations.filter(r=>!r.keys.includes("dealCloses")):relations;
+ const estimateRelations=noCount&&(resolved(actual,"dealTotalRevenue")!==undefined||resolved(actual,"dealTotalProfit")!==undefined||resolved(actual,"dealTotalCost")!==undefined)?relations.filter(r=>!r.keys.includes("dealCloses")):relations;
  return graph(raw,facts,[...estimateRelations,linear("Estimated average revenue per deal = midpoint of deal size range",{averageRevenue:2,dealLow:-1,dealHigh:-1})],{...opts,estimatedKeys:["averageRevenue"]});
 }
 
