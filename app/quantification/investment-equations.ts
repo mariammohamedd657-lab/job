@@ -160,3 +160,8 @@ export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:bo
  else equations.push(linear("Payback deadline = launch delay + months available",{deadline:1,launch:-1,after:-1}),p("upfront","after","netMonthly"));
  return graph(raw,facts,equations,{signed:["gross","netMonthly","salesProfit","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],bounds:true});
 }
+
+/** Only link buyer totals to per-close figures after confirming their populations match. */
+export function solveCurrentSales(raw:Values,facts:Record<string,Num>,samePopulation:boolean){
+ return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit")]:[],{signed:["profit","averageProfit"],extraFields:["revenue","profit","buyers"],bounds:samePopulation});
+}

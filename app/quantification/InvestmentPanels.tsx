@@ -4,7 +4,7 @@ import {targetNames,targetValues,editTarget,targetPeriods,monthlyFactor,packageR
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
 import NumericalInput from "./NumericalInput";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveTargetSales,solveTargetCosts,solveTargetInvestment,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
 type Props={result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
@@ -16,9 +16,9 @@ const amountUnit=(n:TargetName)=>n==="Buyers"?"Buyers":"AED";
 function Arrow({open}:{open:boolean}){return <span className={"q-arrow "+(open?"q-open":"")}><svg className="q-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m6 9 6 6 6-6"/></svg></span>}
 // The existing result position doubles as a direct-entry field. Keep the
 // original formatted presentation when it is not being edited.
-function InvestmentValue({label,value,display,blocked,onChange,quantity,source,historical}:{label:string;value:Num;display?:string;blocked?:boolean;onChange:(value:string)=>void;quantity?:string;source?:string;historical?:string}){
+function InvestmentValue({label,value,display,blocked,onChange,quantity,source,historical,readOnly=false}:{label:string;value:Num;display?:string;blocked?:boolean;onChange:(value:string)=>void;quantity?:string;source?:string;historical?:string;readOnly?:boolean}){
  const [editing,setEditing]=useState(false),[emptyDraft,setEmptyDraft]=useState(false);
- return <input data-investment-quantity={quantity} data-quantity-source={source} data-shared-historical-quantity={historical} className="inv-result-value" aria-label={label+" value"} aria-invalid={blocked||undefined} type={editing?"number":"text"} step="any" placeholder="—" value={emptyDraft?"":editing?(value===undefined?"":String(value)):display??(value===undefined?"":fmt(value))} onFocus={()=>setEditing(true)} onBlur={()=>{setEditing(false);setEmptyDraft(false);}} onInput={e=>{setEmptyDraft(e.currentTarget.value==="");onChange(e.currentTarget.value);}}/>;
+ return <input data-investment-quantity={quantity} data-quantity-source={source} data-shared-historical-quantity={historical} className="inv-result-value" aria-label={label+" value"} aria-invalid={blocked||undefined} type={editing?"number":"text"} step="any" readOnly={readOnly} placeholder="—" value={emptyDraft?"":editing?(value===undefined?"":String(value)):display??(value===undefined?"":fmt(value))} onFocus={()=>setEditing(true)} onBlur={()=>{setEditing(false);setEmptyDraft(false);}} onInput={e=>{setEmptyDraft(e.currentTarget.value==="");onChange(e.currentTarget.value);}}/>;
 }
 export default function InvestmentPanels({result,problemId,agentCount=0,onHistoricalValueChange}:Props){
  const historicalRegistry=useQuantityRegistry();
@@ -36,6 +36,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const [costRoute,setCostRoute]=useState<string>("Paid working hours");
  const [nowPeriods,setNowPeriods]=useState<Partial<Record<TargetName,TargetPeriod>>>({});
  const [costPeriod,setCostPeriod]=useState<TargetPeriod>("Monthly");
+ const [sameSalesPopulation,setSameSalesPopulation]=useState(false);
  const methodRaw=(scope:string)=>Object.fromEntries(Object.entries(raw).filter(([k])=>k.startsWith(scope+":")).map(([k,val])=>[k.slice(scope.length+1),val]));
  const baselineInput={...methodRaw("now"),currentCosts:raw[targetKey("Monthly costs","current")]??""};
  const baseline=solveBusinessBaseline(baselineInput);
@@ -57,7 +58,19 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  // Existing problem-specific quantities are not automatically treated as business-wide
  // monthly totals. Only explicitly scoped historical buyer values and measurement periods are reused.
  const months=known("months"),monthly=(k:string)=>months!==undefined&&months>0?div(known(k),months):undefined;
- const linkCurrent=(name:TargetName):Num=>name==="Monthly costs"?resolved(baseline,"currentCosts"):name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
+ const historicalKey=(k:string):string|undefined=>{
+  if(!onHistoricalValueChange)return undefined;
+  const key=dealHistory[dealKey(k)];
+  return key&&historicalRegistry.registry.instances[key]?key:undefined;
+ };
+ const dealInput:Values=Object.fromEntries(dealFields.map(key=>{const history=historicalKey(key);return [key,history?(historicalRegistry.raw[history]??(known(history)===undefined?"":String(known(history)))):raw[key]??""];}));
+ const dealHistoricalConflict=dealFields.some(key=>{const history=historicalKey(key);return !!history&&result.blocked.has(history);});
+ const dealBase=solveDealProfit(dealInput);
+ const baseDealProfit=dealHistoricalConflict?undefined:resolved(dealBase,"averageProfit");
+ const currentSaleKeys:Record<string,string>={"Revenue":"revenue","Profit from sales":"profit","Buyers":"buyers"};
+ const historicalCurrent=(name:TargetName):Num=>name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
+ const currentSales=solveCurrentSales(Object.fromEntries(targetNames.filter(x=>x!=="Monthly costs").map(x=>[currentSaleKeys[x],raw[targetKey(x,"current")]??""])),{revenue:historicalCurrent("Revenue"),profit:historicalCurrent("Profit from sales"),buyers:historicalCurrent("Buyers"),averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit},sameSalesPopulation);
+ const linkCurrent=(name:TargetName):Num=>name==="Monthly costs"?resolved(baseline,"currentCosts"):historicalCurrent(name)??resolved(currentSales,currentSaleKeys[name]);
  const targets=Object.fromEntries(targetNames.map(name=>[name,targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),linkCurrent(name))])) as Record<TargetName,ReturnType<typeof targetValues>>;
  const active=selected.includes(main)?main:selected[0];let target=active?targets[active]:undefined;
  const recurringKey=(k:string)=>k==="removed"||k==="after-costs"||k==="target-costs"||k==="savings"||k.startsWith("remove-")||k.startsWith("pool:")||["expectedRecovered","expectedBuyers","expectedProfit","expected-revenue","used-buyers","used-recovered","gain-profit","gain-saved","invoices","otherLost"].includes(k)||/^(tb|tr|tc|trev|tprofit|pb|pr|pg|pp|bb|br):/.test(k);
@@ -105,15 +118,6 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  // scoped registry entry, not a second manual fact. Never write a hypothetical
  // scenario result back to historical data. Period-normalized opportunity counts
  // remain read transfers until their measurement scope is explicitly verified.
- const historicalKey=(k:string):string|undefined=>{
-  if(!onHistoricalValueChange)return undefined;
-  const key=dealHistory[dealKey(k)];
-  return key&&historicalRegistry.registry.instances[key]?key:undefined;
- };
- const dealInput:Values=Object.fromEntries(dealFields.map(key=>{const history=historicalKey(key);return [key,history?(historicalRegistry.raw[history]??(known(history)===undefined?"":String(known(history)))):raw[key]??""];}));
- const dealHistoricalConflict=dealFields.some(key=>{const history=historicalKey(key);return !!history&&result.blocked.has(history);});
- const dealBase=solveDealProfit(dealInput);
- const baseDealProfit=dealHistoricalConflict?undefined:resolved(dealBase,"averageProfit");
  const expectedInput=Object.fromEntries([...expectedKeys].map(k=>[k,raw[expectedScope+k]??""]));
  const expectedFirst=solveInvestmentExpected(expectedInput,undefined,undefined,baseDealProfit);
  const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:n("period")===undefined?target?.deadline:undefined,profit:scenario==="Expected scenario"?expectedFirst.profit:undefined,currentCosts:targets["Monthly costs"].current,invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
@@ -219,7 +223,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  };
  const nowCurrent=(name:TargetName,label:string)=>{
   const factor=monthlyFactor(nowPeriods[name]??"Monthly"),key=targetKey(name,"current"),value=targets[name].current,id="now:current:"+name;
-  return <div key={id} className="inv-result-block"><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{label}</span><Arrow open={closed[id]===false}/></button><InvestmentValue label={label} quantity={key} value={div(value,factor)} onChange={x=>update(key,x===""?"":String(Number(x)*factor))}/><span className="inv-unit">{amountUnit(name)}</span></div><div className="inv-body" hidden={closed[id]!==false}><div className="inv-target-period">{dropdown(label+" period",targetPeriods,nowPeriods[name]??"Monthly",x=>setNowPeriods(old=>({...old,[name]:x as TargetPeriod})))}</div></div></section></div>;
+  return <div key={id} className="inv-result-block"><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{label}</span><Arrow open={closed[id]===false}/></button><InvestmentValue label={label} quantity={key} value={div(read(raw[key])??value,factor)} blocked={currentSales.blocked.has(currentSaleKeys[name])} readOnly={historicalCurrent(name)!==undefined} onChange={x=>update(key,x===""?"":String(Number(x)*factor))}/><span className="inv-unit">{amountUnit(name)}</span></div><div className="inv-body" hidden={closed[id]!==false}><div className="inv-target-period">{dropdown(label+" period",targetPeriods,nowPeriods[name]??"Monthly",x=>setNowPeriods(old=>({...old,[name]:x as TargetPeriod})))}</div>{name!=="Buyers"&&<><label className="inv-check"><input type="checkbox" checked={sameSalesPopulation} onChange={e=>setSameSalesPopulation(e.target.checked)}/>Each buyer represents one close in the same sales population</label>{sameSalesPopulation&&<>{graphField("Current buyers","now","buyers","Buyers",currentSales,factor,targetKey("Buyers","current"),targets["Buyers"].current)}{row(name==="Revenue"?"Average deal size":"Average profit per deal",name==="Revenue"?"deal-revenue":"averageProfit")}</>}{graphErrors(currentSales)}</>}</div></section></div>;
  };
  const nowCosts=()=>{
   const id="now:costs",factor=monthlyFactor(costPeriod),key=targetKey("Monthly costs","current"),value=targets["Monthly costs"].current;
