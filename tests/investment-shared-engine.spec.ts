@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {editTarget,targetValues,monthlyFactor} from "../app/quantification/investment-model";
 import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveTargetSales,solveTargetCosts,solveTargetInvestment} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
@@ -437,4 +438,60 @@ test("browser: unknown primary comparison does not invent a solution result",asy
  await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("");
  await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toHaveCount(0);
+});
+
+test("target-derived baseline is never promoted to a manual current business figure",()=>{
+ for(const name of ["Buyers","Monthly costs","Revenue","Profit from sales"] as const){
+  const a=editTarget(name,{},"target","100",undefined);
+  const b=editTarget(name,a,"change","20",undefined);
+  expect(targetValues(name,b,undefined).current).toBe(name==="Monthly costs"?120:80);
+  expect(b.current).toBeUndefined();
+  const c=editTarget(name,b,"rate","10",undefined);
+  expect(c.current).toBeUndefined();
+  const actual=editTarget(name,b,"current","50",undefined);
+  expect(editTarget(name,actual,"target","80",50).current).toBe("50");
+ }
+});
+test("zero baseline does not invent a target or percentage",()=>{
+ const empty=targetValues("Revenue",{},0);
+ expect(empty.target).toBeUndefined();
+ expect(empty.change).toBeUndefined();
+ const positive=targetValues("Revenue",{target:"100"},0);
+ expect(positive.change).toBe(100);
+ expect(positive.rate).toBeUndefined();
+ expect(positive.conflict).toBe(false);
+ expect(targetValues("Revenue",{target:"100",change:"90"},0).conflict).toBe(true);
+});
+test("target investment methods resolve reverse ROI, payback and optional net gains",()=>{
+ const facts={after:11,totalPayments:255000,upfront:90000,monthlyCost:15000,averageProfit:2000,otherNetGains:5000};
+ const r=solveTargetInvestment({totalProfit:"510000"},facts,true);
+ expect(resolved(r,"roi")).toBeCloseTo(200);
+ expect(resolved(r,"netMonthly")).toBeCloseTo(600000/11);
+ const p=solveTargetInvestment({salesProfit:"50000",costReduction:"5000"},{launch:1,upfront:90000,monthlyCost:15000,averageProfit:2000,otherNetGains:5000},false);
+ expect(resolved(p,"gross")).toBeCloseTo(60000);
+ expect(resolved(p,"netMonthly")).toBeCloseTo(45000);
+ expect(resolved(p,"deadline")).toBeCloseTo(3);
+});
+test("all target periods normalize to the same monthly amount",()=>{
+ for(const period of ["Daily","Weekly","Monthly","Yearly"] as const){
+  const entered=120000/monthlyFactor(period);
+  expect(entered*monthlyFactor(period)).toBeCloseTo(120000);
+ }
+});
+test("browser: target-only inferred closes do not populate Numbers now or expected solution results",async({page})=>{
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await inv.getByRole("button",{name:"Extra closes",exact:true}).click();
+ await inv.getByLabel("Closes after solution",{exact:true}).fill("75");
+ await target.getByRole("checkbox",{name:"Closes",exact:true}).check();
+ await target.getByLabel("Target closes",{exact:true}).fill("100");
+ await target.getByLabel("Increase needed",{exact:true}).fill("50");
+ await expect(now.getByLabel("Current closes",{exact:true})).toHaveValue("");
+ await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Falls short by 25 closes");
+ await target.getByLabel("Target closes",{exact:true}).fill("60");
+ await expect(inv.getByLabel("Closes after solution",{exact:true})).toHaveValue("75");
+ await expect(now.getByLabel("Current closes",{exact:true})).toHaveValue("");
 });

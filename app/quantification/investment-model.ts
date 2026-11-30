@@ -17,10 +17,11 @@ export function targetValues(name:TargetName,raw:Values,linked:Num){
  const put=(i:number,x:Num)=>{if(v[i]===undefined&&x!==undefined&&Number.isFinite(x))v[i]=x;};
  for(let pass=0;pass<5;pass++){
   put(1,add(v[0],mul(sign,v[2])));put(0,sub(v[1],mul(sign,v[2])));put(2,mul(sign,sub(v[1],v[0])));
-  put(2,mul(v[0],v[3],.01));put(3,mul(div(v[2],v[0]),100));put(0,div(mul(v[2],100),v[3]));
+  if(v[0]!==0&&v[3]!==undefined)put(2,mul(v[0],v[3],.01));put(3,mul(div(v[2],v[0]),100));put(0,div(mul(v[2],100),v[3]));
   put(0,div(v[1],add(1,mul(sign,v[3],.01))));
  }
- const conflict=v.every(x=>x!==undefined)&&(Math.abs(v[1]!-v[0]!-sign*v[2]!)>1e-7||Math.abs(v[2]!-v[0]!*v[3]!/100)>1e-7);
+ const unequal=(a:number,b:number)=>Math.abs(a-b)>1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ const conflict=(v[0]!==undefined&&v[1]!==undefined&&v[2]!==undefined&&unequal(v[1],v[0]+sign*v[2]))||(v[0]!==undefined&&v[3]!==undefined&&(v[0]===0||v[2]!==undefined&&unequal(v[2],v[0]*v[3]/100)));
  return {current:v[0],target:v[1],change:v[2],rate:v[3],deadline:read(raw.deadline),conflict};
 }
 export const packages={Starter:{agents:"1",ownership:73500,setup:22000,monthly:6500,conversion:36750},Growth:{agents:"2–3",ownership:110250,setup:33000,monthly:9750,conversion:55125}};
@@ -37,7 +38,6 @@ export function editTarget(name:TargetName,raw:Values,field:string,value:string,
  const next={...raw};
  if(field==="deadline"){next.deadline=value;return next;}
  if(!value.trim()){delete next[field];return next;}
- const before=targetValues(name,raw,linked);
  const keys=["current","target","change","rate"] as const;
  if(field==="current"){
   // Preserve the most recently entered goal, not an old calculated value.
@@ -45,10 +45,10 @@ export function editTarget(name:TargetName,raw:Values,field:string,value:string,
   for(const k of keys)delete next[k];
   next.current=value;if(goal)next[goal]=raw[goal];return next;
  }
- const current=linked??before.current;
+ const current=linked??read(raw.current);
  if(current!==undefined){
   for(const k of keys)delete next[k];
-  if(linked===undefined)next.current=String(current);
+  if(raw.current!==undefined)next.current=raw.current;
   next[field]=value;return next;
  }
  const other=Object.keys(raw).reverse().find(k=>k!==field&&keys.some(x=>x===k)&&read(raw[k])!==undefined);

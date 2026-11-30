@@ -181,12 +181,12 @@ export function solveTargetCosts(raw:Values,change:Num,average:Num){
 export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:boolean){
  const equations=[
   linear("Required profit before payments = required profit after monthly payments + monthly payments",{gross:1,netMonthly:-1,monthlyCost:-1}),
-  linear("Required profit before payments = required sales profit + required cost reduction",{gross:1,salesProfit:-1,costReduction:-1}),
+  linear("Required profit before payments = required sales profit + required cost reduction + other net gains",{gross:1,salesProfit:-1,costReduction:-1,otherNetGains:-1}),
   p("salesProfit","closes","averageProfit")
  ];
  if(roi)equations.push(p("totalProfit","totalPayments","roi",.01),p("accumulated","netMonthly","after"),linear("Required total profit = accumulated monthly profit − upfront payment",{totalProfit:1,accumulated:-1,upfront:1}));
  else equations.push(linear("Payback deadline = launch delay + months available",{deadline:1,launch:-1,after:-1}),p("upfront","after","netMonthly"));
- return graph(raw,facts,equations,{signed:["gross","netMonthly","salesProfit","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],bounds:true});
+ return graph(raw,{otherNetGains:0,...facts},equations,{signed:["gross","netMonthly","salesProfit","costReduction","otherNetGains","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],bounds:true});
 }
 
 /** Only link buyer totals to per-close figures after confirming their populations match. */
