@@ -1,4 +1,4 @@
-name: Verify existing main baseline
+name: Verify corrected website
 on:
   pull_request:
     branches: [main]
@@ -9,11 +9,15 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f3e681cf9c23d4f187952ef4b2c9e4a52c79f63e
+          ref: 043a511a738cd6780a565736f424128b1275030c
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -21,4 +25,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=list --workers=2

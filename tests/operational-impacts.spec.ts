@@ -71,7 +71,7 @@ test("all approved operational impact panels follow Discovery selections and pre
    await primary.fill("7");
    await expect(card.locator(".op-result-row strong")).toHaveText("7");
    await expect(card.locator(".op-result")).not.toContainText("Directly entered");
-   if(panel.estimated)await expect(card.locator(".op-result")).toContainText("Estimated");
+   if(panel.estimated)await expect(primary).toHaveAttribute("data-amount-evidence","estimated");
    await card.locator(".op-impact-toggle").click();
    await expect(primary).toHaveValue("7");
    await card.locator(".op-impact-toggle").click();
@@ -108,7 +108,7 @@ test("screenshot lead panel shares editable and calculated values with Problem q
  await input(recovered).fill("8");await input(pending).fill("9");
  await expect(input(lost)).toHaveValue("9");
  await expect(panel.locator(".op-result-row strong")).toHaveText("9");
- await expect(panel.locator(".op-auto")).toHaveCount(2);
+ await expect(panel.locator('input[data-quantity-source="calculated"]')).toHaveCount(2);
  await input("affected").fill("30");
  await expect(base("affected")).toHaveValue("30");
  await expect(base("unaffected")).toHaveValue("70");
