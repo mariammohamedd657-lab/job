@@ -58,11 +58,11 @@ test("editable targets, independent monthly results, comparison toggle and reset
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Insufficient information");
  await inv.locator('[data-investment-quantity="solutionCloses"]').fill("15");
- await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3000");
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Above target by 2,500 AED");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
- await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3000");
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
  await expect(field("target")).toHaveValue("");await expect(inv.locator('[data-investment-quantity="running"]')).toHaveValue("");
  await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("73500");
@@ -101,7 +101,7 @@ test("approved investment layout preserves controls and converts currency and ta
  await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("73500");
  await field("otherUpfront").fill("5000");await field("running").fill("16650");await field("period").fill("12");await field("removed").fill("20000");
  await field("profit").fill("0");
- await expect(field("gain")).toHaveValue("3350");
+ await expect(field("gain")).toHaveValue("3,350");
  await now.locator('[data-investment-quantity="target:Monthly costs:current"]').fill("50000");
  await target.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
  await target.getByLabel("Target operating costs",{exact:true}).fill("30000");
@@ -112,7 +112,7 @@ test("approved investment layout preserves controls and converts currency and ta
  for(const period of ["Yearly","Daily","Weekly","Monthly"] as const){
   await select(target,"Monthly costs period",period);
   expect(Number(await targetValue.inputValue())).toBeCloseTo(30000/monthlyFactor(period),6);
-  await expect(note).toHaveText("Target met");await expect(field("removed")).toHaveValue("20000");await expect(field("gain")).toHaveValue("3350");
+  await expect(note).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("3,350");
  }
  await select(inv,"Investment currency","USD");
  expect(Number(await field("running").inputValue())).toBeCloseTo(16650/3.6725);
@@ -123,5 +123,5 @@ test("approved investment layout preserves controls and converts currency and ta
  await expect(inv.getByRole("button",{name:"Implementation period",exact:true})).toBeVisible();
  await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- await expect(field("removed")).toHaveValue("20000");
+ await expect(field("removed")).toHaveValue("20,000");
 });

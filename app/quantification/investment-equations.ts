@@ -90,6 +90,17 @@ export const solutionStages=[
  {key:"solutionAttendance",current:"currentAttendance",after:"afterAttendance",label:"attendance",unit:"Appointments",rate:"solutionBookingAttendance"},
  {key:"solutionCloses",current:"currentCloses",after:"afterCloses",label:"closes",unit:"Closes",rate:"solutionAttendanceClose"}
 ] as const;
+// Rates and counts refer to the same monthly sales funnel. These are
+// independent of targets and use the same solver as the solution quantities.
+const currentRateEdges=[
+ ["currentQualified","currentLeads","leadQualified"],
+ ["currentBookings","currentQualified","qualifiedBooking"],
+ ["currentAttendance","currentBookings","bookingAttendance"],
+ ["currentCloses","currentAttendance","attendanceClose"],
+ ["currentCloses","currentLeads","leadClose"],
+ ["currentCloses","currentQualified","qualifiedClose"],
+ ["currentCloses","currentBookings","bookingClose"]
+] as const;
 export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts){
  const equations=[
@@ -119,14 +130,20 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
   );
   for(const stage of solutionStages)equations.push(linear("Extra "+stage.label+" = "+stage.label+" after solution − current "+stage.label,{[stage.key]:1,[stage.after]:-1,[stage.current]:1}));
   solutionStages.forEach((stage,i)=>{if("rate" in stage)equations.push(product(stage.after,solutionStages[i-1].after,stage.rate,.01,stage.label+" after solution = "+solutionStages[i-1].label+" after solution × new conversion rate ÷ 100"));});
+  for(const [downstream,upstream,rate] of currentRateEdges)equations.push(p(downstream,upstream,rate,.01));
+  // Direct rates can also be calculated from the intervening conversion rates
+  // without requiring any absolute sales counts.
+  equations.push(p("bookingClose","bookingAttendance","attendanceClose",.01),
+    p("qualifiedClose","qualifiedBooking","bookingClose",.01),
+    p("leadClose","leadQualified","qualifiedClose",.01));
  }
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
  const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
  if(solution){
   opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
-  opts.rates=solutionStages.flatMap(x=>"rate" in x?[x.rate]:[]);
-  opts.denominators=[...(opts.denominators??[]),...solutionStages.flatMap((x,i)=>"rate" in x?[{rate:x.rate,denominator:solutionStages[i-1].after}]:[])];
+  opts.rates=[...solutionStages.flatMap(x=>"rate" in x?[x.rate]:[]),...currentRateEdges.map(x=>x[2])];
+  opts.denominators=[...(opts.denominators??[]),...solutionStages.flatMap((x,i)=>"rate" in x?[{rate:x.rate,denominator:solutionStages[i-1].after}]:[]),...currentRateEdges.map(([_,denominator,rate])=>({denominator,rate}))];
   opts.extraFields=opts.rates;
   opts.labels=Object.fromEntries(solutionStages.flatMap(x=>[[x.key,"Extra "+x.label],[x.current,"Current "+x.label],[x.after,x.label+" after solution"],...("rate" in x?[[x.rate,"New conversion rate to "+x.label]]:[])]));
  }
