@@ -1,0 +1,24 @@
+name: Verify target comparison candidate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [verification/target-comparison-final]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 84b5fc07f5103f60efe807c55e4cb7f3bb923265
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
