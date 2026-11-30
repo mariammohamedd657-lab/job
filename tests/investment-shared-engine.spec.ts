@@ -54,20 +54,18 @@ test("expected and required payback calculations use the shared solver",()=>{
  const r=solveInvestmentPayback({requiredNet:"10000"},{upfront:73500,monthlyCost:1000,launch:1,deadline:undefined});
  expect(r.conflict).toBe(false);expect(r.deadline).toBeCloseTo(8.35);expect(r.gainNeeded).toBe(11000);
 });
-test("browser: reverse savings inputs share values across approved result panels",async({page})=>{
+test("browser: cost reduction and monthly payments share values across the approved result panels",async({page})=>{
  await page.goto("/quantification");
- const inv=page.locator(".inv-investment");
+ const inv=page.locator(".inv-investment"),now=page.locator(".inv-numbers");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
- await field("removed").fill("689");
- const savings=inv.getByLabel("Money saved value",{exact:true});
- await savings.click();await savings.fill("79");await savings.blur();
- expect(Number(await field("running").inputValue())).toBeCloseTo(610);
- expect(Number(await field("gain-saved").inputValue())).toBeCloseTo(79);
+ await now.getByLabel("Total current costs value",{exact:true}).fill("1000");
+ await inv.getByLabel("Current monthly costs removed value",{exact:true}).fill("689");
+ await inv.getByLabel("Total monthly payments value",{exact:true}).fill("610");
+ expect(Number(await inv.locator('[data-investment-quantity="running"]').inputValue())).toBeCloseTo(610);
+ expect(Number((await inv.getByLabel("Monthly costs after solution value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(311);
  await inv.getByRole("button",{name:"Collapse all",exact:true}).click();
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- expect(Number(await field("removed").inputValue())).toBeCloseTo(689);
- expect(Number(await field("running").inputValue())).toBeCloseTo(610);
+ expect(Number((await inv.getByLabel("Current monthly costs removed value",{exact:true}).inputValue()).replaceAll(",",""))).toBeCloseTo(689);
 });
 
 test("browser: identical historical buyer amounts transfer in both directions",async({page})=>{
@@ -123,7 +121,7 @@ test("browser: average profit panel has three routes and shares profit with sale
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  const panel=page.locator(".inv-numbers [data-deal-profit-panel]");
- const field=(key:string)=>["expectedBuyers","gain-profit"].includes(key)?inv.locator('[data-investment-quantity="'+key+'"]'):panel.locator('[data-investment-quantity="'+key+'"]');
+ const field=(key:string)=>["solutionCloses","profit"].includes(key)?inv.locator('[data-investment-quantity="'+key+'"]'):panel.locator('[data-investment-quantity="'+key+'"]');
  await expect(panel.getByRole("button",{name:"Direct amount",exact:true})).toHaveCount(0);
  await expect(inv.getByLabel("Average profit per buyer",{exact:true})).toHaveCount(0);
  await field("deal-revenue").fill("10000");
@@ -134,11 +132,8 @@ test("browser: average profit panel has three routes and shares profit with sale
  await panel.getByRole("button",{name:"Total closes",exact:true}).click();
  await panel.locator('[data-investment-quantity="dealCloses"]').fill("50");
  await expect(field("dealTotalProfit")).toHaveValue("200000");
- await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
- await field("expectedBuyers").fill("10");
- await expect(field("gain-profit")).toHaveValue("40000");
- await inv.getByRole("combobox",{name:"Money saved and gained period",exact:true}).click();
- await inv.getByRole("option",{name:"Yearly",exact:true}).click();
+ await field("solutionCloses").fill("10");
+ expect(Number((await field("profit").inputValue()).replaceAll(",",""))).toBe(40000);
  expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
  await expect(panel.locator('[data-investment-quantity="dealCloses"]')).toHaveValue("50");
  await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
@@ -199,8 +194,6 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await rev.getByRole("button",{name:"Deal size range",exact:true}).click();
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","calculated");
- await inv.getByRole("combobox",{name:"Money saved and gained period",exact:true}).click();
- await inv.getByRole("option",{name:"Yearly",exact:true}).click();
  expect(Number((await field("averageRevenue").inputValue()).replaceAll(",",""))).toBe(10000);
  await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
  await inv.getByRole("option",{name:"USD",exact:true}).click();
@@ -232,9 +225,9 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  await field("averageRevenue").click();await field("averageRevenue").fill("500");
  await field("averageProfit").click();await field("averageProfit").fill("200");
- await expect(inv.getByRole("button",{name:"Required extra closes",exact:true}).locator("..")).toContainText("10");
+ await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
  await expect(inv.getByRole("button",{name:"Extra profit from sales",exact:true})).toHaveCount(0);
- await field("running").fill("1000");await field("removed").fill("0");
+ await field("running").fill("1000");await inv.getByLabel("Current monthly costs removed value",{exact:true}).fill("0");
  await target.getByRole("checkbox",{name:"Target payback period",exact:true}).check();
  await expect(target.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveValue("12");
  await expect(inv.getByRole("spinbutton",{name:"Target payback period",exact:true})).toHaveCount(0);
@@ -243,14 +236,11 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await target.getByRole("checkbox",{name:"Target ROI",exact:true}).check();
  await target.getByRole("spinbutton",{name:"Target return on investment",exact:true}).fill("25");
  await expect(inv.getByRole("spinbutton",{name:"Target return on investment",exact:true})).toHaveCount(0);
- await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
- await expect(field("expectedBuyers")).toHaveValue("");
- await field("expectedBuyers").fill("15");
- await expect(field("gain-profit")).toHaveValue("3000");
- await inv.getByRole("button",{name:"Required scenario",exact:true}).click();
- await expect(inv.getByRole("button",{name:"Required extra closes",exact:true})).toBeVisible();
- await inv.getByRole("button",{name:"Expected scenario",exact:true}).click();
- await expect(field("expectedBuyers")).toHaveValue("15");
+ await expect(field("solutionCloses")).toHaveValue("");
+ await field("solutionCloses").fill("15");
+ expect(Number((await field("profit").inputValue()).replaceAll(",",""))).toBe(3000);
+ await target.locator('[data-investment-quantity="target:Revenue:change"]').fill("8000");
+ await expect(field("solutionCloses")).toHaveValue("15");
 });
 
 test("baseline costs and required sales methods share the existing solver",()=>{
@@ -310,4 +300,20 @@ test("browser: standalone Average cost per deal uses the existing cost field and
  await profit.getByRole("button",{name:"Cost per deal",exact:true}).click();
  await expect(profit.locator('[data-investment-quantity="dealCost"]')).toHaveValue("3000");
  await expect(numbers.locator('[data-investment-quantity="target:Monthly costs:current"]')).toHaveValue("");
+});
+
+test("standalone solution graph calculates the approved financial structure in either direction",()=>{
+ const sf={averageRevenue:5000,averageCost:3000,averageProfit:2000,linkedRates:[]};
+ const r=solveInvestmentCore({solutionCloses:"25",businessCostsAfter:"40000",running:"15000",otherUpfront:"16500",period:"12"},{...facts,currentCosts:50000},false,true,sf);
+ expect(r.errors).toEqual([]);
+ for(const [key,value] of Object.entries({salesRevenue:125000,salesCosts:75000,profit:50000,removed:10000,gross:60000,gain:45000,net:405000,totalPayments:255000,after:11,payback:3}))expect(resolved(r,key),key).toBeCloseTo(value);
+ expect(resolved(r,"roi")).toBeCloseTo(405000/255000*100);
+ const reverse=solveInvestmentCore({salesRevenue:"125000",removed:"10000"},{...facts,currentCosts:50000},false,true,sf);
+ expect(resolved(reverse,"solutionCloses")).toBeCloseTo(25);
+ expect(resolved(reverse,"businessCostsAfter")).toBeCloseTo(40000);
+ const blank=solveInvestmentCore({},facts,false,true,sf);
+ expect(resolved(blank,"solutionCloses")).toBeUndefined();
+ const operations=solveInvestmentCore({currentLeads:"100",afterLeads:"150",solutionLeadQualified:"40"},facts,false,true,{...sf,linkedRates:["solutionLeadQualified"]});
+ expect(resolved(operations,"solutionLeads")).toBeCloseTo(50);
+ expect(resolved(operations,"solutionQualified")).toBeCloseTo(20);
 });

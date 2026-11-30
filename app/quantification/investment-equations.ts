@@ -83,7 +83,15 @@ export function solveInvestmentPayback(raw:Values,facts:{upfront:Num;monthlyCost
 }
 
 type CoreFacts={packageFee:Num;subscription:Num;launch:Num;period:Num;profit:Num;currentCosts:Num;invoices:Num;otherLost:Num};
-export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true){
+export const solutionStages=[
+ {key:"solutionLeads",current:"currentLeads",after:"afterLeads",label:"leads",unit:"Leads"},
+ {key:"solutionQualified",current:"currentQualified",after:"afterQualified",label:"qualified leads",unit:"Leads",rate:"solutionLeadQualified"},
+ {key:"solutionBookings",current:"currentBookings",after:"afterBookings",label:"bookings",unit:"Bookings",rate:"solutionQualifiedBooking"},
+ {key:"solutionAttendance",current:"currentAttendance",after:"afterAttendance",label:"attendance",unit:"Appointments",rate:"solutionBookingAttendance"},
+ {key:"solutionCloses",current:"currentCloses",after:"afterCloses",label:"closes",unit:"Closes",rate:"solutionAttendanceClose"}
+] as const;
+export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num;linkedRates:readonly string[]};
+export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts){
  const equations=[
   linear("Total upfront payment = package payments + other upfront payments",{upfront:1,packageFee:-1,otherUpfront:-1}),
   linear("Total monthly payments = subscription + running + other payments",{monthlyCost:1,subscription:-1,running:-1,otherMonthly:-1}),
@@ -101,23 +109,40 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
   linear("Cash shortfall before launch = upfront + minimum reserve − available cash",{cashDifference:1,upfront:-1,reserve:-1,cash:1}),
   positive("extraCash","cashDifference","Extra cash needed upfront = positive cash shortfall")
  ];
+ if(solution){
+  equations.push(
+   linear("Current monthly costs removed = total current costs − monthly costs after solution",{removed:1,currentCosts:-1,businessCostsAfter:1}),
+   p("salesRevenue","solutionCloses","averageRevenue"),
+   p("salesCosts","solutionCloses","averageCost"),
+   linear("Extra monthly profit from extra closes = extra monthly revenue − extra monthly costs of extra closes",{profit:1,salesRevenue:-1,salesCosts:1}),
+   p("profit","solutionCloses","averageProfit")
+  );
+  for(const stage of solutionStages)equations.push(linear("Extra "+stage.label+" = "+stage.label+" after solution − current "+stage.label,{[stage.key]:1,[stage.after]:-1,[stage.current]:1}));
+  solutionStages.forEach((stage,i)=>{if("rate" in stage&&solution.linkedRates.includes(stage.rate))equations.push(p(stage.key,solutionStages[i-1].key,stage.rate,.01));});
+ }
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
  const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
+ if(solution){
+  opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
+  opts.rates=solution.linkedRates.slice();
+  opts.extraFields=solutionStages.flatMap(x=>"rate" in x&&solution.linkedRates.includes(x.rate)?[x.rate]:[]);
+ }
+ const solverFacts:Record<string,Num>={...facts,...(solution?{averageRevenue:solution.averageRevenue,averageCost:solution.averageCost,averageProfit:solution.averageProfit,currentCloses:solution.currentCloses}:{})};
  const input={...raw};
  // Optional additions default to zero, but when a direct result or reverse
  // constraint determines them, that determination takes precedence.
  const defaults=["otherUpfront","otherMonthly",...(breakdown?["lines","whatsapp"]:[])];
- let r=graph(input,facts,equations,{...opts,bounds:false});
+ let r=graph(input,solverFacts,equations,{...opts,bounds:false});
  for(const key of defaults)if(!input[key]?.trim()&&resolved(r,key)===undefined&&!r.blocked.has(key))input[key]="0";
- r=graph(input,facts,equations,{...opts,bounds:false});
+ r=graph(input,solverFacts,equations,{...opts,bounds:false});
  const gain=resolved(r,"gain"),upfront=resolved(r,"upfront"),totalPayments=resolved(r,"totalPayments");
  // ROI is undefined if payments are zero; do not impose net = 0 then.
  if(totalPayments!==0&&(input.roi?.trim()||totalPayments!==undefined))equations.push(p("net","totalPayments","roi",.01));
  if(upfront!==0&&(input.payback?.trim()||gain!==undefined&&gain>0)){
   equations.push(linear("Payback period = launch delay + recovery duration",{payback:1,launch:-1,paybackAfter:-1}),p("upfront","gain","paybackAfter"));
  }
- const final=graph(input,facts,equations,opts);
+ const final=graph(input,solverFacts,equations,opts);
  if(resolved(final,"totalPayments")===0&&input.roi?.trim()){final.errors.push("ROI is undefined when total payments are zero.");final.blocked.add("roi");}
  return final;
 }

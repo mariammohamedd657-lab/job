@@ -10,3 +10,5 @@
 .inv-numbers{--inv-accent:#F3C5A6}.inv-numbers .inv-result-block:not(.inv-red):not(.inv-yellow){--inv-accent:#F3C5A6}
 
 .inv-target .inv-method>.inv-section{border-color:#EAB0C9;margin-top:12px;margin-bottom:0}.inv-numbers .inv-now-group>.inv-section{border-color:#F3C5A6;margin:0 0 12px}.inv-numbers .inv-result .inv-body .inv-section{border-color:#59483f}
+
+.inv-result-head:has(.inv-direct-label){padding-right:12px}.inv-result-head .inv-direct-label{cursor:default;display:block;flex:1}.inv-result-head .inv-direct-label+.inv-result-value{margin-left:auto}
