@@ -22,7 +22,7 @@ function InvestmentValue({label,value,display,blocked,onChange,quantity,source,h
  // Keep the direct-entry header a stable text input: switching input type
  // during focus can discard a replacement of a formatted or invalid value.
  const shown=direct&&editing?draft:emptyDraft?"":editing?(value===undefined?"":String(value)):display??(value===undefined?"":fmt(value));
- return <input data-investment-quantity={quantity} data-quantity-source={source} data-shared-historical-quantity={historical} className="inv-result-value" aria-label={label+" value"} aria-invalid={blocked||undefined} type={direct?"text":editing?"number":"text"} inputMode={direct?"decimal":undefined} step="any" readOnly={readOnly} placeholder="—" value={shown} onFocus={()=>{if(direct)setDraft(value===undefined?"":String(value));setEditing(true);}} onBlur={()=>{setEditing(false);setEmptyDraft(false);}} onInput={e=>{
+ return <input data-investment-quantity={quantity} data-quantity-source={source} data-shared-historical-quantity={historical} className="inv-result-value" aria-label={label+" value"} aria-invalid={blocked||undefined} type={direct?"text":editing?"number":"text"} inputMode={direct?"decimal":undefined} step="any" readOnly={readOnly} placeholder="—" value={shown} onFocus={()=>{if(direct)setDraft(display??(value===undefined?"":fmt(value)));setEditing(true);}} onBlur={()=>{setEditing(false);setEmptyDraft(false);}} onInput={e=>{
   const entered=e.currentTarget.value;
   if(direct){
    const next=entered.replace(/[,\s]/g,"");
