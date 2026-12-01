@@ -119,3 +119,36 @@ test("browser: classification changes recompute without losing manual figures or
  await expect(field("affectedPct")).toHaveValue("66.66666667");await expect(field("reminder:affectedPct")).toHaveValue("50");
  await choose(5);await expect(field("remaining")).toHaveValue("20");
 });
+
+test("independent exact-count bounds for incomplete and overlapping populations",()=>{
+ test.setTimeout(120000);
+ const c=config(5);
+ for(const mode of ["disjoint","overlapping"] as const){
+  const fields=mode==="disjoint"?["affected","unaffected","remaining"]:["affected","unaffected","overlap","combined","remaining"];
+  for(let total=0;total<=4;total++){
+   const models:number[][]=[];
+   for(let a=0;a<=total;a++)for(let u=0;u<=total;u++){
+    if(mode==="disjoint"){
+     if(a+u<=total)models.push([a,u,total-a-u]);
+    }else for(let o=Math.max(0,a+u-total);o<=Math.min(a,u);o++)models.push([a,u,o,a+u-o,total-a-u+o]);
+   }
+   for(let mask=0;mask<1<<fields.length;mask++){
+    const groups=new Map<string,number[][]>();
+    for(const model of models){const key=model.filter((_,i)=>mask&(1<<i)).join(",");const rows=groups.get(key)??[];rows.push(model);groups.set(key,rows);}
+    for(const rows of groups.values()){
+     const raw:Figures={populationClassification:mode,total:String(total)};
+     fields.forEach((k,i)=>{if(mask&(1<<i))raw[k]=String(rows[0][i]);});
+     const result=solve(c,raw,undefined,{includeBounds:true});
+     const label=JSON.stringify(raw);
+     expect(result.errors,label).toEqual([]);
+     for(const [i,key] of fields.entries()){
+      const lo=Math.min(...rows.map(row=>row[i])),hi=Math.max(...rows.map(row=>row[i]));
+      expect(result.bounds?.[key]?.min,label+" "+key+" minimum").toBe(lo);
+      expect(result.bounds?.[key]?.max,label+" "+key+" maximum").toBe(hi);
+      expect(usable(result,key),label+" "+key+" value").toBe(lo===hi?lo:undefined);
+     }
+    }
+   }
+  }
+ }
+});
