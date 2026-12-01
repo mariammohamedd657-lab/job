@@ -143,9 +143,9 @@ test("package defaults follow distinct Discovery agents and manual scope remains
  await expect(count).toHaveValue("1");await expect(details).toHaveText("Agents selected in Discovery: 1");
  await nav.getByRole("link",{name:"Discovery"}).click();await confirm(5).check();
  await nav.getByRole("link",{name:"Quantification"}).click();
- await expect(choice("Growth")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("2");
+ await expect(choice("Growth")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("2–3");await expect(count).not.toBeEditable();
  await expect(details).toHaveText("Agents selected in Discovery: 2");
- await count.selectOption("3");await expect(count).toHaveValue("3");
+ await expect(inv.getByText("Available agent types:",{exact:false})).toHaveCount(0);
  await choice("Starter").click();await expect(count).toHaveValue("1");
  await choice("Subscription").click();await expect(inv.getByLabel("Package payments",{exact:true})).toHaveValue("22000");
  await expect(choice("Starter")).toHaveAttribute("aria-pressed","true");
@@ -154,7 +154,7 @@ test("package defaults follow distinct Discovery agents and manual scope remains
  await expect(choice("Starter")).toHaveAttribute("aria-pressed","true");
  await nav.getByRole("link",{name:"Discovery"}).click();await confirm(9).check();
  await nav.getByRole("link",{name:"Quantification"}).click();
- await expect(choice("Growth")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("3");
+ await expect(choice("Growth")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("2–3");
  await expect(inv.getByLabel("Package payments",{exact:true})).toHaveValue("33000");
  await expect(inv.getByLabel("Subscription payments",{exact:true})).toHaveValue("9750");
  await nav.getByRole("link",{name:"Discovery"}).click();await confirm(14).check();
