@@ -805,6 +805,7 @@ test("browser: running-payment method selector follows the running-payment conte
  await expect(direct).toHaveAttribute("aria-pressed","true");
  await before(running,high);await before(high,direct);await before(direct,other);
  await high.click();await expect(running).toHaveValue("24600");
+ await running.fill("");
  await breakdown.click();await expect(breakdown).toHaveAttribute("aria-pressed","true");
  const total=inv.getByLabel("Total monthly running payments",{exact:true});
  await before(total,breakdown);await before(breakdown,other);
