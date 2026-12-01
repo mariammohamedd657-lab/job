@@ -165,3 +165,29 @@ test("package defaults follow distinct Discovery agents and manual scope remains
  await expect(inv.getByLabel("Package payments",{exact:true})).toBeEditable();
  await choice("Ownership").click();await expect(count).toHaveValue("6");
 });
+
+test("other upfront payments help is optional and does not change investment values",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ const amount=inv.getByLabel("Other upfront payments",{exact:true});
+ const trigger=inv.getByRole("button",{name:"Possible other upfront payments",exact:true});
+ const info=inv.locator("#inv-upfront-info");
+ await expect(amount).toHaveValue("0");
+ await expect(amount).toBeEditable();
+ await expect(info).toBeHidden();
+ await expect(trigger).toHaveAttribute("aria-expanded","false");
+ await trigger.click();
+ await expect(info).toBeVisible();
+ await expect(info).toContainText("These payments are not guaranteed.");
+ for(const title of ["Pre-launch platform payments","Testing costs","Additional custom work","Account activation or verification","VAT"])await expect(info.getByText(title,{exact:true})).toBeVisible();
+ await expect(amount).toHaveValue("0");
+ await amount.fill("500");
+ await expect(amount).toHaveValue("500");
+ await expect(info).toBeVisible();
+ await info.getByRole("button",{name:"Close other upfront payments information"}).click();
+ await expect(info).toBeHidden();
+ await expect(amount).toHaveValue("500");
+ await trigger.click();await expect(info).toBeVisible();
+ await trigger.click();await expect(info).toBeHidden();
+ await expect(amount).toHaveValue("500");
+});
