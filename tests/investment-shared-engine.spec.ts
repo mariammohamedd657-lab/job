@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {editTarget,targetValues,monthlyFactor} from "../app/quantification/investment-model";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveTargetSales,solveTargetCosts,solveTargetInvestment} from "../app/quantification/investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
@@ -822,4 +822,34 @@ test("browser: monthly running payments stay visible and the breakdown expands d
  await direct.click();await expect(direct).toHaveAttribute("aria-pressed","true");
  await expect(minutes).toHaveCount(0);await before(running,direct);await before(direct,other);
  await breakdown.click();await expect(minutes).toHaveValue("100");await expect(rate).toHaveValue("2");await expect(running).toHaveValue("200");
+});
+
+test("call volume calculates forward and backward without assuming unknown values",()=>{
+ const r=solveCallVolume({inboundCalls:"400",outboundAttempts:"600",answeredOutbound:"300"});
+ expect(r.errors).toEqual([]);expect(resolved(r,"totalCallVolume")).toBe(1000);expect(resolved(r,"outboundAnswerRate")).toBe(50);
+ const reverse=solveCallVolume({totalCallVolume:"1000",inboundCalls:"400",outboundAnswerRate:"50"});
+ expect(resolved(reverse,"outboundAttempts")).toBe(600);expect(resolved(reverse,"answeredOutbound")).toBe(300);
+ expect(resolved(solveCallVolume({inboundCalls:"400"}),"totalCallVolume")).toBeUndefined();
+ expect(resolved(solveCallVolume({outboundAttempts:"0"}),"outboundAnswerRate")).toBeUndefined();
+ expect(solveCallVolume({outboundAttempts:"100",answeredOutbound:"101"}).errors.length).toBeGreaterThan(0);
+});
+test("browser: Numbers now call volume uses actual call counts and keeps the sales process separate",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers");
+ await now.getByRole("button",{name:"Call volume",exact:true}).click();
+ const field=(name:string)=>now.getByRole("spinbutton",{name,exact:true});
+ await field("Monthly inbound calls").fill("400");
+ await field("Monthly outbound call attempts").fill("600");
+ await field("Answered outbound calls").fill("300");
+ await expect(field("Total monthly call volume")).toHaveValue("1000");
+ await expect(field("Outbound answer rate")).toHaveValue("50");
+ await field("Monthly outbound call attempts").fill("");
+ await field("Outbound answer rate").fill("");
+ await field("Total monthly call volume").fill("1000");
+ await expect(field("Monthly outbound call attempts")).toHaveValue("600");
+ await expect(field("Outbound answer rate")).toHaveValue("50");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await expect(field("Current leads")).toHaveValue("");
+ await field("Answered outbound calls").fill("700");
+ await expect(field("Answered outbound calls")).toHaveAttribute("aria-invalid","true");
 });
