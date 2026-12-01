@@ -33,3 +33,18 @@
 /* Numbers now: the result itself is the always-visible direct-entry field. */
 .inv-numbers .inv-result-head .inv-result-value:not([readonly]){border:1px solid #4b4b4b;border-radius:999px;padding:5px 9px;width:124px;max-width:36%;background:#181818;cursor:text;text-align:right}.inv-numbers .inv-result-head .inv-result-value:not([readonly]):focus{border-color:var(--inv-accent);outline:1px solid var(--inv-accent)}.inv-numbers .inv-result-head .inv-result-value[aria-invalid=true],.inv-numbers .inv-field input[aria-invalid=true]{border-color:#EDA5A5;color:#EDA5A5}.inv-numbers .inv-field label:has(input[aria-invalid=true]){color:#EDA5A5}
 
+
+/* Optional explanation beside the existing Other upfront payments field. */
+.inv-upfront-field-row{display:grid;grid-template-columns:minmax(0,1fr) 94px 68px;gap:8px;align-items:center;color:#f4f4f4;font-size:14px}
+.inv-upfront-label{display:flex;align-items:center;gap:5px;min-width:0}
+.inv-upfront-info-button,.inv-upfront-info-close{display:inline-flex;align-items:center;justify-content:center;flex:none;background:none;border:0;padding:2px;cursor:pointer;font:inherit}
+.inv-upfront-info-button{color:#F18DB9;border-radius:50%}
+.inv-upfront-info-button:focus-visible,.inv-upfront-info-close:focus-visible{outline:1px solid #F18DB9;outline-offset:2px}
+.inv-upfront-info{border:1px solid #454545;border-radius:9px;padding:12px;background:#202020;color:#aaa;margin:6px 0 12px;font-size:12px;line-height:1.45}
+.inv-upfront-info[hidden]{display:none}
+.inv-upfront-info-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f4f4f4;font-size:13px;font-weight:500}
+.inv-upfront-info-close{color:#aaa;font-size:17px;line-height:1}
+.inv-upfront-info p{margin:5px 0 0}
+.inv-upfront-info-item{border-top:1px solid #363636;margin-top:9px;padding-top:9px}
+.inv-upfront-info-item>span{color:#e6e6e6;font-size:13px;font-weight:500}
+@media(max-width:480px){.inv-upfront-field-row{grid-template-columns:minmax(0,1fr) 76px 45px;gap:6px;font-size:13px}}
