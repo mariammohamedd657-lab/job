@@ -2,6 +2,7 @@ import type { Agent, ImpactKind, Problem } from "./data";
 import { negativeToPositive } from "./outcomes";
 import { personalizedFunctionRelationships } from "./personalized-functions";
 import { allBenefitExplanations, personalizedExplanations } from "./explanations";
+import {conditionalSalesOutcomes} from "./sales-stage-links";
 
 // One entry per solution ID, preserving relationship order and supporting any array length.
 export function matchedSolutions(problem: Problem, library: Record<string, Agent>): Agent[] {
@@ -39,7 +40,9 @@ export function visibleOutcomes(problem: Problem, agent: Agent, kind: ImpactKind
   // Personalized uses only this problem's checked impacts of the matching kind.
   const available = new Set((kind === "operational" ? problem.operationalImpacts : problem.financialImpacts).map(impact => impact.id));
   const supported = new Set(state.selected[kind].filter(id => available.has(id)).map(id => negativeToPositive[kind][id]));
-  return outcomes.filter(outcome => supported.has(outcome.id));
+  const original=outcomes.filter(outcome => supported.has(outcome.id));
+  const additional=kind==="operational"?conditionalSalesOutcomes(problem,agent,state.selected.operational):[];
+  return [...original,...additional.filter(outcome=>!original.some(o=>o.id===outcome.id))];
 }
 
 export function relevantFunctions(problem: Problem, agent: Agent, state: ProblemState) {
@@ -50,7 +53,8 @@ export function relevantFunctions(problem: Problem, agent: Agent, state: Problem
     .filter(rel => rel.problemId === problem.id && rel.solutionId === agent.id && displayed.has(rel.outcomeId))
     .flatMap(rel => rel.functionIds);
   // Retain only the agent's approved function IDs; a Set deduplicates shared functions.
-  return new Set(linked.filter(id => agent.functionIds.includes(id)));
+  const additional=conditionalSalesOutcomes(problem,agent,state.selected.operational).flatMap(o=>o.functionIds);
+  return new Set([...linked,...additional].filter(id => agent.functionIds.includes(id)));
 }
 
 /** Follow the currently displayed outcomes in their existing order. No fallback across modes. */
@@ -59,7 +63,7 @@ export function visibleOutcomeExplanations(problem: Problem, agent: Agent, kind:
     ? allBenefitExplanations[agent.id]
     : personalizedExplanations[problem.id]?.[agent.id];
   return visibleOutcomes(problem, agent, kind, state).flatMap(outcome => {
-    const description = descriptions?.[outcome.id];
+    const description = descriptions?.[outcome.id]??(state.mode==="personalized"?outcome.description:undefined);
     return description ? [{ ...outcome, description }] : [];
   });
 }

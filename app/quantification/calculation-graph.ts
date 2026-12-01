@@ -1,5 +1,6 @@
 import type {Config} from "./config";
 import {problems} from "../discovery/data";
+import {allOperationalImpactIds} from "../discovery/sales-stage-links";
 import {operationalPanels,operationalEquations} from "./operational-data";
 import {financialContent,routeFields} from "./step2-content";
 import {financialEquations} from "./financial-equations";
@@ -12,7 +13,7 @@ export function calculationGraph(config:Config,visibleOperational:readonly strin
  const required=new Set(financialContent(config)
   .filter(outcome=>selectedFinancial.includes(outcome.id))
   .flatMap(outcome=>[...outcome.fields,...routeFields(outcome.routes)].map(field=>field.key)));
- const panels=operationalPanels(config,problem.operationalImpacts.map(i=>i.id))
+ const panels=operationalPanels(config,allOperationalImpactIds(problem))
   .filter(panel=>visibleOperational.includes(panel.id)||required.has(panel.primaryKey));
  return logicalRestrictions(config,financialEquations(config,operationalEquations(panels)),panels.map(panel=>panel.id));
 }

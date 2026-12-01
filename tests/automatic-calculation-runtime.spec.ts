@@ -143,3 +143,37 @@ test("browser: funnel-derived closes identify deal size and solution revenue wit
  await inv.getByLabel("Extra closes value",{exact:true}).fill("3");
  await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("3,000");
 });
+
+
+import {conditionalSalesImpacts,conditionalSalesOutcomes,allOperationalImpactIds} from "../app/discovery/sales-stage-links";
+import {agents} from "../app/discovery/data";
+import {registryFor} from "../app/quantification/quantity-registry";
+import {calculationGraph} from "../app/quantification/calculation-graph";
+test("conditional sales stage losses register independently without altering approved impacts",()=>{
+ for(const problem of problems){
+  const links=conditionalSalesImpacts(problem);
+  const original=problem.operationalImpacts.map(i=>i.id);
+  const all=allOperationalImpactIds(problem);
+  expect(new Set(all).size).toBe(all.length);
+  expect(all.slice(0,original.length)).toEqual(original);
+  if(["problem-22","problem-23"].includes(problem.id))expect(links).toHaveLength(0);
+  const c=configs.find(c=>c.id===problem.id)!;
+  for(const link of links){
+   const panels=operationalPanels(c,[link.id]);
+   expect(panels).toHaveLength(1);
+   expect(panels[0].primaryKey).toBe(link.primaryKey);
+   expect(registryFor(problem.id).instances[link.primaryKey]).toBeDefined();
+   const result=solve(c,{[link.primaryKey]:"7"},calculationGraph(c,[link.id],[]));
+   expect(result.values[link.primaryKey]).toBe(7);
+   expect(result.blocked.has(link.primaryKey)).toBe(false);
+   expect(solve(c,{},calculationGraph(c,[link.id],[])).values[link.primaryKey]).toBeUndefined();
+   const positive=problem.solutions.flatMap(s=>conditionalSalesOutcomes(problem,agents[s.solutionId],[link.id]));
+   expect(positive.some(o=>o.id===link.outcomeId),problem.id+" "+link.id).toBe(true);
+   expect(positive.every(o=>o.functionIds.length>0)).toBe(true);
+  }
+ }
+ const by=(id:string)=>conditionalSalesImpacts(problems.find(p=>p.id===id)!).map(x=>x.stage);
+ expect(by("problem-9")).toEqual(["leads"]);expect(by("problem-14")).toEqual(["attendance"]);
+ expect(by("problem-4")).toEqual(["closes"]);expect(by("problem-16")).toEqual(["bookings","attendance"]);
+ expect(by("problem-10")).toEqual([]);expect(by("problem-24")).toEqual(["leads"]);
+});

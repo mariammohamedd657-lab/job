@@ -4,6 +4,7 @@ import { useReducer, useState, type ReactNode } from "react";
 import { agents, problems, problemCategories, type Agent, type AgentIcon, type ImpactKind, type Outcome, type Problem } from "./data";
 import { initialState, matchedSolutions, problemReducer, relevantFunctions, visibleOutcomes, visibleOutcomeExplanations, type Mode, type ProblemState } from "./model";
 import { functionLibrary } from "./functions";
+import {conditionalSalesImpacts} from "./sales-stage-links";
 import "./discovery.css";
 import CaseStudyButton from "./CaseStudyButton";
 
@@ -71,6 +72,8 @@ function SolutionCard({ problem, agent, state: problemState, pending = false }: 
 export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelection, onFinancialSelection }: { problem: Problem; onProblemConfirmation?: (id: string, confirmed: boolean) => void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void }) {
   const [state, dispatch] = useReducer(problemReducer, initialState);
   const matching = matchedSolutions(problem, agents);
+  const [salesImpactsOpen,setSalesImpactsOpen]=useState(false);
+  const salesImpacts=conditionalSalesImpacts(problem);
   return <section className="problem-card" data-problem={problem.id}>
     <div className="problem-header">
       <CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>
@@ -84,6 +87,7 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
           const impacts = kind === "operational" ? problem.operationalImpacts : problem.financialImpacts;
           return <div key={kind}><h4 className="impact-heading"><span className={`impact-tone-${kind}`}>Confirmed {kind} impacts</span></h4>
             {impacts.length ? <div className="impact-list">{impacts.map(impact => <CircleInput key={impact.id} checked={state.selected[kind].includes(impact.id)} onChange={() => { dispatch({type:"impact",kind,id:impact.id}); (kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,impact.id,!state.selected[kind].includes(impact.id)); }} label={impact.label}/>)}</div> : null}
+            {kind==="operational"&&salesImpacts.length>0&&<div className="conditional-sales-impacts"><button type="button" className="mode-button" aria-expanded={salesImpactsOpen} onClick={()=>setSalesImpactsOpen(v=>!v)}>Additional sales-process impacts <Chevron open={salesImpactsOpen}/></button>{salesImpactsOpen&&<div className="impact-list">{salesImpacts.map(impact=><div key={impact.id}><CircleInput checked={state.selected.operational.includes(impact.id)} onChange={()=>{dispatch({type:"impact",kind:"operational",id:impact.id});onOperationalSelection?.(problem.id,impact.id,!state.selected.operational.includes(impact.id));}} label={impact.label}/>{state.selected.operational.includes(impact.id)&&<p className="empty-note">{impact.condition}</p>}</div>)}</div>}</div>}
           </div>;
         })}
       </div>

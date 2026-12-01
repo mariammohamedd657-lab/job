@@ -1,11 +1,12 @@
 import { problems } from "../discovery/data";
+import {conditionalSalesImpacts} from "../discovery/sales-stage-links";
 import { operationalPopulationLinks, type PopulationLink } from "./information-links";
 import type { Config, Field } from "./config";
 import {normalizeField} from "./quantity-identity";
 import { product, format, type AdditionalEquations, type AdditionalConstraint, type Relation, type ZeroInference } from "./solver";
 
 export type ImpactField=Field&{shared?:boolean;primary?:boolean;integer?:boolean};
-export type OperationalPanel={id:string;name:string;fields:ImpactField[];primaryKey:string;relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];example?:Record<string,string>;verified:boolean;populationLinks?:PopulationLink[];estimated?:boolean;inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
+export type OperationalPanel={id:string;name:string;fields:ImpactField[];primaryKey:string;relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];example?:Record<string,string>;verified:boolean;condition?:string;populationLinks?:PopulationLink[];estimated?:boolean;inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
 const prefix="negative-operational-";
 type Method="calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads";
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
@@ -76,7 +77,8 @@ function bounded(total:ImpactField,parts:ImpactField[]):AdditionalConstraint{
 
 export function operationalPanels(config:Config,selectedIds:readonly string[]):OperationalPanel[]{
  const problem=problems.find(p=>p.id===config.id)!;
- return problem.operationalImpacts.filter(impact=>selectedIds.includes(impact.id)).map(impact=>{
+ const additional=conditionalSalesImpacts(problem);
+ return [...problem.operationalImpacts,...additional].filter(impact=>selectedIds.includes(impact.id)).map(impact=>{
   const key=impact.id.slice(prefix.length),method=operationalMethods[config.id]?.[key];
   const primaryKey="op:"+key+":result";
   const support=(suffix:string,label:string,unit:string,integer=false)=>normalizeField(config.id,field("op:"+key+":"+suffix,label,unit,integer));
@@ -108,6 +110,8 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
     example:example??{[population.key]:"40",[rate.key]:"50",...Object.fromEntries(others.map(f=>[f.key,String(20/others.length)]))}
    });
   };
+  const stage=additional.find(item=>item.id===impact.id);
+  if(stage){const result=primary(stage.primaryLabel,stage.unit);return panel([result],[],{condition:stage.condition,example:{[result.key]:"7"}});}
   switch(method){
    case "calls":
    case "leads":{

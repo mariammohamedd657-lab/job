@@ -4212,6 +4212,29 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
     ],
     "evidence": "evidence-dependent"
   },
+  "lost_closes": {
+    "id": "lost_closes",
+    "name": "Lost closes",
+    "definition": "Purchases or renewals confirmed lost and attributable to the problem",
+    "unit": "Closes",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
   "booking_loss_rate": {
     "id": "booking_loss_rate",
     "name": "Booking loss rate",

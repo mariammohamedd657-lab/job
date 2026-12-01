@@ -30,6 +30,7 @@ export default function OperationalImpacts({problemId,panels,raw,result,show,set
     return <section className="op-impact-card" key={id} data-impact={panel.id}>
       <button type="button" className="op-impact-toggle" aria-expanded={open} onClick={()=>setCollapsed(old=>({...old,[id]:open}))}><span className="op-result-tick"><Icon kind="check"/></span><span>{panel.name}</span><span className={"q-arrow "+(open?"q-open":"")}><Icon kind="chevron"/></span></button>
       <div className="op-impact-body" hidden={!open}>
+        {panel.condition&&<p className="inv-note">{panel.condition}</p>}
         <div className="op-impact-fields">{panel.fields.map(field=>{
           const v=resolved(field.key);
           return <div className="q-field" key={field.key}>

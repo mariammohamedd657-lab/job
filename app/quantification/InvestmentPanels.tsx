@@ -3,11 +3,13 @@ import {useState,type ReactNode} from "react";
 import {targetNames,targetValues,editTarget,targetPeriods,monthlyFactor,packageRecommendation,type TargetPeriod,packages,paymentFinance,read,add,sub,mul,div,max,nonnegative,ceil,fmt,type Num,type TargetName,type Values} from "./investment-model";
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
+import {problems} from "../discovery/data";
+import {conditionalSalesImpacts} from "../discovery/sales-stage-links";
 import NumericalInput from "./NumericalInput";
 import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
-type Props={result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
+type Props={result:Result;problemId:string;agentCount?:number;selectedOperationalIds?:readonly string[];onHistoricalValueChange?:(key:string,value:string)=>void};
 const dealFields=["averageProfit","averageRevenue","dealMargin","dealCost","dealTotalProfit","dealCloses","dealTotalRevenue","dealLow","dealHigh","dealTotalCost"] as const;
 const dealHistory:Record<string,string>={averageProfit:"fin:average-profit-buyer",averageRevenue:"fin:average-revenue-buyer",dealMargin:"fin:potential-margin",dealCost:"fin:average-avoided-buyer",dealTotalProfit:"fin:buyer-total-profit",dealTotalRevenue:"fin:buyer-scope-revenue"};
 const dealPeriodTotals=new Set(["dealTotalRevenue","dealTotalProfit","dealTotalCost"]);
@@ -32,7 +34,7 @@ function InvestmentValue({label,value,display,blocked,onChange,quantity,source,h
   }else{setEmptyDraft(entered==="");onChange(entered);}
  }}/>;
 }
-export default function InvestmentPanels({result,problemId,agentCount=0,onHistoricalValueChange}:Props){
+export default function InvestmentPanels({result,problemId,agentCount=0,selectedOperationalIds=[],onHistoricalValueChange}:Props){
  const historicalRegistry=useQuantityRegistry();
  const [raw,setRaw]=useState<Values>({}),[selected,setSelected]=useState<TargetName[]>([]),[closed,setClosed]=useState<Record<string,boolean>>({}),[show,setShow]=useState(false);
  const [mode,setMode]=useState("Relevant quantities"),[payment,setPayment]=useState("Ownership"),[timeline,setTimeline]=useState("Standard roadmap"),[main,setMain]=useState<TargetName>("Revenue"),[runningMode,setRunningMode]=useState("Direct amount");
@@ -436,7 +438,9 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const current=v(stage.current),after=v(stage.after),extra=v(stage.key),previous=solutionStages[index-1];
   const rate="rate" in stage?v(stage.rate):undefined,previousAfter=previous?v(previous.after):undefined;
   const calculation=<><div>{afterLabel} − Current {stage.label} = {name}</div><div>{fmt(after)} − {fmt(current)} = {fmt(extra)} {stage.unit}</div>{"rate" in stage&&<><hr/><div>{previous.label.charAt(0).toUpperCase()+previous.label.slice(1)} after solution × {newRateNames[index]} ÷ 100 = {afterLabel}</div><div>{fmt(previousAfter)} × {fmt(rate)} ÷ 100 = {fmt(after)} {stage.unit}</div><div>{newRateNames[index]} = {afterLabel} ÷ {previous.label} after solution × 100</div><div>{previousAfter===0?"The conversion rate is undefined when "+previous.label+" after solution is zero.":fmt(after)+" ÷ "+fmt(previousAfter)+" × 100 = "+fmt(rate)+"%"}</div></>}</>;
-  return solutionResult(stage.key,name,stage.unit,calculation,<>{solutionInput(afterLabel,stage.after,stage.unit)}{"rate" in stage&&solutionInput(newRateNames[index],stage.rate,"%")}</>);
+  const problem=problems.find(p=>p.id===problemId);
+  const historical=problem?conditionalSalesImpacts(problem).find(link=>link.key===stage.key&&selectedOperationalIds.includes(link.id)):undefined;
+  return solutionResult(stage.key,name,stage.unit,calculation,<>{historical&&<p className="inv-note" data-sales-stage-reference={historical.id}>Historical {historical.primaryLabel.toLowerCase()}: {fmt(known(historical.primaryKey))} {historical.unit} (problem measurement period). Establish the amount recovered separately; do not add overlapping losses.</p>}{solutionInput(afterLabel,stage.after,stage.unit)}{"rate" in stage&&solutionInput(newRateNames[index],stage.rate,"%")}</>);
  };
  const resultIds=[...methodIds,"payback","upfront","monthly","total","averageRevenue","averageProfit","dealCost","shortage",...solutionStages.map(x=>x.key)];
  return <>

@@ -23,6 +23,7 @@ const higherKeys:Record<string,string>={
 };
 const estimatedHigher:Record<string,string>={actual:"estimated_costs_with_problem",comparable:"estimated_comparable_costs","actual-marketing":"estimated_marketing_costs_with_problem","actual-staff":"estimated_staffing_costs_with_problem","actual-other":"estimated_other_operating_costs_with_problem","employee-cost":"cost_per_additional_employee","interest-rate":"annual_interest_rate"};
 const opKeys:Record<string,Record<string,string>>={
+ "lost-closes":{result:"lost_closes"},
  "lost-leads":{"unique-leads":"unique_affected_leads",recovered:"recovered_leads",pending:"pending_leads","loss-rate":"lead_loss_rate",result:"lost_leads"},
  "lost-qualified-leads":{"affected-qualified-leads":"affected_qualified_leads",recovered:"recovered_qualified_leads",pending:"pending_qualified_leads","loss-rate":"qualified_lead_loss_rate",result:"lost_qualified_leads"},
  "fewer-old-leads-reactivated":{"reactivation-rate":"reactivation_rate",result:"potential_reactivations_lost"},
