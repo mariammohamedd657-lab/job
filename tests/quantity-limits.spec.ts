@@ -112,8 +112,7 @@ test("independent small-population enumeration checks all exact count limits",()
     const groups=new Map<string,number[][]>();
     for(const model of models){const key=model.filter((_,i)=>mask&(1<<i)).join(",");const rows=groups.get(key)??[];rows.push(model);groups.set(key,rows);}
     for(const rows of groups.values()){
-     // This oracle models the exhaustive case (unaffected = total − affected).
-     const raw:Record<string,string>={populationClassification:"complete",total:String(total)};
+     const raw:Record<string,string>={total:String(total)};
      keys.forEach((k,i)=>{if(mask&(1<<i))raw[k]=String(rows[0][i]);});
      const result=solve(c,raw,e,{includeBounds:true});
      const label=id+" "+JSON.stringify(raw);

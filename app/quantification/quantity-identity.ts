@@ -40,12 +40,6 @@ const opKeys:Record<string,Record<string,string>>={
 export function canonicalId(problemId:string,key:string):string{
  const n=Number(problemId.split("-")[1]),core=problemQuantityDefinitions.find(p=>p.problemId===problemId);
  if(!core)throw Error("Unknown problem "+problemId);
- if(/^(booking|reminder|reschedule|paymentReminder):/.test(key))return key.replace(":",".");
- if(["missingRecordings","missingOutcomes","missingBoth","overlapPct","combinedPct"].includes(key))return "population."+key;
- if(key==="remaining")return "unclassified_quantity";
- if(key==="remainingPct")return "unclassified_percentage";
- if(key==="overlap")return "overlapping_quantity";
- if(key==="combined")return "unique_combined_quantity";
  if(coreRoles[key])return key==="total"&&(n===20||n===28)?"tasks.total":core.prefix+"."+coreRoles[key];
  const base:Record<string,string>={months:"problem_duration",days:"measurement_period",daily:"affected_daily_rate",recordedUnits:"recorded_units",hours:n===28?"required_staff_hours":[5,7,18].includes(n)?"recorded_duration":"affected_duration",averageMinutes:averages[n],target:n===28?"available_staff_hours":[5,18].includes(n)?"target_response_time":n===7?"target_qualification_time":"target_value",difference:"actual_target_difference",targetPct:"percentage_of_target",moneyTotal:n===22?"payments_without_reminders_amount":"affected_invoices_amount",moneyAverage:n===22?"average_payment_amount":"average_invoice_amount","step2:staff-shortfall":"staff_hour_shortfall","step2:payments-without-reminders":"affected_payments"};
  if(base[key])return base[key];

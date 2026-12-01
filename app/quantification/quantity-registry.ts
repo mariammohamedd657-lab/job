@@ -1,5 +1,4 @@
 import {configs,sectionOrder} from "./config";
-import {populationFields} from "./population-classification";
 import {problems} from "../discovery/data";
 import {operationalPanels} from "./operational-data";
 import {baseSupplementalRoutes,financialContent,operationalAlternatives,shortfallRoute,type ContentRoute} from "./step2-content";
@@ -69,7 +68,6 @@ export function registryFor(problemId:string):ProblemRegistry{
   if(list.length)addRoute("problem/"+s,"problem",list.map(f=>f.key),undefined,"Existing "+s+" calculation references.","Population, counting unit and measurement period must match; additive classifications must be mutually exclusive and exhaustive.",true);
   registerRoutes(baseSupplementalRoutes(c,s),"problem","problem/"+s,s==="Money"?"moneyTotal":"affected");
  }
- populationFields(c).forEach((f,j)=>put(f,"problem","problem/Quantity/classification/"+j));
  const operational=operationalPanels(c,p.operationalImpacts.map(i=>i.id));
  for(const op of operational){
   op.fields.forEach((f,j)=>put(f,"operational","operational/"+op.id+"/"+j,op.id));

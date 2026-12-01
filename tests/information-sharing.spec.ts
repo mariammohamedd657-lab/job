@@ -12,7 +12,7 @@ test("all 43 impact assignments use the same problem values and respect attribut
  let count=0;
  for(const c of configs){
   const ps=panels(c.id),eq=operationalEquations(ps);
-  const zero=solve(c,{populationClassification:"complete",total:"100",unaffected:"100"},eq);
+  const zero=solve(c,{total:"100",unaffected:"100"},eq);
   expect(zero.errors,c.id).toEqual([]);
   expect(zero.values.affected,c.id).toBe(0);
   for(const p of ps){
@@ -71,7 +71,7 @@ test("missed and unanswered calls bound the distinct affected lead subset withou
 test("subset constraints propagate in both directions; distinct event and outcome populations remain distinct",()=>{
  const c=config("problem-7"),eq=operationalEquations(panels(c.id));
  const qualified="op:lost-qualified-leads:affected-qualified-leads";
- const r=solve(c,{populationClassification:"complete",total:"40",[qualified]:"40"},eq);
+ const r=solve(c,{total:"40",[qualified]:"40"},eq);
  expect(r.errors).toEqual([]);expect(r.values.affected).toBe(40);expect(r.values.unaffected).toBe(0);
  const overload=config("problem-28"),o=operationalEquations(panels(overload.id));
  const incomplete="op:fewer-tasks-completed:result";
@@ -155,7 +155,7 @@ test("exhaustive small-population count subsets for the qualified-lead subset co
      const rows=groups.get(group)??[];rows.push(model);groups.set(group,rows);
     }
     for(const rows of groups.values()){
-     const raw:Record<string,string>={populationClassification:"complete",total:String(total)};
+     const raw:Record<string,string>={total:String(total)};
      keys.forEach((k,i)=>{if(mask&(1<<i))raw[k]=String(rows[0][i]);});
      const result=solve(c,raw,e);
      const context=id+" "+JSON.stringify(raw);
