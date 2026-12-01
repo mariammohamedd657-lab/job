@@ -791,3 +791,26 @@ test("browser: feasible losses are yellow and real contradictions show collapsed
  await expect(profit).toHaveValue("-918,084");
  await expect(panel).toHaveClass(/inv-yellow/);
 });
+
+
+test("browser: running-payment method selector follows the running-payment content in both modes",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ await inv.getByRole("button",{name:"Expand all",exact:true}).click();
+ const direct=inv.getByRole("button",{name:"Direct amount",exact:true}), breakdown=inv.getByRole("button",{name:"Cost breakdown",exact:true});
+ const other=inv.getByLabel("Other monthly payments",{exact:true});
+ const running=inv.getByLabel("Monthly running payments",{exact:true});
+ const high=inv.getByRole("button",{name:"High",exact:true}).last();
+ const before=async(a:typeof direct,b:typeof direct)=>{const first=await a.boundingBox(),second=await b.boundingBox();expect(first).not.toBeNull();expect(second).not.toBeNull();expect(first!.y).toBeLessThan(second!.y);};
+ await expect(direct).toHaveAttribute("aria-pressed","true");
+ await before(running,high);await before(high,direct);await before(direct,other);
+ await high.click();await expect(running).toHaveValue("24600");
+ await breakdown.click();await expect(breakdown).toHaveAttribute("aria-pressed","true");
+ const total=inv.getByLabel("Total monthly running payments",{exact:true});
+ await before(total,breakdown);await before(breakdown,other);
+ await inv.getByLabel("Monthly AI call minutes",{exact:true}).fill("100");
+ await inv.getByLabel("Cost per call minute",{exact:true}).fill("2");
+ await expect(total).toHaveValue("200");
+ await direct.click();await expect(direct).toHaveAttribute("aria-pressed","true");
+ await before(high,direct);await before(direct,other);
+});
