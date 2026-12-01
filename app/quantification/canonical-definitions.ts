@@ -61,6 +61,751 @@ export const numericalTypes = {
 export type NumericalType = keyof typeof numericalTypes;
 export type QuantityDefinition={id:string;name:string;definition:string;unit:string;types:readonly NumericalType[];scopeRequirements:readonly string[];evidence:string;populationCondition?:string};
 export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
+  "booking.total": {
+    "id": "booking.total",
+    "name": "Total intended individual bookings",
+    "definition": "Total intended individual bookings in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "Bookings",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.affected": {
+    "id": "booking.affected",
+    "name": "Missed individual bookings",
+    "definition": "Missed individual bookings in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "Bookings",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.unaffected": {
+    "id": "booking.unaffected",
+    "name": "Completed individual bookings",
+    "definition": "Completed individual bookings in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "Bookings",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.remaining": {
+    "id": "booking.remaining",
+    "name": "Remaining unclassified bookings",
+    "definition": "Remaining unclassified bookings in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "Bookings",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.affectedPct": {
+    "id": "booking.affectedPct",
+    "name": "Missed individual bookings percentage",
+    "definition": "Missed individual bookings percentage in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.unaffectedPct": {
+    "id": "booking.unaffectedPct",
+    "name": "Completed individual bookings percentage",
+    "definition": "Completed individual bookings percentage in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "booking.remainingPct": {
+    "id": "booking.remainingPct",
+    "name": "Remaining unclassified event percentage",
+    "definition": "Remaining unclassified event percentage in the same bookings population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.total": {
+    "id": "reminder.total",
+    "name": "Required appointment reminder events",
+    "definition": "Required appointment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.affected": {
+    "id": "reminder.affected",
+    "name": "Missed appointment reminder events",
+    "definition": "Missed appointment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.unaffected": {
+    "id": "reminder.unaffected",
+    "name": "Sent appointment reminder events",
+    "definition": "Sent appointment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.remaining": {
+    "id": "reminder.remaining",
+    "name": "Remaining unclassified reminder events",
+    "definition": "Remaining unclassified reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.affectedPct": {
+    "id": "reminder.affectedPct",
+    "name": "Missed appointment reminder events percentage",
+    "definition": "Missed appointment reminder events percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.unaffectedPct": {
+    "id": "reminder.unaffectedPct",
+    "name": "Sent appointment reminder events percentage",
+    "definition": "Sent appointment reminder events percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reminder.remainingPct": {
+    "id": "reminder.remainingPct",
+    "name": "Remaining unclassified event percentage",
+    "definition": "Remaining unclassified event percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.total": {
+    "id": "reschedule.total",
+    "name": "Relevant rescheduling events",
+    "definition": "Relevant rescheduling events in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "Rescheduling events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.affected": {
+    "id": "reschedule.affected",
+    "name": "Time-consuming rescheduling events",
+    "definition": "Time-consuming rescheduling events in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "Rescheduling events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.unaffected": {
+    "id": "reschedule.unaffected",
+    "name": "Other completed rescheduling events",
+    "definition": "Other completed rescheduling events in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "Rescheduling events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.remaining": {
+    "id": "reschedule.remaining",
+    "name": "Remaining unclassified rescheduling events",
+    "definition": "Remaining unclassified rescheduling events in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "Rescheduling events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.affectedPct": {
+    "id": "reschedule.affectedPct",
+    "name": "Time-consuming rescheduling events percentage",
+    "definition": "Time-consuming rescheduling events percentage in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.unaffectedPct": {
+    "id": "reschedule.unaffectedPct",
+    "name": "Other completed rescheduling events percentage",
+    "definition": "Other completed rescheduling events percentage in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "reschedule.remainingPct": {
+    "id": "reschedule.remainingPct",
+    "name": "Remaining unclassified event percentage",
+    "definition": "Remaining unclassified event percentage in the same rescheduling events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.total": {
+    "id": "paymentReminder.total",
+    "name": "Required payment reminder events",
+    "definition": "Required payment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.affected": {
+    "id": "paymentReminder.affected",
+    "name": "Missed payment reminder events",
+    "definition": "Missed payment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.unaffected": {
+    "id": "paymentReminder.unaffected",
+    "name": "Sent payment reminder events",
+    "definition": "Sent payment reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.remaining": {
+    "id": "paymentReminder.remaining",
+    "name": "Remaining unclassified reminder events",
+    "definition": "Remaining unclassified reminder events in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "Reminder events",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.affectedPct": {
+    "id": "paymentReminder.affectedPct",
+    "name": "Missed payment reminder events percentage",
+    "definition": "Missed payment reminder events percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.unaffectedPct": {
+    "id": "paymentReminder.unaffectedPct",
+    "name": "Sent payment reminder events percentage",
+    "definition": "Sent payment reminder events percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "paymentReminder.remainingPct": {
+    "id": "paymentReminder.remainingPct",
+    "name": "Remaining unclassified event percentage",
+    "definition": "Remaining unclassified event percentage in the same reminder events population and reporting period. Distinct from the base problem population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "population.missingRecordings": {
+    "id": "population.missingRecordings",
+    "name": "Calls with missing recordings",
+    "definition": "Calls with missing recordings within the same scoped population.",
+    "unit": "Calls",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "population.missingOutcomes": {
+    "id": "population.missingOutcomes",
+    "name": "Calls with missing outcomes",
+    "definition": "Calls with missing outcomes within the same scoped population.",
+    "unit": "Calls",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "population.missingBoth": {
+    "id": "population.missingBoth",
+    "name": "Calls with both recording and outcome missing",
+    "definition": "Calls with both recording and outcome missing within the same scoped population.",
+    "unit": "Calls",
+    "types": [
+      "COUNT",
+      "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "population.overlapPct": {
+    "id": "population.overlapPct",
+    "name": "Overlap percentage",
+    "definition": "Overlap percentage within the same scoped population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "population.combinedPct": {
+    "id": "population.combinedPct",
+    "name": "Combined unique percentage",
+    "definition": "Combined unique percentage within the same scoped population.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
   "incoming_calls.total": {
     "id": "incoming_calls.total",
     "name": "Total incoming calls",
@@ -294,8 +1039,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   "booking_calls.total": {
     "id": "booking_calls.total",
     "name": "Calls requiring appointments",
-    "definition": "Entire defined population: Calls requiring appointments.",
-    "unit": "Calls or bookings, subject to compatible counting definition",
+    "definition": "Calls requiring appointments. Counts refer to distinct calls, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Calls",
     "types": [
       "COUNT"
     ],
@@ -316,9 +1061,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "booking_calls.affected": {
     "id": "booking_calls.affected",
-    "name": "Missed bookings during calls",
-    "definition": "Affected members of the defined booking calls population: Missed bookings during calls.",
-    "unit": "Calls or bookings, subject to compatible counting definition",
+    "name": "Calls with missed bookings",
+    "definition": "Calls with missed bookings. Counts refer to distinct calls, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Calls",
     "types": [
       "COUNT"
     ],
@@ -339,9 +1084,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "booking_calls.unaffected": {
     "id": "booking_calls.unaffected",
-    "name": "Bookings completed during calls",
-    "definition": "Unaffected members of the same population: Bookings completed during calls.",
-    "unit": "Calls or bookings, subject to compatible counting definition",
+    "name": "Calls with all intended bookings completed",
+    "definition": "Calls with all intended bookings completed. Counts refer to distinct calls, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Calls",
     "types": [
       "COUNT"
     ],
@@ -362,8 +1107,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "booking_calls.affected_rate": {
     "id": "booking_calls.affected_rate",
-    "name": "Missed booking rate",
-    "definition": "Percentage of the compatible total population represented by Missed bookings during calls.",
+    "name": "Calls with missed bookings percentage",
+    "definition": "Calls with missed bookings percentage. Counts refer to distinct calls, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -385,8 +1130,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "booking_calls.unaffected_rate": {
     "id": "booking_calls.unaffected_rate",
-    "name": "Completed booking rate",
-    "definition": "Percentage of the compatible total population represented by Bookings completed during calls.",
+    "name": "Calls with all intended bookings completed percentage",
+    "definition": "Calls with all intended bookings completed percentage. Counts refer to distinct calls, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1329,8 +2074,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   "appointment_reminders.total": {
     "id": "appointment_reminders.total",
     "name": "Appointments requiring reminders",
-    "definition": "Entire defined population: Appointments requiring reminders.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "definition": "Appointments requiring reminders. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1351,9 +2096,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_reminders.affected": {
     "id": "appointment_reminders.affected",
-    "name": "Missed appointment reminders",
-    "definition": "Affected members of the defined appointment reminders population: Missed appointment reminders.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "name": "Appointments with missed reminders",
+    "definition": "Appointments with missed reminders. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1374,9 +2119,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_reminders.unaffected": {
     "id": "appointment_reminders.unaffected",
-    "name": "Appointment reminders sent",
-    "definition": "Unaffected members of the same population: Appointment reminders sent.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "name": "Appointments receiving all required reminders",
+    "definition": "Appointments receiving all required reminders. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1397,8 +2142,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_reminders.affected_rate": {
     "id": "appointment_reminders.affected_rate",
-    "name": "Missed reminder rate",
-    "definition": "Percentage of the compatible total population represented by Missed appointment reminders.",
+    "name": "Appointments with missed reminders percentage",
+    "definition": "Appointments with missed reminders percentage. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1420,8 +2165,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_reminders.unaffected_rate": {
     "id": "appointment_reminders.unaffected_rate",
-    "name": "Sent reminder rate",
-    "definition": "Percentage of the compatible total population represented by Appointment reminders sent.",
+    "name": "Appointments receiving all reminders percentage",
+    "definition": "Appointments receiving all reminders percentage. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1696,8 +2441,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_rescheduling.affected": {
     "id": "appointment_rescheduling.affected",
-    "name": "Time-consuming appointment rescheduling",
-    "definition": "Affected members of the defined appointment rescheduling population: Time-consuming appointment rescheduling.",
+    "name": "Appointments affected by time-consuming rescheduling",
+    "definition": "Appointments affected by time-consuming rescheduling. Counts refer to distinct appointments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "Appointments",
     "types": [
       "COUNT"
@@ -2483,9 +3228,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payment_reminders.total": {
     "id": "payment_reminders.total",
-    "name": "Payments requiring reminders",
-    "definition": "Entire defined population: Payments requiring reminders.",
-    "unit": "Payments or reminder events, subject to compatible definitions",
+    "name": "Distinct payments requiring reminders",
+    "definition": "Distinct payments requiring reminders. Counts refer to distinct payments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Payments",
     "types": [
       "COUNT"
     ],
@@ -2506,9 +3251,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payment_reminders.affected": {
     "id": "payment_reminders.affected",
-    "name": "Missed payment reminders",
-    "definition": "Affected members of the defined payment reminders population: Missed payment reminders.",
-    "unit": "Payments or reminder events, subject to compatible definitions",
+    "name": "Distinct payments with missed reminders",
+    "definition": "Distinct payments with missed reminders. Counts refer to distinct payments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Payments",
     "types": [
       "COUNT"
     ],
@@ -2529,9 +3274,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payment_reminders.unaffected": {
     "id": "payment_reminders.unaffected",
-    "name": "Payment reminders sent",
-    "definition": "Unaffected members of the same population: Payment reminders sent.",
-    "unit": "Payments or reminder events, subject to compatible definitions",
+    "name": "Distinct payments receiving all required reminders",
+    "definition": "Distinct payments receiving all required reminders. Counts refer to distinct payments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
+    "unit": "Payments",
     "types": [
       "COUNT"
     ],
@@ -2552,8 +3297,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payment_reminders.affected_rate": {
     "id": "payment_reminders.affected_rate",
-    "name": "Missed payment reminder rate",
-    "definition": "Percentage of the compatible total population represented by Missed payment reminders.",
+    "name": "Payments with missed reminders percentage",
+    "definition": "Payments with missed reminders percentage. Counts refer to distinct payments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -2575,8 +3320,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payment_reminders.unaffected_rate": {
     "id": "payment_reminders.unaffected_rate",
-    "name": "Sent payment reminder rate",
-    "definition": "Percentage of the compatible total population represented by Payment reminders sent.",
+    "name": "Payments receiving all reminders percentage",
+    "definition": "Payments receiving all reminders percentage. Counts refer to distinct payments, not separate booking, rescheduling or reminder events. Match reporting cutoff and population.",
     "unit": "%",
     "types": [
       "PCT"
@@ -7700,6 +8445,28 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
     "types": [
       "COUNT",
       "EST_COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "unclassified_percentage": {
+    "id": "unclassified_percentage",
+    "name": "Remaining unclassified percentage",
+    "definition": "Percentage of the same containing population not included in the affected or unaffected classifications.",
+    "unit": "%",
+    "types": [
+      "PCT"
     ],
     "scopeRequirements": [
       "businessId",

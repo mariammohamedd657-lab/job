@@ -15,9 +15,8 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
  const k=(suffix:string)=>"fin:"+suffix;
  const n=Number(config.id.split("-")[1]);
  // Every base population: compatible affected and unaffected counts.
- subset("total","affected","Affected quantity cannot exceed total");
- subset("total","unaffected","Unaffected quantity cannot exceed total");
- group("total",["affected","unaffected"],"Affected and unaffected quantities combined cannot exceed total");
+ // Base subset limits are conditional on compatible population scope and live in the shared solver.
+ // The shared solver activates disjoint or overlapping population bounds according to the selected classification.
  subset("total","recordedUnits","Recorded duration observations cannot exceed total");
  for(const p of panels){
   const method=operationalMethods[config.id][p.id.replace("negative-operational-","")],prefix="op:"+p.id.replace("negative-operational-","")+":",alt="step2:"+p.id+":",L=p.primaryKey;

@@ -11,7 +11,7 @@ const plus=(a:Limit,b:Limit)=>limit(a.value+b.value,deps(a,b));
 const times=(a:Limit,n:number)=>limit(a.value*n,a.deps);
 const multiply=(a:Limit,b:Limit,f:number)=>limit(a.value===0||b.value===0?0:a.value*b.value*f,deps(a,b));
 const tolerance=(a:number,b:number)=>16*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b),Number.MIN_VALUE);
-export function rangeConsequences(equations:AlgebraEquation[],known:Record<string,number>,blocked:Set<string>,domain:(key:string)=>[number,number],integerKeys:Set<string>,denominators:Record<string,string>,populationLinks:PopulationLink[]=[],complements:ComplementRate[]=[],allKeys:string[]=[],comparison?:ComparisonRange,positiveParts:{result:string;difference:string}[]=[],sumLimits:{population:string;members:string[];label:string}[]=[]) {
+export function rangeConsequences(equations:AlgebraEquation[],known:Record<string,number>,blocked:Set<string>,domain:(key:string)=>[number,number],integerKeys:Set<string>,denominators:Record<string,string>,populationLinks:PopulationLink[]=[],complements:ComplementRate[]=[],allKeys:string[]=[],comparison?:ComparisonRange,positiveParts:{result:string;difference:string}[]=[],sumLimits:{population:string;members:string[];label:string}[]=[],populationRates:ReadonlySet<string>=new Set()) {
  const ranges=new Map<string,Range>();
  const results:Consequence[]=[];
  const conflicts:{dependencies:string[];label:string}[]=[];
@@ -33,7 +33,9 @@ export function rangeConsequences(equations:AlgebraEquation[],known:Record<strin
   const current=range[edge],opposite=range[edge==="lo"?"hi":"lo"];
   if(edge==="lo"?n<=current.value:n>=current.value)return;
   if(edge==="lo"?n>opposite.value:n<opposite.value){
-   if(Math.abs(n-opposite.value)>tolerance(n,opposite.value))conflicts.push({dependencies:[...deps(candidate,opposite)],label});
+   // Population-rate differences can subtract two independently computed repeating percentages.
+   const slack=populationRates.has(key)?Math.max(tolerance(n,opposite.value),16*Number.EPSILON*100):tolerance(n,opposite.value);
+   if(Math.abs(n-opposite.value)>slack)conflicts.push({dependencies:[...deps(candidate,opposite)],label});
    // Small floating-point discrepancies are not proof of inconsistency.
    return;
   }

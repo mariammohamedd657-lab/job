@@ -1,0 +1,41 @@
+name: Verify population and percentage relationships
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [verification/population-percentages]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8dfc2ada148a18a2e5d867257b272f0924c7bf01
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=list --workers=2
+  exact-bounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8dfc2ada148a18a2e5d867257b272f0924c7bf01
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run build
+      - run: npm run test:e2e -- tests/population-classification.spec.ts --grep "independent exact-count bounds" --reporter=list --workers=1
