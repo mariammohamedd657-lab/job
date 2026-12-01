@@ -49,7 +49,7 @@ export const negativeOperationalImpacts = {
 } satisfies Record<string, Impact>;
 
 export const negativeFinancialImpacts = {
-  "lost-potential-revenue": { id: "negative-financial-lost-potential-revenue", label: "Lost potential revenue" },
+  "lost-potential-revenue": { id: "negative-financial-lost-potential-revenue", label: "Lost revenue" },
   "wasted-marketing-spend": { id: "negative-financial-wasted-marketing-spend", label: "Wasted lead acquisition costs" },
   "higher-cost-per-customer": { id: "negative-financial-higher-cost-per-customer", label: "Higher cost per close" },
   "higher-marketing-costs": { id: "negative-financial-higher-marketing-costs", label: "Higher marketing costs" },
