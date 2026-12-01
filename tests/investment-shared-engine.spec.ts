@@ -173,7 +173,7 @@ test("average revenue shares historical and profit equations, with midpoint only
  const partial=solveDealProfit({dealTotalRevenue:"55000",dealLow:"5000",dealHigh:"15000"});
  expect(resolved(partial,"dealCloses")).toBeUndefined();expect(resolved(partial,"dealTotalRevenue")).toBe(55000);
 });
-test("browser: revenue panel position, direct entry, two routes and shared profit quantities",async({page})=>{
+test("browser: revenue panel position, direct entry, shared current revenue and deal size range",async({page})=>{
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment"),numbers=page.locator(".inv-numbers"),rev=numbers.locator("[data-deal-revenue-panel]"),profit=numbers.locator("[data-deal-profit-panel]");
  await expect(numbers.getByRole("heading",{name:"Numbers now",exact:true})).toBeVisible();
@@ -186,14 +186,15 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  const pfield=(key:string)=>profit.locator('[data-investment-quantity="'+key+'"]');
  expect(await rev.evaluate(e=>e.nextElementSibling?.hasAttribute("data-deal-profit-panel"))).toBe(true);
  await expect(inv.getByLabel("Average revenue per buyer",{exact:true})).toHaveCount(0);
- await field("dealTotalRevenue").fill("500000");await field("dealCloses").fill("50");
+ const current= numbers.locator('[data-investment-quantity="target:Buyers:current"]:visible').first(),revenue=numbers.getByLabel("Current revenue value",{exact:true});
+ await revenue.fill("500000");await revenue.blur();await current.fill("50");
+ await expect(field("dealTotalRevenue")).toHaveCount(0);await expect(field("dealCloses")).toHaveCount(0);
  expect(Number((await field("averageRevenue").inputValue()).replaceAll(",",""))).toBe(10000);
  await expect(pfield("deal-revenue")).toHaveCount(0);
  await pfield("dealMargin").fill("40");
  expect(Number((await pfield("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
  await profit.getByRole("button",{name:"Current closes",exact:true}).click();
  await expect(pfield("dealCloses")).toHaveValue("50");await expect(pfield("dealTotalProfit")).toHaveValue("200000");
- await rev.getByRole("button",{name:"Deal size range",exact:true}).click();
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","calculated");
  expect(Number((await field("averageRevenue").inputValue()).replaceAll(",",""))).toBe(10000);
@@ -203,13 +204,9 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
  await inv.getByRole("option",{name:"AED",exact:true}).click();
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
- // Reset clears the unified current count, not historical financial totals.
+ // Reset clears both local current inputs; historical records remain separate.
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","unknown");
- await rev.getByRole("button",{name:"Current closes",exact:true}).click();
- await expect(field("dealCloses")).toHaveValue("");
- await expect(field("dealTotalRevenue")).toHaveValue("500000");
- await field("dealTotalRevenue").fill("");await field("dealCloses").fill("");
- await rev.getByRole("button",{name:"Deal size range",exact:true}).click();
+ await expect(current).toHaveValue("");await expect(revenue).toHaveValue("");
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","estimated");
  await rev.getByRole("button",{name:"Average deal size",exact:true}).click();
@@ -310,7 +307,9 @@ test("browser: standalone Average delivery cost per deal uses the existing cost 
  await cost.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
  await expect(cost.getByRole("button",{name:"Revenue and profit",exact:true})).toHaveCount(0);
  await cost.locator('[data-investment-quantity="dealTotalCost"]').fill("75000");
- await cost.locator('[data-investment-quantity="cost-closes"]').fill("25");
+ await numbers.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await numbers.locator('[data-investment-quantity="target:Buyers:current"]:visible').first().fill("25");
+ await expect(cost.locator('[data-investment-quantity="cost-closes"]')).toHaveCount(0);
  await expect.poll(async()=>Number((await cost.locator('[data-investment-quantity="dealCost"]').inputValue()).replaceAll(",",""))).toBe(3000);
  await profit.getByRole("button",{name:"Average profit per deal",exact:true}).click();
  await numbers.getByLabel("Average deal size value",{exact:true}).fill("5000");
@@ -612,32 +611,31 @@ test("browser: Numbers now headers are visibly editable without opening and cont
  await expect(costPanel.getByLabel("Total direct costs of closes",{exact:true})).toBeVisible();
 });
 
-test("browser: Current closes is one bidirectional period-normalized quantity in all Numbers now deal panels",async({page})=>{
+test("browser: remaining Current closes fields are synchronized after removing duplicate deal inputs",async({page})=>{
  await page.goto("/quantification");
  const now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  const rev=now.locator("[data-deal-revenue-panel]"),profit=now.locator("[data-deal-profit-panel]"),cost=now.locator("[data-deal-cost-panel]");
  await profit.getByRole("button",{name:"Current closes",exact:true}).click();
- const funnel=now.locator('[data-investment-quantity="target:Buyers:current"]').first();
- const r=rev.locator('[data-investment-quantity="dealCloses"]'),p=profit.locator('[data-investment-quantity="dealCloses"]'),c=cost.locator('[data-investment-quantity="cost-closes"]');
- await funnel.fill("100");
- for(const field of [r,p,c])await expect(field).toHaveValue("100");
- await c.fill("120");await c.blur();
- for(const field of [funnel,r,p])await expect(field).toHaveValue("120");
- await rev.locator('[data-investment-quantity="dealTotalRevenue"]').fill("12000");
+ const funnel=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first();
+ const p=profit.locator('[data-investment-quantity="dealCloses"]'),revenue=now.getByLabel("Current revenue value",{exact:true});
+ await expect(rev.getByLabel("Current closes",{exact:true})).toHaveCount(0);
+ await expect(rev.getByLabel("Total revenue from sales",{exact:true})).toHaveCount(0);
+ await expect(cost.getByLabel("Current closes",{exact:true})).toHaveCount(0);
+ await funnel.fill("100");await expect(p).toHaveValue("100");
+ await p.fill("120");await p.blur();await expect(funnel).toHaveValue("120");
+ await revenue.fill("12000");await revenue.blur();
  await expect(rev.getByLabel("Average deal size value",{exact:true})).toHaveValue("100");
  await now.getByRole("combobox",{name:"Current sales process period",exact:true}).click();
  await now.getByRole("option",{name:"Yearly",exact:true}).click();
- for(const field of [funnel,r,p,c])await expect(field).toHaveValue("1440");
- await expect(rev.locator('[data-investment-quantity="dealTotalRevenue"]')).toHaveValue("144000");
+ for(const field of [funnel,p])await expect(field).toHaveValue("1440");
+ await expect(revenue).toHaveValue("12,000");
  await expect(rev.getByLabel("Average deal size value",{exact:true})).toHaveValue("100");
- await p.fill("1200");await p.blur();
- for(const field of [funnel,r,c])await expect(field).toHaveValue("1200");
+ await p.fill("1200");await p.blur();await expect(funnel).toHaveValue("1200");
  await expect(rev.getByLabel("Average deal size value",{exact:true})).toHaveValue("120");
- await p.fill("");await p.blur();
- for(const field of [funnel,r,c])await expect(field).toHaveValue("");
+ await p.fill("");await p.blur();await expect(funnel).toHaveValue("");
  await rev.getByLabel("Average deal size value",{exact:true}).fill("200");await rev.getByLabel("Average deal size value",{exact:true}).blur();
- for(const field of [funnel,r,p,c])await expect(field).toHaveValue("720");
+ for(const field of [funnel,p])await expect(field).toHaveValue("720");
 });
 
 test("browser: current revenue and profit calculate from the user's exact inputs without population confirmation",async({page})=>{
@@ -681,7 +679,9 @@ test("browser: current revenue reverses into the shared close count without the 
  await now.getByRole("button",{name:"Current sales process",exact:true}).click();
  await expect(now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first()).toHaveValue("232");
  await now.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
- await expect(now.locator('[data-investment-quantity="cost-closes"]')).toHaveValue("232");
+ await expect(now.locator('[data-investment-quantity="cost-closes"]')).toHaveCount(0);
+ await now.getByLabel("Total direct costs of closes",{exact:true}).fill("56654.4");
+ await expect(now.getByLabel("Average delivery cost per deal value",{exact:true})).toHaveValue("244.2");
 });
 
 
