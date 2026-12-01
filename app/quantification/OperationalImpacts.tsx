@@ -8,7 +8,6 @@ import {format,type Figures,type Result} from "./solver";
 import NumericalInput, {resolveQuantity} from "./NumericalInput";
 import { QuantityLimits } from "./QuantityLimits";
 import "./operational.css";
-import {salesImpactConnections} from "./sales-impact-connections";
 
 function Icon({kind}:{kind:"check"|"link"|"calculator"|"chevron"}){
  const paths:Record<string,ReactNode>={check:<><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8 12 3 3 5-6" stroke="#181818"/></>,link:<><path d="m10 13 4-4M8 15l-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0M13 9l1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/></>,calculator:<><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m6 0h1M8 15h1m6 0h1M8 18h1m6 0h1"/></>,chevron:<path d="m6 9 6 6 6-6"/>};
@@ -18,13 +17,11 @@ type Props={shortfall:boolean;setShortfall:(value:boolean)=>void;problemId:strin
 export default function OperationalImpacts({problemId,panels,raw,result,show,setShow,update,setRaw,shortfall,setShortfall}:Props){
  const [collapsed,setCollapsed]=useState<Record<string,boolean>>({});
  const [shortfallOpen,setShortfallOpen]=useState(true);
- const [salesConnectionsOpen,setSalesConnectionsOpen]=useState<Record<string,boolean>>({});
  const config=configs.find(c=>c.id===problemId)!;
- const salesConnections=salesImpactConnections(problemId,panels);
  if(!panels.length&&problemId!=="problem-28")return <div className="op-empty">No confirmed operational impacts.</div>;
  const resolved=(key:string)=>resolveQuantity(key,raw,result);
  const example=Object.assign({},...panels.map(p=>p.example??{})) as Figures;
- const reset=()=>{const next={...raw};for(const panel of panels)for(const field of [...panel.fields,...routeFields(operationalAlternatives(config,panel.id))])if(!("shared" in field)||!field.shared||panel.fields.some(f=>f.key===field.key))delete next[field.key];if(problemId==="problem-28")delete next[shortfallField.key];for(const connection of salesConnections)delete next[connection.field.key];setRaw(next);};
+ const reset=()=>{const next={...raw};for(const panel of panels)for(const field of [...panel.fields,...routeFields(operationalAlternatives(config,panel.id))])if(!("shared" in field)||!field.shared||panel.fields.some(f=>f.key===field.key))delete next[field.key];if(problemId==="problem-28")delete next[shortfallField.key];setRaw(next);};
  return <div className="op-impact-content">
   {problemId==="problem-28"&&<label className="step2-op-option"><input type="checkbox" className="step2-check" checked={shortfall} onChange={e=>setShortfall(e.target.checked)}/>Staff hour shortfall</label>}
   <div className="op-impact-panels">{panels.map(panel=>{
@@ -50,7 +47,6 @@ export default function OperationalImpacts({problemId,panels,raw,result,show,set
     </section>;
   })}</div>
   {problemId==="problem-28"&&shortfall&&<section className="op-impact-card step2-shortfall" data-step2-impact="shortfall"><button type="button" className="op-impact-toggle" aria-expanded={shortfallOpen} onClick={()=>setShortfallOpen(!shortfallOpen)}><span className="op-result-tick"><Icon kind="check"/></span>Staff hour shortfall<span className={"q-arrow "+(shortfallOpen?"q-open":"")}><Icon kind="chevron"/></span></button>{shortfallOpen&&<div className="op-impact-body"><div className="step2-fields">{shortfallRoute.fields.map(field=><ContentRow key={field.key} field={field} primary={field.key===shortfallField.key} {...{raw,result,show,update}}/>)}</div>{show&&<div className="q-formula">{shortfallRoute.reference}<div>{shortfallRoute.condition}</div></div>}<ContentResult field={shortfallField} name="Staff hour shortfall" kind="operational" {...{raw,result}}/></div>}</section>}
-  {salesConnections.length>0&&<section className="step2-alternative" data-sales-impact-connections><button type="button" className="step2-alt-toggle" aria-expanded={!!salesConnectionsOpen[problemId]} onClick={()=>setSalesConnectionsOpen(old=>({...old,[problemId]:!old[problemId]}))}>Impact on the sales process<span className={"q-arrow "+(salesConnectionsOpen[problemId]?"q-open":"")}><Icon kind="chevron"/></span></button><div className="step2-alt-body" hidden={!salesConnectionsOpen[problemId]}>{salesConnectionsOpen[problemId]&&<><p className="inv-note">Enter only established or estimated monthly losses attributable to this problem, counting the same opportunity once. Leave unrelated or unknown stages blank. These are not automatic equivalents of the impacts above.</p>{salesConnections.map(connection=><div key={connection.key} data-sales-impact-stage={connection.key}><p className="inv-note">{connection.sources.map(source=>source.name).join(" · ")}{connection.existing?" · "+connection.existing.name+" (already quantified above)":""}</p><ContentRow field={connection.field} {...{raw,result,show,update}}/></div>)}</>}</div></section>}
   {result.errors.length>0&&<div className="q-errors" role="alert">{result.errors.map(e=><div key={e}>{e}</div>)}</div>}
   <div className="q-controls"><label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>Show calculations</label><div><button type="button" onClick={reset}>Reset</button><button type="button" disabled={!Object.keys(example).length} onClick={()=>setRaw({...raw,...example})}>Load example</button></div></div>
  </div>;

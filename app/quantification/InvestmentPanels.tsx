@@ -7,8 +7,7 @@ import NumericalInput from "./NumericalInput";
 import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
-import {salesImpactConnections,salesRecoveryKey,type SalesImpactStage} from "./sales-impact-connections";
-type Props={result:Result;problemId:string;operationalImpacts?:readonly {id:string;name:string}[];agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
+type Props={result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
 const dealFields=["averageProfit","averageRevenue","dealMargin","dealCost","dealTotalProfit","dealCloses","dealTotalRevenue","dealLow","dealHigh","dealTotalCost"] as const;
 const dealHistory:Record<string,string>={averageProfit:"fin:average-profit-buyer",averageRevenue:"fin:average-revenue-buyer",dealMargin:"fin:potential-margin",dealCost:"fin:average-avoided-buyer",dealTotalProfit:"fin:buyer-total-profit",dealTotalRevenue:"fin:buyer-scope-revenue"};
 const dealPeriodTotals=new Set(["dealTotalRevenue","dealTotalProfit","dealTotalCost"]);
@@ -33,12 +32,11 @@ function InvestmentValue({label,value,display,blocked,onChange,quantity,source,h
   }else{setEmptyDraft(entered==="");onChange(entered);}
  }}/>;
 }
-export default function InvestmentPanels({result,problemId,operationalImpacts=[],agentCount=0,onHistoricalValueChange}:Props){
+export default function InvestmentPanels({result,problemId,agentCount=0,onHistoricalValueChange}:Props){
  const historicalRegistry=useQuantityRegistry();
  const [raw,setRaw]=useState<Values>({}),[selected,setSelected]=useState<TargetName[]>([]),[closed,setClosed]=useState<Record<string,boolean>>({}),[show,setShow]=useState(false);
  const [mode,setMode]=useState("Relevant quantities"),[payment,setPayment]=useState("Ownership"),[timeline,setTimeline]=useState("Standard roadmap"),[main,setMain]=useState<TargetName>("Revenue"),[runningMode,setRunningMode]=useState("Direct amount");
  const [optional,setOptional]=useState<Record<string,boolean>>({});
- const [recoveryEnabled,setRecoveryEnabled]=useState<Record<string,boolean>>({});
  const [comparisonView,setComparisonView]=useState("Solution results"),[compareSupporting,setCompareSupporting]=useState(true);
  const [targetPeriodsByName,setTargetPeriods]=useState<Partial<Record<TargetName,TargetPeriod>>>({});
  const [currency,setCurrency]=useState<"AED"|"USD">("AED");
@@ -71,7 +69,7 @@ export default function InvestmentPanels({result,problemId,operationalImpacts=[]
  const periodFor=(name:TargetName)=>targetPeriodsByName[name]??"Monthly";
  const solutionScope="solution:"+problemId+":";
  const coreAliases:Record<string,string>={"running-total":"running","call-cost":"callCost","after-costs":"costsAfter","gain-profit":"profit","gain-saved":"saved","net-period":"period","net-after":"after","net-gross":"accumGross","net-total":"totalPayments","roi-gain":"net","roi-investment":"totalPayments","cash-extra":"extraCash","upfront":"upfront","monthly":"monthlyCost","total":"totalPayments","sales":"profit","saved":"saved","gain":"gain","net":"net","roi":"roi","payback":"payback","otherUpfront":"otherUpfront","otherMonthly":"otherMonthly","running":"running","minutes":"minutes","minuteCost":"minuteCost","lines":"lines","whatsapp":"whatsapp","period":"period","launch":"launch","removed":"removed","invoices":"invoices","otherLost":"otherLost","cash":"cash","reserve":"reserve","businessCostsAfter":"businessCostsAfter","salesRevenue":"salesRevenue","salesCosts":"salesCosts","gross":"gross","profit":"profit","after":"after"};
- const solutionKeys=["profit","gain","net","roi","payback","accumGross","cash-gain","gross","removed","saved","costsAfter","businessCostsAfter","salesRevenue","salesCosts","invoices","otherLost",...solutionStages.flatMap(x=>[x.key,x.after,salesRecoveryKey(x.key),...("rate" in x?[x.rate]:[])])];
+ const solutionKeys=["profit","gain","net","roi","payback","accumGross","cash-gain","gross","removed","saved","costsAfter","businessCostsAfter","salesRevenue","salesCosts","invoices","otherLost",...solutionStages.flatMap(x=>[x.key,x.after,...("rate" in x?[x.rate]:[])])];
  const currentStageStore=(key:string)=>key==="currentCloses"?targetKey("Buyers","current"):"now:"+key;
  const keyFor=(k:string)=>{const canonical=coreAliases[k]??dealKey(k);if(canonical==="dealCloses")return currentStageStore("currentCloses");return solutionStages.some(x=>x.current===canonical)?currentStageStore(canonical):solutionKeys.includes(canonical)?solutionScope+canonical:canonical;};
  const update=(k:string,v:string)=>{
@@ -179,11 +177,7 @@ export default function InvestmentPanels({result,problemId,operationalImpacts=[]
  // scoped registry entry, not a second manual fact. Never write a hypothetical
  // scenario result back to historical data. Period-normalized opportunity counts
  // remain read transfers until their measurement scope is explicitly verified.
- const salesConnections=salesImpactConnections(problemId,operationalImpacts);
- const recoveryScope=(stage:SalesImpactStage)=>solutionScope+stage+":"+salesConnections.find(c=>c.key===stage)?.sources.map(s=>s.id).sort().join(",");
- const recoverableLosses:Partial<Record<SalesImpactStage,number>>={};
- for(const connection of salesConnections){const value=known(connection.field.key);if(recoveryEnabled[recoveryScope(connection.key)]&&value!==undefined&&value>=0)recoverableLosses[connection.key]=value;}
- const solutionFacts={recoverableLosses,averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:independentCurrent("Buyers")};
+ const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:independentCurrent("Buyers")};
  const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:undefined,profit:undefined,currentCosts:independentCurrent("Monthly costs"),invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
  const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";for(const stage of solutionStages)coreRaw[stage.current]=stage.current==="currentCloses"&&currentSales.blocked.has("buyers")?"":raw[currentStageStore(stage.current)]??"";for(const key of baselineRates)coreRaw[key]=raw["now:"+key]??"";for(const key of ["averageRevenue","averageCost","averageProfit"])delete coreRaw[key];
  let core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
@@ -437,17 +431,12 @@ export default function InvestmentPanels({result,problemId,operationalImpacts=[]
  };
  const solutionInput=(label:string,key:string,unit:string)=>graphField(label,"solution",key,unit,core,1, keyFor(key));
  const newRateNames=["","New lead-to-qualified-lead rate","New qualified-lead-to-booking rate","New booking-to-attendance rate","New attendance-to-close rate"];
- const recoveryRoute=(stage:typeof solutionStages[number])=>{
-  const connection=salesConnections.find(c=>c.key===stage.key);if(!connection)return null;
-  const value=known(connection.field.key),scope=recoveryScope(stage.key),enabled=!!recoveryEnabled[scope];
-  return <div className="inv-now-group" data-sales-recovery={stage.key}><label className="inv-check"><input type="checkbox" checked={enabled&&value!==undefined} disabled={value===undefined} onChange={e=>setRecoveryEnabled(old=>({...old,[scope]:e.target.checked}))}/><span>Estimate extra {stage.label} from quantified losses</span></label><p className="inv-note">{connection.field.label}: {fmt(value)} {stage.unit}. Use only if recovering these distinct losses represents the entire net extra outcome at this stage. Do not add losses or recovered opportunities already counted elsewhere.</p>{value===undefined&&<p className="inv-note">Enter the attributable monthly loss under Negative operational impacts first.</p>}{enabled&&value!==undefined&&<>{solutionInput("Expected recovery rate for "+stage.label,salesRecoveryKey(stage.key),"%")}{show&&<div className="q-formula">Extra {stage.label} = {fmt(value)} × {fmt(v(salesRecoveryKey(stage.key)))} ÷ 100</div>}</>}</div>;
- };
  const operationalResult=(stage:typeof solutionStages[number],index:number)=>{
   const name="Extra "+stage.label,afterLabel=stage.label.charAt(0).toUpperCase()+stage.label.slice(1)+" after solution";
   const current=v(stage.current),after=v(stage.after),extra=v(stage.key),previous=solutionStages[index-1];
   const rate="rate" in stage?v(stage.rate):undefined,previousAfter=previous?v(previous.after):undefined;
   const calculation=<><div>{afterLabel} − Current {stage.label} = {name}</div><div>{fmt(after)} − {fmt(current)} = {fmt(extra)} {stage.unit}</div>{"rate" in stage&&<><hr/><div>{previous.label.charAt(0).toUpperCase()+previous.label.slice(1)} after solution × {newRateNames[index]} ÷ 100 = {afterLabel}</div><div>{fmt(previousAfter)} × {fmt(rate)} ÷ 100 = {fmt(after)} {stage.unit}</div><div>{newRateNames[index]} = {afterLabel} ÷ {previous.label} after solution × 100</div><div>{previousAfter===0?"The conversion rate is undefined when "+previous.label+" after solution is zero.":fmt(after)+" ÷ "+fmt(previousAfter)+" × 100 = "+fmt(rate)+"%"}</div></>}</>;
-  return solutionResult(stage.key,name,stage.unit,calculation,<>{solutionInput(afterLabel,stage.after,stage.unit)}{"rate" in stage&&solutionInput(newRateNames[index],stage.rate,"%")}{recoveryRoute(stage)}</>);
+  return solutionResult(stage.key,name,stage.unit,calculation,<>{solutionInput(afterLabel,stage.after,stage.unit)}{"rate" in stage&&solutionInput(newRateNames[index],stage.rate,"%")}</>);
  };
  const resultIds=[...methodIds,"payback","upfront","monthly","total","averageRevenue","averageProfit","dealCost","shortage",...solutionStages.map(x=>x.key)];
  return <>

@@ -1,7 +1,6 @@
 import type {Config} from "./config";
 import {solve,product,type AdditionalEquations,type Relation,type Figures,type Result} from "./solver";
 import type {Num,Values} from "./investment-model";
-import {salesRecoveryKey,salesLossFactKey,type SalesImpactStage} from "./sales-impact-connections";
 
 // The same solver used by Problem quantification. Use a separate scenario
 // scope: hypothetical results must not write into historical problem data.
@@ -104,7 +103,7 @@ const currentRateEdges=[
  ["currentCloses","currentQualified","qualifiedClose"],
  ["currentCloses","currentBookings","bookingClose"]
 ] as const;
-export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num;recoverableLosses?:Partial<Record<SalesImpactStage,number>>};
+export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts){
  const equations=[
   linear("Total upfront payment = package payments + other upfront payments",{upfront:1,packageFee:-1,otherUpfront:-1}),
@@ -131,10 +130,7 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
    linear("Extra monthly profit from extra closes = extra monthly revenue − extra monthly costs of extra closes",{profit:1,salesRevenue:-1,salesCosts:1}),
    p("profit","solutionCloses","averageProfit")
   );
-  for(const stage of solutionStages){
-   equations.push(linear("Extra "+stage.label+" = "+stage.label+" after solution − current "+stage.label,{[stage.key]:1,[stage.after]:-1,[stage.current]:1}));
-   if(solution.recoverableLosses?.[stage.key]!==undefined)equations.push(product(stage.key,salesLossFactKey(stage.key),salesRecoveryKey(stage.key),.01,"Extra "+stage.label+" = attributable monthly loss × expected recovery rate ÷ 100"));
-  }
+  for(const stage of solutionStages)equations.push(linear("Extra "+stage.label+" = "+stage.label+" after solution − current "+stage.label,{[stage.key]:1,[stage.after]:-1,[stage.current]:1}));
   solutionStages.forEach((stage,i)=>{if("rate" in stage)equations.push(product(stage.after,solutionStages[i-1].after,stage.rate,.01,stage.label+" after solution = "+solutionStages[i-1].label+" after solution × new conversion rate ÷ 100"));});
   for(const [downstream,upstream,rate] of currentRateEdges)equations.push(p(downstream,upstream,rate,.01));
   // Direct rates can also be calculated from the intervening conversion rates
@@ -150,12 +146,10 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
   opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
   opts.rates=[...solutionStages.flatMap(x=>"rate" in x?[x.rate]:[]),...currentRateEdges.map(x=>x[2])];
   opts.denominators=[...(opts.denominators??[]),...solutionStages.flatMap((x,i)=>"rate" in x?[{rate:x.rate,denominator:solutionStages[i-1].after}]:[]),...currentRateEdges.map(([_,denominator,rate])=>({denominator,rate}))];
-  for(const stage of solutionStages)if(solution.recoverableLosses?.[stage.key]!==undefined){opts.rates.push(salesRecoveryKey(stage.key));opts.denominators.push({rate:salesRecoveryKey(stage.key),denominator:salesLossFactKey(stage.key)});}
   opts.extraFields=opts.rates;
   opts.labels=Object.fromEntries(solutionStages.flatMap(x=>[[x.key,"Extra "+x.label],[x.current,"Current "+x.label],[x.after,x.label+" after solution"],...("rate" in x?[[x.rate,"New conversion rate to "+x.label]]:[])]));
  }
  const solverFacts:Record<string,Num>={...facts,...(solution?{averageRevenue:solution.averageRevenue,averageCost:solution.averageCost,averageProfit:solution.averageProfit,currentCloses:solution.currentCloses}:{})};
- for(const stage of solutionStages){const loss=solution?.recoverableLosses?.[stage.key];if(loss!==undefined)solverFacts[salesLossFactKey(stage.key)]=loss;}
  const input={...raw};
  // Optional additions default to zero, but when a direct result or reverse
  // constraint determines them, that determination takes precedence.
