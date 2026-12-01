@@ -764,3 +764,30 @@ test("browser: operating cost total displays dynamic bounds even when collapsed"
  await total.fill("");await total.blur();
  await expect(hint).toHaveText("Min: 8,890");
 });
+
+
+test("browser: feasible losses are yellow and real contradictions show collapsed bounds",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),panel=now.locator("[data-deal-profit-panel]");
+ const avg=now.getByLabel("Average deal size value",{exact:true}),cost=now.getByLabel("Average delivery cost per deal value",{exact:true}),profit=now.getByLabel("Average profit per deal value",{exact:true});
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await now.getByLabel("Current closes",{exact:true}).fill("2");
+ await avg.fill("3628349");await avg.blur();
+ await cost.fill("4546433");await cost.blur();
+ await expect(profit).toHaveValue("-918,084");
+ await expect(panel).toHaveClass(/inv-yellow/);
+ await expect(panel).not.toHaveClass(/inv-red/);
+ await expect(profit).not.toHaveAttribute("aria-invalid","true");
+ await expect(panel.getByText("The business loses 918,084 AED per deal.",{exact:true})).toBeVisible();
+ await expect(panel.getByRole("button",{name:"Average profit per deal",exact:true})).toHaveAttribute("aria-expanded","false");
+ await expect(now.getByLabel("Current profit from sales value",{exact:true})).toHaveValue("-1,836,168");
+ await expect(now.getByText("Sales generate a loss of 1,836,168 AED over this period.",{exact:true})).toBeVisible();
+ await profit.fill("4000000");await profit.blur();
+ await expect(panel).toHaveClass(/inv-red/);
+ await expect(panel).not.toHaveClass(/inv-yellow/);
+ await expect(panel.locator(".q-limits-conflict").filter({visible:true})).toContainText("Max:");
+ await expect(panel.getByText(/The business loses/)).toHaveCount(0);
+ await profit.fill("");await profit.blur();
+ await expect(profit).toHaveValue("-918,084");
+ await expect(panel).toHaveClass(/inv-yellow/);
+});
