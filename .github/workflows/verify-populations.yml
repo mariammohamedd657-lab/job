@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 79bc997ec66094a251e5c5e76e032e4bbca1a75d
+          ref: 1e22e9392f980eb888a28fe82abfe9480e27b6b7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,9 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 79bc997ec66094a251e5c5e76e032e4bbca1a75d
+          ref: 1e22e9392f980eb888a28fe82abfe9480e27b6b7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-package-lock
+      - run: npm run build
       - run: npm run test:e2e -- tests/population-classification.spec.ts --grep "independent exact-count bounds" --reporter=list --workers=1

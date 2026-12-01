@@ -41,7 +41,7 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  // population. Additive identities activate only for the selected classification.
  const linearPopulation=(label:string,terms:Term[]):Relation=>{
   const keys=terms.flatMap(t=>t.keys);
-  return {keys,label,terms,derive:(v,k)=>-terms.filter(t=>t.keys[0]!==k).reduce((a,t)=>a+t.coefficient*(t.keys.length?v[t.keys[0]]:1),0)/terms.find(t=>t.keys[0]===k)!.coefficient,valid:v=>{const parts=terms.map(t=>t.coefficient*(t.keys.length?v[t.keys[0]]:1));return Math.abs(parts.reduce((a,t)=>a+t,0))<=1e-8*Math.max(1,...parts.map(Math.abs));}};
+  return {keys,label,terms,derive:(v,k)=>{const parts=terms.filter(t=>t.keys[0]!==k).map(t=>t.coefficient*(t.keys.length?v[t.keys[0]]:1));const n=-parts.reduce((a,b)=>a+b,0)/terms.find(t=>t.keys[0]===k)!.coefficient;const slack=16*Number.EPSILON*Math.max(1,...parts.map(Math.abs));if(n<0&&n>=-slack)return 0;if((populationRateKeys.has(k)||k==="affectedPct"||k==="unaffectedPct")&&n>100&&n<=100+slack)return 100;return n;},valid:v=>{const parts=terms.map(t=>t.coefficient*(t.keys.length?v[t.keys[0]]:1));return Math.abs(parts.reduce((a,t)=>a+t,0))<=1e-8*Math.max(1,...parts.map(Math.abs));}};
  };
  const breakdown=(total:string,components:string[],label:string)=>linearPopulation(label,[{coefficient:1,keys:[total]},...components.map(k=>({coefficient:-1,keys:[k]}))]);
  const rateSum=(keys:string[],label:string)=>linearPopulation(label,[...keys.map(k=>({coefficient:1,keys:[k]})),{coefficient:-100,keys:[]}]);
