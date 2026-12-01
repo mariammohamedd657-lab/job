@@ -203,9 +203,11 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await inv.getByRole("combobox",{name:"Investment currency",exact:true}).click();
  await inv.getByRole("option",{name:"AED",exact:true}).click();
  await inv.getByRole("button",{name:"Reset",exact:true}).click();
- // Reset clears investment-local facts, not shared historical entries.
- await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","calculated");
+ // Reset clears the unified current count, not historical financial totals.
+ await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","unknown");
  await rev.getByRole("button",{name:"Current closes",exact:true}).click();
+ await expect(field("dealCloses")).toHaveValue("");
+ await expect(field("dealTotalRevenue")).toHaveValue("500000");
  await field("dealTotalRevenue").fill("");await field("dealCloses").fill("");
  await rev.getByRole("button",{name:"Deal size range",exact:true}).click();
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
