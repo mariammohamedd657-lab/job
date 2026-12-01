@@ -595,6 +595,8 @@ test("browser: Numbers now headers are visibly editable without opening and cont
  await expect(now.getByRole("alert")).toHaveCount(0);
  await expect(now.getByText(/Linked historical deal figures contradict|Contradictory entries/)).toHaveCount(0);
  await profit.fill("400");await profit.blur();
+ await expect(profit).toHaveValue("400");
+ await expect(revenue).toHaveValue("1,000");
  await expect(cost).toHaveValue("600");
  await expect(now.locator("[data-deal-profit-panel]")).not.toHaveClass(/inv-red/);
  await now.getByRole("button",{name:"Average profit per deal",exact:true}).click();
