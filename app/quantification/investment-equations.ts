@@ -209,6 +209,6 @@ export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:bo
 }
 
 /** Only link buyer totals to per-close figures after confirming their populations match. */
-export function solveCurrentSales(raw:Values,facts:Record<string,Num>,samePopulation:boolean){
- return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit"),p("deliveryCosts","buyers","averageCost"),linear("Current revenue = current contribution profit + current delivery costs",{revenue:1,profit:-1,deliveryCosts:-1}),linear("Average revenue = average contribution profit + average delivery cost",{averageRevenue:1,averageProfit:-1,averageCost:-1}),p("profit","revenue","dealMargin",.01),p("averageProfit","averageRevenue","dealMargin",.01)]:[],{signed:["profit","averageProfit","dealMargin"],rates:["dealMargin"],extraFields:["revenue","profit","buyers"],bounds:samePopulation});
+export function solveCurrentSales(raw:Values,facts:Record<string,Num>,samePopulation:boolean,normalizedCount=false){
+ return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit"),p("deliveryCosts","buyers","averageCost"),linear("Current revenue = current contribution profit + current delivery costs",{revenue:1,profit:-1,deliveryCosts:-1}),linear("Average revenue = average contribution profit + average delivery cost",{averageRevenue:1,averageProfit:-1,averageCost:-1}),p("profit","revenue","dealMargin",.01),p("averageProfit","averageRevenue","dealMargin",.01)]:[],{signed:["profit","averageProfit","dealMargin"],rates:["dealMargin"],extraFields:["revenue","profit","buyers"],actualIntegerKeys:normalizedCount?[]:["buyers"],bounds:samePopulation});
 }

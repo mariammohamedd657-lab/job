@@ -639,3 +639,46 @@ test("browser: Current closes is one bidirectional period-normalized quantity in
  await rev.getByLabel("Average deal size value",{exact:true}).fill("200");await rev.getByLabel("Average deal size value",{exact:true}).blur();
  for(const field of [funnel,r,p,c])await expect(field).toHaveValue("720");
 });
+
+test("browser: current revenue and profit calculate from the user's exact inputs without population confirmation",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers");
+ const revenue=now.getByLabel("Current revenue value",{exact:true}),profit=now.getByLabel("Current profit from sales value",{exact:true}),avg=now.getByLabel("Average deal size value",{exact:true}),avgProfit=now.getByLabel("Average profit per deal value",{exact:true}),avgCost=now.getByLabel("Average delivery cost per deal value",{exact:true});
+ const value=async(field:typeof revenue)=>Number((await field.inputValue()).replaceAll(",",""));
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ const closes=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first();
+ await closes.fill("232");await avg.fill("370");await avg.blur();
+ await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
+ await now.getByRole("button",{name:"Average profit per deal",exact:true}).click();
+ await now.getByLabel("Profit margin",{exact:true}).fill("34");
+ await expect.poll(()=>value(avgProfit)).toBeCloseTo(125.8,6);
+ await expect.poll(()=>value(avgCost)).toBeCloseTo(244.2,6);
+ await expect.poll(()=>value(profit)).toBeCloseTo(29185.6,6);
+ await now.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
+ await expect.poll(()=>value(now.getByLabel("Total direct costs of closes",{exact:true}))).toBeCloseTo(56654.4,6);
+ await now.getByRole("button",{name:"Current revenue",exact:true}).click();
+ const confirmation=now.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"}).first();
+ await expect(confirmation).not.toBeChecked();
+ await confirmation.check();
+ await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
+ await confirmation.uncheck();
+ await revenue.fill("34");await revenue.blur();
+ await expect(revenue).toHaveAttribute("aria-invalid","true");
+ await expect(closes).toHaveValue("232");
+ await expect(now.getByText(/Min: 0\.0919/)).toHaveCount(0);
+ await revenue.fill("");await revenue.blur();
+ await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
+ await expect(revenue).not.toHaveAttribute("aria-invalid","true");
+});
+test("browser: current revenue reverses into the shared close count without the historical buyer checkbox",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers");
+ await now.getByLabel("Average deal size value",{exact:true}).fill("370");
+ await now.getByLabel("Average deal size value",{exact:true}).blur();
+ await now.getByLabel("Current revenue value",{exact:true}).fill("85840");
+ await now.getByLabel("Current revenue value",{exact:true}).blur();
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await expect(now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first()).toHaveValue("232");
+ await now.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
+ await expect(now.locator('[data-investment-quantity="cost-closes"]')).toHaveValue("232");
+});

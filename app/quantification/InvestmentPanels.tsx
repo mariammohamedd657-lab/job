@@ -82,18 +82,18 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  let dealBase=solveDealProfit(dealInput,{},salesFactor!==1);
  let baseDealProfit=dealHistoricalConflict?undefined:resolved(dealBase,"averageProfit");
  const currentSaleKeys:Record<string,string>={"Revenue":"revenue","Profit from sales":"profit","Buyers":"buyers"};
- const historicalCurrent=(name:TargetName):Num=>name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
+ const historicalCurrent=(name:TargetName):Num=>!sameSalesPopulation?undefined:name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
  const currentSalesInput=Object.fromEntries(targetNames.filter(x=>x!=="Monthly costs").map(x=>[currentSaleKeys[x],raw[targetKey(x,"current")]??""]));
- const currentSalesFacts={revenue:historicalCurrent("Revenue"),profit:historicalCurrent("Profit from sales"),buyers:resolved(dealBase,"dealCloses")??historicalCurrent("Buyers"),averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit,averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),dealMargin:dealHistoricalConflict?undefined:resolved(dealBase,"dealMargin")};
- let currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,sameSalesPopulation);
- // The existing population confirmation allows actual current sales to identify
- // missing per-deal averages. Feed only missing quantities, never target or
- // hypothetical solution values, and never overwrite manual entries.
+ const currentSalesFacts={revenue:read(currentSalesInput.revenue)===undefined?historicalCurrent("Revenue"):undefined,profit:read(currentSalesInput.profit)===undefined?historicalCurrent("Profit from sales"):undefined,buyers:read(currentSalesInput.buyers)===undefined?(resolved(dealBase,"dealCloses")??historicalCurrent("Buyers")):undefined,averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit,averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),dealMargin:dealHistoricalConflict?undefined:resolved(dealBase,"dealMargin")};
+ let currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
+ // Current closes and per-deal economics are one current sales population.
+ // Only external historical buyer totals require population confirmation.
+ // Feed missing current facts, never target or hypothetical solution values.
  const inferredDealFacts:Record<string,Num>={};
  const synchronizeDealFacts=()=>{
  if(!dealHistoricalConflict&&!currentSales.errors.length){
   const inferred:Record<string,Num>={};
-  const links=[["dealCloses","buyers"],...(sameSalesPopulation?[["averageRevenue","averageRevenue"],["averageProfit","averageProfit"],["dealCost","averageCost"],["dealMargin","dealMargin"]]:[])];
+  const links=[["dealCloses","buyers"],["averageRevenue","averageRevenue"],["averageProfit","averageProfit"],["dealCost","averageCost"],["dealMargin","dealMargin"]];
   for(const [deal,sales] of links){
    const value=resolved(currentSales,sales);
    if(resolved(dealBase,deal)===undefined&&!dealBase.blocked.has(deal)&&value!==undefined)inferred[deal]=value;
@@ -107,7 +107,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
    currentSalesFacts.averageCost=resolved(dealBase,"dealCost");
    currentSalesFacts.dealMargin=resolved(dealBase,"dealMargin");
    currentSalesFacts.buyers=resolved(dealBase,"dealCloses")??currentSalesFacts.buyers;
-   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,sameSalesPopulation);
+   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
    return true;
   }
  }
@@ -178,7 +178,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:resolved(core,"currentCosts");
   if(inferredCurrentCloses!==undefined&&resolved(currentSales,"buyers")===undefined&&!currentSales.blocked.has("buyers")){
    currentSalesFacts.buyers=inferredCurrentCloses;
-   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,sameSalesPopulation);
+   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
    changed=true;
   }
   if(synchronizeDealFacts()){
@@ -364,7 +364,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   const store=alias??scope+":"+key;
   const manual=read(raw[store]),value=locked?resolved(r,key)??fallback:manual??resolved(r,key)??fallback;
   const bounds=r.bounds?.[key],blocked=r.blocked.has(key);
-  const hint=bounds&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min/factor):"",bounds.max!==undefined?"Max: "+fmt(bounds.max/factor):""].filter(Boolean).join(" · "):"";
+  const hint=bounds&&!(blocked&&scope==="now"&&(key==="buyers"||key==="currentCloses"))&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min/factor):"",bounds.max!==undefined?"Max: "+fmt(bounds.max/factor):""].filter(Boolean).join(" · "):"";
   return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={locked?"transferred":manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} readOnly={locked} className={locked?"inv-locked":manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
  };
  const graphErrors=(r:Result)=>r.errors.length>0?<div className="inv-warning inv-red" role="alert">{r.errors.map(x=><p key={x}>{x}</p>)}</div>:null;
@@ -387,7 +387,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  };
  const nowCurrent=(name:TargetName,label:string)=>{
   const factor=monthlyFactor(nowPeriods[name]??"Monthly"),key=targetKey(name,"current"),value=linkCurrent(name),id="now:current:"+name;
-  return <div key={id} className={"inv-result-block "+(currentSales.blocked.has(currentSaleKeys[name])?"inv-red":"")}><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{label}</span><Arrow open={closed[id]===false}/></button><InvestmentValue direct label={label} quantity={key} value={div(read(raw[key])??value,factor)} blocked={currentSales.blocked.has(currentSaleKeys[name])} readOnly={historicalCurrent(name)!==undefined} onChange={x=>update(key,x===""?"":String(Number(x)*factor))}/><span className="inv-unit">{name==="Buyers"?"Closes":amountUnit(name)}</span></div><div className="inv-body" hidden={closed[id]!==false}><div className="inv-target-period">{dropdown(label+" period",targetPeriods,nowPeriods[name]??"Monthly",x=>setNowPeriods(old=>({...old,[name]:x as TargetPeriod})))}</div>{name!=="Buyers"&&<><label className="inv-check"><input type="checkbox" checked={sameSalesPopulation} onChange={e=>setSameSalesPopulation(e.target.checked)}/>Each buyer represents one close in the same sales population</label>{sameSalesPopulation&&<>{graphField("Current closes","now","buyers","Closes",currentSales,factor,targetKey("Buyers","current"),linkCurrent("Buyers"))}{row(name==="Revenue"?"Average deal size":"Average profit per deal",name==="Revenue"?"deal-revenue":"averageProfit")}</>}</>}</div></section></div>;
+  return <div key={id} className={"inv-result-block "+(currentSales.blocked.has(currentSaleKeys[name])?"inv-red":"")}><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{label}</span><Arrow open={closed[id]===false}/></button><InvestmentValue direct label={label} quantity={key} value={div(read(raw[key])??value,factor)} blocked={currentSales.blocked.has(currentSaleKeys[name])} readOnly={historicalCurrent(name)!==undefined&&read(raw[key])===undefined} onChange={x=>update(key,x===""?"":String(Number(x)*factor))}/><span className="inv-unit">{name==="Buyers"?"Closes":amountUnit(name)}</span></div><div className="inv-body" hidden={closed[id]!==false}><div className="inv-target-period">{dropdown(label+" period",targetPeriods,nowPeriods[name]??"Monthly",x=>setNowPeriods(old=>({...old,[name]:x as TargetPeriod})))}</div>{name!=="Buyers"&&<><label className="inv-check"><input type="checkbox" checked={sameSalesPopulation} onChange={e=>setSameSalesPopulation(e.target.checked)}/>Each buyer represents one close in the same sales population</label>{graphField("Current closes","now","buyers","Closes",currentSales,factor,targetKey("Buyers","current"),linkCurrent("Buyers"))}{row(name==="Revenue"?"Average deal size":"Average profit per deal",name==="Revenue"?"deal-revenue":"averageProfit")}</>}</div></section></div>;
  };
  const nowSalesProcess=()=>{
   const factor=monthlyFactor(nowPeriods["Buyers"]??"Monthly");
