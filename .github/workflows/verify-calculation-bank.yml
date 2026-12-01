@@ -1,0 +1,23 @@
+name: Verify calculation bank
+on:
+  push:
+    branches: [audit/automatic-calculation-bank]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d84a061e4b3f560b66874a5634a1f00690686adb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:e2e -- tests/automatic-calculation-bank.spec.ts --reporter=list --workers=2
