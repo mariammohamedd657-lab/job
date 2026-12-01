@@ -148,7 +148,7 @@ test("browser: funnel-derived closes identify deal size and solution revenue wit
 import {conditionalSalesImpacts,conditionalSalesOutcomes,allOperationalImpactIds} from "../app/discovery/sales-stage-links";
 import {agents} from "../app/discovery/data";
 import {registryFor} from "../app/quantification/quantity-registry";
-import {calculationGraph} from "../app/quantification/calculation-graph";
+
 test("conditional sales stage losses register independently without altering approved impacts",()=>{
  for(const problem of problems){
   const links=conditionalSalesImpacts(problem);
@@ -176,4 +176,29 @@ test("conditional sales stage losses register independently without altering app
  expect(by("problem-9")).toEqual(["leads"]);expect(by("problem-14")).toEqual(["attendance"]);
  expect(by("problem-4")).toEqual(["closes"]);expect(by("problem-16")).toEqual(["bookings","attendance"]);
  expect(by("problem-10")).toEqual([]);expect(by("problem-24")).toEqual(["leads"]);
+});
+
+test("browser: additional sales-stage loss connects Discovery, Quantification and the existing Extra leads result",async({page})=>{
+ await page.goto("/");
+ const p=page.locator('[data-problem="problem-9"]');
+ await p.locator(".problem-toggle").click();
+ await p.getByRole("button",{name:"Additional sales-process impacts",exact:true}).click();
+ await p.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
+ await expect(p.getByText("Fewer lost leads",{exact:true}).first()).toBeVisible();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await page.locator("#q-problem").click();
+ await page.locator('#q-problem-options [data-value="problem-9"]').click();
+ await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+ const card=page.locator('[data-impact="negative-operational-lost-leads"]');
+ await expect(card).toBeVisible();
+ await card.getByLabel("Lost leads",{exact:true}).fill("7");
+ const inv=page.locator(".inv-investment");
+ await inv.getByRole("button",{name:"Extra leads",exact:true}).click();
+ await expect(inv.locator('[data-sales-stage-reference="negative-operational-lost-leads"]')).toContainText("Historical lost leads: 7 Leads");
+ await expect(inv.getByLabel("Extra leads value",{exact:true})).toHaveValue("");
+ await page.getByRole("link",{name:"Discovery"}).click();
+ await p.getByRole("checkbox",{name:"Lost leads",exact:true}).uncheck();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(card).toHaveCount(0);
+ await expect(inv.locator('[data-sales-stage-reference="negative-operational-lost-leads"]')).toHaveCount(0);
 });

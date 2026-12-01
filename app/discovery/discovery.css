@@ -80,3 +80,8 @@ body { background: #181818; color: #f4f4f4; }
 .problem-confirm{flex:1;padding:8px 0 8px 15px;min-height:54px;}
 .problem-toggle{height:auto;min-height:54px;flex:0 0 54px;}
 @media(max-width:480px){.problem-header{padding:0;}.problem-confirm{padding-left:10px;}}
+
+/* Optional problem-specific sales-process impact choices. */
+.conditional-sales-impacts { margin-top: 11px; }
+.conditional-sales-impacts > button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; color: inherit; background: transparent; border: 0; padding: 5px 0; text-align: left; font: inherit; cursor: pointer; }
+.conditional-sales-impacts > .impact-list { margin-top: 8px; }

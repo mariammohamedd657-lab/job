@@ -63,7 +63,7 @@ export function visibleOutcomeExplanations(problem: Problem, agent: Agent, kind:
     ? allBenefitExplanations[agent.id]
     : personalizedExplanations[problem.id]?.[agent.id];
   return visibleOutcomes(problem, agent, kind, state).flatMap(outcome => {
-    const description = descriptions?.[outcome.id]??(state.mode==="personalized"?outcome.description:undefined);
+    const description = descriptions?.[outcome.id]??(state.mode==="personalized"&&kind==="operational"?conditionalSalesOutcomes(problem,agent,state.selected.operational).find(o=>o.id===outcome.id)?.description:undefined);
     return description ? [{ ...outcome, description }] : [];
   });
 }
