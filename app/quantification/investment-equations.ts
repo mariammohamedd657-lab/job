@@ -45,7 +45,8 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={}):Result{
   linear("Average profit per deal = average revenue per deal − average direct cost per deal",{averageProfit:1,averageRevenue:-1,dealCost:1}),
   product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × total closes"),
   product("dealTotalRevenue","averageRevenue","dealCloses",1,"Total revenue from sales = average revenue per deal × total closes"),
-  product("dealTotalCost","dealCost","dealCloses",1,"Total direct costs of closes = average direct cost per deal × total closes")
+  product("dealTotalCost","dealCost","dealCloses",1,"Total direct costs of closes = average direct cost per deal × total closes"),
+  linear("Total revenue from sales = total contribution profit + total direct costs",{dealTotalRevenue:1,dealTotalProfit:-1,dealTotalCost:-1})
  ];
  const opts:GraphOptions={
   labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Total closes",dealTotalRevenue:"Total revenue from sales",dealTotalCost:"Total direct costs of closes",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
@@ -208,5 +209,5 @@ export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:bo
 
 /** Only link buyer totals to per-close figures after confirming their populations match. */
 export function solveCurrentSales(raw:Values,facts:Record<string,Num>,samePopulation:boolean){
- return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit")]:[],{signed:["profit","averageProfit"],extraFields:["revenue","profit","buyers"],bounds:samePopulation});
+ return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit"),p("deliveryCosts","buyers","averageCost"),linear("Current revenue = current contribution profit + current delivery costs",{revenue:1,profit:-1,deliveryCosts:-1}),linear("Average revenue = average contribution profit + average delivery cost",{averageRevenue:1,averageProfit:-1,averageCost:-1})]:[],{signed:["profit","averageProfit"],extraFields:["revenue","profit","buyers"],bounds:samePopulation});
 }
