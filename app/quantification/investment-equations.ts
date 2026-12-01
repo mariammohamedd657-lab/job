@@ -183,6 +183,14 @@ export function solveBusinessBaseline(raw:Values){
  relations.push(linear("Total current costs = staffing + overtime + paid leads + software + outsourcing + other costs",{currentCosts:1,staffing:-1,overtime:-1,marketing:-1,software:-1,outsourcing:-1,otherCosts:-1}));
  return graph(raw,{},relations,{rates:[...baselineRates],extraFields:[...baselineRates],actualIntegerKeys:[],bounds:true});
 }
+// Actual monthly call events, not unique leads or expected AI usage.
+export function solveCallVolume(raw:Values):Result{
+ const labels={inboundCalls:"Monthly inbound calls",outboundAttempts:"Monthly outbound call attempts",answeredOutbound:"Answered outbound calls",outboundAnswerRate:"Outbound answer rate",totalCallVolume:"Total monthly call volume"};
+ return graph(raw,{},[
+  linear("Total monthly call volume = inbound calls + outbound call attempts",{totalCallVolume:1,inboundCalls:-1,outboundAttempts:-1}),
+  product("answeredOutbound","outboundAttempts","outboundAnswerRate",.01,"Answered outbound calls = outbound call attempts × outbound answer rate ÷ 100")
+ ],{labels,rates:["outboundAnswerRate"],actualIntegerKeys:["inboundCalls","outboundAttempts","answeredOutbound","totalCallVolume"],denominators:[{rate:"outboundAnswerRate",denominator:"outboundAttempts"}],subsets:[{population:"outboundAttempts",member:"answeredOutbound",label:"Answered outbound calls cannot exceed outbound call attempts"}],bounds:true});
+}
 export const targetSalesRoutes=["Full sales process","Leads","Qualified leads","Bookings","Attendance"] as const;
 export function solveTargetSales(raw:Values,facts:{change:Num;average:Num;rates:Record<string,Num>},name:string,route:string){
  const edges=route==="Full sales process"?[["qualified","leads","leadQualified"],["bookings","qualified","qualifiedBooking"],["attendance","bookings","bookingAttendance"],["closes","attendance","attendanceClose"]]:[[ "closes",route==="Leads"?"leads":route==="Qualified leads"?"qualified":route==="Bookings"?"bookings":"attendance",route==="Leads"?"leadClose":route==="Qualified leads"?"qualifiedClose":route==="Bookings"?"bookingClose":"attendanceClose"]];
