@@ -104,7 +104,8 @@ const currentRateEdges=[
  ["currentCloses","currentBookings","bookingClose"]
 ] as const;
 export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
-export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts){
+export const runningReferenceRates={minuteCost:"1.40",lines:"2850",whatsappPerLead:"0.15"} as const;
+export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts,useReferenceRates=false){
  const equations=[
   linear("Total upfront payment = package payments + other upfront payments",{upfront:1,packageFee:-1,otherUpfront:-1}),
   linear("Total monthly payments = subscription + running + other payments",{monthlyCost:1,subscription:-1,running:-1,otherMonthly:-1}),
@@ -141,6 +142,7 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  }
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
+ if(breakdown&&useReferenceRates)equations.push(p("whatsapp","messageLeads","whatsappPerLead"));
  const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
  if(solution){
   opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
@@ -151,9 +153,10 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  }
  const solverFacts:Record<string,Num>={...facts,...(solution?{averageRevenue:solution.averageRevenue,averageCost:solution.averageCost,averageProfit:solution.averageProfit,currentCloses:solution.currentCloses}:{})};
  const input={...raw};
+ if(breakdown&&useReferenceRates)for(const [key,value] of Object.entries(runningReferenceRates))if(input[key]===undefined)input[key]=value;
  // Optional additions default to zero, but when a direct result or reverse
  // constraint determines them, that determination takes precedence.
- const defaults=["otherUpfront","otherMonthly",...(breakdown?["lines","whatsapp"]:[])];
+ const defaults=["otherUpfront","otherMonthly",...(breakdown&&!useReferenceRates?["lines","whatsapp"]:[])];
  let r=graph(input,solverFacts,equations,{...opts,bounds:false});
  for(const key of defaults)if(!input[key]?.trim()&&resolved(r,key)===undefined&&!r.blocked.has(key))input[key]="0";
  r=graph(input,solverFacts,equations,{...opts,bounds:false});
