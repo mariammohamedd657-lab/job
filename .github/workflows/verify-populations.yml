@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 08ec0b8ebda334ad1eb0fcf453583d42a65c024d
+          ref: 79bc997ec66094a251e5c5e76e032e4bbca1a75d
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -26,3 +26,15 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=list --workers=2
+  exact-bounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79bc997ec66094a251e5c5e76e032e4bbca1a75d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run test:e2e -- tests/population-classification.spec.ts --grep "independent exact-count bounds" --reporter=list --workers=1

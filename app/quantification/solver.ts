@@ -34,7 +34,7 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  // Never round an estimated count to an integer.
  const nearInteger=(n:number)=>Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<=Math.min(1e-8,8*Number.EPSILON*Math.max(1,Math.abs(n)));
  const isValid=(key:string,n:number,computed=false,estimate=false)=>(additional?.signedKeys?.includes(key)?Number.isFinite(n):validValue(key,n))&&(!additional?.fields.some(f=>f.key===key&&f.unit==="%")||additional?.unboundedRateKeys?.includes(key)||n<=100)&&(!populationRateKeys.has(key)||n<=100)&&(!integerKeys.has(key)||(estimate?Math.abs(n)<=Number.MAX_SAFE_INTEGER:computed?nearInteger(n):Number.isSafeInteger(n)));
- const numericValue=(key:string,n:number,estimate:boolean)=>integerKeys.has(key)&&!estimate?Math.round(n):n===0?0:n;
+ const numericValue=(key:string,n:number,estimate:boolean)=>n===0?0:integerKeys.has(key)&&!estimate?Math.round(n)||0:n;
 
  const relations:Relation[]=[];
  // All modes retain independently defined rates over the same containing
