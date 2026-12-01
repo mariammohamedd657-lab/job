@@ -1,5 +1,5 @@
 import type { Config } from "./config";
-import {activePopulationFields,populationClassification,type PopulationClassification} from "./population-classification";
+import {activePopulationFields,populationClassification,eventPopulation,eventKeys,type PopulationClassification} from "./population-classification";
 import { algebraicConsequences, type Term } from "./algebra";
 import { rangeConsequences, type QuantityBounds, type ComplementRate } from "./ranges";
 import { basePopulationLinks, type PopulationLink } from "./information-links";
@@ -21,10 +21,11 @@ export type AdditionalEquations={sumLimits?:{population:string;members:string[];
 export type PrecisionOptions={populationClassification?:PopulationClassification;exactInputs?:ReadonlySet<string>;estimatedInputs?:ReadonlySet<string>; includeBounds?:boolean;correctionKey?:string};
 export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,precision:PrecisionOptions={}):Result{
  const classification=precision.populationClassification??populationClassification(config,raw);
- const complete=classification==="complete",disjoint=classification==="disjoint",overlapping=classification==="overlapping";
+ const complete=classification==="complete",disjoint=classification==="disjoint",overlapping=classification==="overlapping",compatible=classification!=="unverified";
  const populationExtras=activePopulationFields(config,classification);
  const labels=Object.fromEntries([...Object.values(config.fields).flat(),...populationExtras,...(additional?.fields??[])].map(f=>[f.key,f.label]));
- const integerKeys=new Set(["total","affected","unaffected","remaining","overlap","combined","recordedUnits",...(additional?.integerKeys??[])]);
+ const integerKeys=new Set(["total","affected","unaffected","remaining","overlap","combined","recordedUnits",...populationExtras.filter(f=>f.unit!=="%").map(f=>f.key),...(additional?.integerKeys??[])]);
+ const populationRateKeys=new Set(populationExtras.filter(f=>f.unit==="%").map(f=>f.key));
  const actualIntegerKeys=new Set(additional?.actualIntegerKeys??[]);
  const inherentEstimates=new Set(additional?.estimatedKeys??[]);
  const estimateInputs=new Set([...Object.values(config.fields).flat(),...populationExtras,...(additional?.fields??[])].filter(f=>f.unit==="%"||f.key==="averageMinutes"||f.key==="daily"||f.key==="moneyAverage").map(f=>f.key));
@@ -32,7 +33,7 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  // Only correct machine-precision residue of an exact integral calculation.
  // Never round an estimated count to an integer.
  const nearInteger=(n:number)=>Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<=Math.min(1e-8,8*Number.EPSILON*Math.max(1,Math.abs(n)));
- const isValid=(key:string,n:number,computed=false,estimate=false)=>(additional?.signedKeys?.includes(key)?Number.isFinite(n):validValue(key,n))&&(!additional?.fields.some(f=>f.key===key&&f.unit==="%")||additional?.unboundedRateKeys?.includes(key)||n<=100)&&(!integerKeys.has(key)||(estimate?Math.abs(n)<=Number.MAX_SAFE_INTEGER:computed?nearInteger(n):Number.isSafeInteger(n)));
+ const isValid=(key:string,n:number,computed=false,estimate=false)=>(additional?.signedKeys?.includes(key)?Number.isFinite(n):validValue(key,n))&&(!additional?.fields.some(f=>f.key===key&&f.unit==="%")||additional?.unboundedRateKeys?.includes(key)||n<=100)&&(!populationRateKeys.has(key)||n<=100)&&(!integerKeys.has(key)||(estimate?Math.abs(n)<=Number.MAX_SAFE_INTEGER:computed?nearInteger(n):Number.isSafeInteger(n)));
  const numericValue=(key:string,n:number,estimate:boolean)=>integerKeys.has(key)&&!estimate?Math.round(n):n===0?0:n;
 
  const relations:Relation[]=[];
@@ -40,16 +41,25 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  // population. Additive identities activate only for the selected classification.
  const linearPopulation=(label:string,terms:Term[]):Relation=>{
   const keys=terms.flatMap(t=>t.keys);
-  return {keys,label,terms,derive:(v,k)=>-terms.filter(t=>t.keys[0]!==k).reduce((a,t)=>a+t.coefficient*(t.keys.length?v[t.keys[0]]:1),0)/terms.find(t=>t.keys[0]===k)!.coefficient,valid:v=>close(terms.reduce((a,t)=>a+t.coefficient*(t.keys.length?v[t.keys[0]]:1),0),0)};
+  return {keys,label,terms,derive:(v,k)=>-terms.filter(t=>t.keys[0]!==k).reduce((a,t)=>a+t.coefficient*(t.keys.length?v[t.keys[0]]:1),0)/terms.find(t=>t.keys[0]===k)!.coefficient,valid:v=>{const parts=terms.map(t=>t.coefficient*(t.keys.length?v[t.keys[0]]:1));return Math.abs(parts.reduce((a,t)=>a+t,0))<=1e-8*Math.max(1,...parts.map(Math.abs));}};
  };
  const breakdown=(total:string,components:string[],label:string)=>linearPopulation(label,[{coefficient:1,keys:[total]},...components.map(k=>({coefficient:-1,keys:[k]}))]);
  const rateSum=(keys:string[],label:string)=>linearPopulation(label,[...keys.map(k=>({coefficient:1,keys:[k]})),{coefficient:-100,keys:[]}]);
- if(config.fields.Quantity.length){
+ if(config.fields.Quantity.length&&compatible){
   relations.push(ratio("affected","total","affectedPct",.01,"Affected = total × affected % ÷ 100"),ratio("unaffected","total","unaffectedPct",.01,"Unaffected = total × unaffected % ÷ 100"));
   if(complete)relations.push(sum("total","affected","unaffected","Total = affected + unaffected"),rateSum(["affectedPct","unaffectedPct"],"Affected % + unaffected % = 100"));
   if(disjoint)relations.push(breakdown("total",["affected","unaffected","remaining"],"Total = affected + unaffected + remaining"),ratio("remaining","total","remainingPct",.01,"Remaining = total × remaining % ÷ 100"),rateSum(["affectedPct","unaffectedPct","remainingPct"],"Affected % + unaffected % + remaining % = 100"));
-  if(overlapping)relations.push(linearPopulation("Combined unique quantity = affected + unaffected − overlap",[{coefficient:1,keys:["combined"]},{coefficient:-1,keys:["affected"]},{coefficient:-1,keys:["unaffected"]},{coefficient:1,keys:["overlap"]}]),sum("total","combined","remaining","Total = combined unique quantity + remaining"),ratio("remaining","total","remainingPct",.01,"Remaining = total × remaining % ÷ 100"));
+  if(overlapping)relations.push(linearPopulation("Combined unique quantity = affected + unaffected − overlap",[{coefficient:1,keys:["combined"]},{coefficient:-1,keys:["affected"]},{coefficient:-1,keys:["unaffected"]},{coefficient:1,keys:["overlap"]}]),sum("total","combined","remaining","Total = combined unique quantity + remaining"),ratio("remaining","total","remainingPct",.01,"Remaining = total × remaining % ÷ 100"),ratio("overlap","total","overlapPct",.01,"Overlap = total × overlap % ÷ 100"),ratio("combined","total","combinedPct",.01,"Combined = total × combined % ÷ 100"),rateSum(["combinedPct","remainingPct"],"Combined unique % + remaining % = 100"),linearPopulation("Combined unique % = affected % + unaffected % − overlap %",[{coefficient:1,keys:["combinedPct"]},{coefficient:-1,keys:["affectedPct"]},{coefficient:-1,keys:["unaffectedPct"]},{coefficient:1,keys:["overlapPct"]}]));
  }
+ const event=eventPopulation(config),ek=event?eventKeys(event):undefined;
+ if(ek){
+  relations.push(breakdown(ek.total,[ek.affected,ek.unaffected,ek.remaining],"Event population = affected + unaffected + remaining"),
+   ratio(ek.affected,ek.total,ek.affectedPct,.01,"Affected events = event population × affected event % ÷ 100"),
+   ratio(ek.unaffected,ek.total,ek.unaffectedPct,.01,"Unaffected events = event population × unaffected event % ÷ 100"),
+   ratio(ek.remaining,ek.total,ek.remainingPct,.01,"Remaining events = event population × remaining event % ÷ 100"),
+   rateSum([ek.affectedPct,ek.unaffectedPct,ek.remainingPct],"Event percentages add to 100"));
+ }
+ if(config.id==="problem-25")relations.push(linearPopulation("Calls with missing records = missing recordings + missing outcomes − missing both",[{coefficient:1,keys:["affected"]},{coefficient:-1,keys:["missingRecordings"]},{coefficient:-1,keys:["missingOutcomes"]},{coefficient:1,keys:["missingBoth"]}]));
  if(config.timePopulation)relations.push(product("hours",config.timePopulation,"averageMinutes",1/60,"Hours = quantity × average minutes ÷ 60"));
  if(config.fields.Frequency.length)relations.push(product("affected","days","daily",1,"Affected quantity = days × quantity per day"));
  if(config.actualKey)relations.push(sum(config.actualKey,"target","difference","Actual = target + difference"),ratio(config.actualKey,"target","targetPct",.01,"Actual = target × percentage of target ÷ 100"),{
@@ -66,15 +76,22 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
   {population:"total",components:["unaffected"],rate:"affectedPct",label:"Affected rate is the complement of unaffected quantity ÷ total"},
   {population:"total",components:["affected"],rate:"unaffectedPct",label:"Unaffected rate is the complement of affected quantity ÷ total"});
  if(config.fields.Quantity.length&&disjoint)for(const [rate,components] of [["affectedPct",["unaffected","remaining"]],["unaffectedPct",["affected","remaining"]],["remainingPct",["affected","unaffected"]]] as const)complements.push({population:"total",components:[...components],rate,label:"Complement of other disjoint populations"});
- const populationLinks:PopulationLink[]=config.fields.Quantity.length?[
+ const populationLinks:PopulationLink[]=config.fields.Quantity.length&&compatible?[
   {population:"total",member:"affected",kind:"subset",label:"Affected quantity cannot exceed total"},
   {population:"total",member:"unaffected",kind:"subset",label:"Unaffected quantity cannot exceed total"}
  ]:[];
  if(overlapping&&config.fields.Quantity.length)for(const [population,member] of [["total","combined"],["total","remaining"],["combined","affected"],["combined","unaffected"],["affected","overlap"],["unaffected","overlap"]])populationLinks.push({population,member,kind:"subset",label:member+" cannot exceed "+population});
  const populationGroups=config.fields.Quantity.length&&disjoint?[{population:"total",members:["affected","unaffected","remaining"],label:"Disjoint quantities cannot exceed total"}]:[];
+ if(overlapping&&config.fields.Quantity.length)for(const [population,member] of [["combinedPct","affectedPct"],["combinedPct","unaffectedPct"],["affectedPct","overlapPct"],["unaffectedPct","overlapPct"]])populationLinks.push({population,member,kind:"subset",label:member+" cannot exceed "+population});
+ if(ek){
+  const members=[ek.affected,ek.unaffected,ek.remaining];
+  populationGroups.push({population:ek.total,members,label:"Disjoint events cannot exceed required events"});
+  for(const [rate,components] of [[ek.affectedPct,[ek.unaffected,ek.remaining]],[ek.unaffectedPct,[ek.affected,ek.remaining]],[ek.remainingPct,[ek.affected,ek.unaffected]]] as const)complements.push({population:ek.total,components:[...components],rate,label:"Complement of the other event classifications"});
+ }
+ if(config.id==="problem-25")for(const [population,member] of [["affected","missingRecordings"],["affected","missingOutcomes"],["missingRecordings","missingBoth"],["missingOutcomes","missingBoth"]])populationLinks.push({population,member,kind:"subset",label:member+" cannot exceed "+population});
  const algebra=relations.flatMap(rel=>rel.terms?[{keys:rel.keys,label:rel.label,terms:rel.terms}]:[]);
- const rateDenominators:Record<string,string>={affectedPct:"total",unaffectedPct:"total",remainingPct:"total",targetPct:"target",daily:"days",...Object.fromEntries((additional?.undefinedRates??[]).map(x=>[x.rate,x.denominator]))};
- const domain=(key:string):[number,number]=>[key==="difference"||additional?.signedKeys?.includes(key)?-Infinity:0,["affectedPct","unaffectedPct","remainingPct"].includes(key)||additional?.fields.some(f=>f.key===key&&f.unit==="%")&&!additional?.unboundedRateKeys?.includes(key)?100:Infinity];
+ const rateDenominators:Record<string,string>={...(compatible?{affectedPct:"total",unaffectedPct:"total",remainingPct:"total",overlapPct:"total",combinedPct:"total"}:{}),...(ek?{[ek.affectedPct]:ek.total,[ek.unaffectedPct]:ek.total,[ek.remainingPct]:ek.total}:{}),targetPct:"target",daily:"days",...Object.fromEntries((additional?.undefinedRates??[]).map(x=>[x.rate,x.denominator]))};
+ const domain=(key:string):[number,number]=>[key==="difference"||additional?.signedKeys?.includes(key)?-Infinity:0,["affectedPct","unaffectedPct","remainingPct"].includes(key)||populationRateKeys.has(key)||additional?.fields.some(f=>f.key===key&&f.unit==="%")&&!additional?.unboundedRateKeys?.includes(key)?100:Infinity];
  const manual:Record<string,number>={},blocked=new Set<string>(),errors=new Set<string>();
  for(const [k,s] of Object.entries(raw)){if(!labels[k]||s.trim()==="")continue;const n=Number(s);if(!isValid(k,n,false,inputEstimated(k))){blocked.add(k);errors.add((labels[k]??k)+": invalid value.");}else manual[k]=n;}
  let values:Record<string,number>={},calculated:Record<string,string>={},estimated=new Set<string>();
@@ -165,8 +182,9 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
    }
    if(changed||!added)break;
   }
-  if(active("total"))for(const k of ["affected","unaffected"])if(active(k)&&values[k]>values.total&&!close(values[k],values.total))contradict(["total",k],"Contradictory entries: affected or unaffected quantity exceeds total.");
-  if(active("total")&&values.total===0){for(const k of ["affectedPct","unaffectedPct","remainingPct"])if(active(k)){if(k in manual)contradict(["total",k],"Percentages are undefined when total quantity is zero.");else {delete values[k];delete calculated[k];}}}
+  if(compatible&&active("total"))for(const k of ["affected","unaffected"])if(active(k)&&values[k]>values.total&&!close(values[k],values.total))contradict(["total",k],"Contradictory entries: affected or unaffected quantity exceeds total.");
+  const populationDenominators=[...(compatible?[["total",["affectedPct","unaffectedPct","remainingPct","overlapPct","combinedPct"]] as const]:[]),...(ek?[[ek.total,[ek.affectedPct,ek.unaffectedPct,ek.remainingPct]] as const]:[])];
+  for(const [denominator,rates] of populationDenominators)if(active(denominator)&&values[denominator]===0)for(const k of rates)if(active(k)){if(k in manual)contradict([denominator,k],"Percentages are undefined when total quantity is zero.");else {delete values[k];delete calculated[k];}}
   if(active("target")&&values.target===0&&active("targetPct")){if("targetPct" in manual)contradict(["target","targetPct"],"Percentage of target is undefined when target is zero.");else{delete values.targetPct;delete calculated.targetPct;}}
   if(active("days")&&values.days===0&&active("daily")){if("daily" in manual)contradict(["days","daily"],"Frequency is undefined for a zero measurement period.");else{delete values.daily;delete calculated.daily;}}
   // Extra checks belong only to active impact equations; the original problem rules remain unchanged.

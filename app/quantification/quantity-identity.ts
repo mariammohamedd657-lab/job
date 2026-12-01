@@ -40,6 +40,8 @@ const opKeys:Record<string,Record<string,string>>={
 export function canonicalId(problemId:string,key:string):string{
  const n=Number(problemId.split("-")[1]),core=problemQuantityDefinitions.find(p=>p.problemId===problemId);
  if(!core)throw Error("Unknown problem "+problemId);
+ if(/^(booking|reminder|reschedule|paymentReminder):/.test(key))return key.replace(":",".");
+ if(["missingRecordings","missingOutcomes","missingBoth","overlapPct","combinedPct"].includes(key))return "population."+key;
  if(key==="remaining")return "unclassified_quantity";
  if(key==="remainingPct")return "unclassified_percentage";
  if(key==="overlap")return "overlapping_quantity";

@@ -59,7 +59,7 @@ export const configs: Config[] = problemCategories.flatMap(category => category.
   if(actualKey) fields.Comparison=[field(actualKey,s.actual??s.affected,compUnit,true),field("target",s.target??({"problem-5":"Target response time","problem-7":"Target qualification time","problem-18":"Target response time"} as Record<string,string>)[id]??"Target value",compUnit),field("difference","Difference",compUnit),field("targetPct","Percentage of target","%")];
   if(available.has("Money")&&s.money) fields.Money=[field("moneyTotal",s.money[0],"Currency",true),field("moneyAverage",s.money[1],"Currency/unit")];
   for(const section of sectionOrder) fields[section]=fields[section].map(f=>normalizeField(id,f));
-  const example:Record<string,string>={total:"100",affected:"20",unaffected:"80",months:"3"};
+  const example:Record<string,string>={total:"100",affected:"20",months:"3",populationClassification:"complete"};
   if(fields.Frequency.length)example.days="30";
   if(timePopulation){if(timePopulation==="recordedUnits")example.recordedUnits="10";example.averageMinutes="15";}
   if(actualKey)example.target=actualKey==="hours"?"8":actualKey==="averageMinutes"?"10":"10";
