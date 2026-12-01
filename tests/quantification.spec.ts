@@ -31,10 +31,11 @@ test("all 28 problems use stable configurations and valid examples",()=>{
 test("quantity, percentages, time, frequency, comparison and money calculate in reverse",()=>{
  const c=configs.find(c=>c.id==="problem-20")!;
  const pay=configs.find(c=>c.id==="problem-23")!;
- expect(solve(c,{affected:"20",unaffected:"80"}).values.total).toBe(100);
- expect(solve(c,{total:"100",unaffected:"80"}).values.affected).toBe(20);
+ const complete={populationClassification:"complete"};
+ expect(solve(c,{...complete,affected:"20",unaffected:"80"}).values.total).toBe(100);
+ expect(solve(c,{...complete,total:"100",unaffected:"80"}).values.affected).toBe(20);
  expect(solve(c,{affected:"20",affectedPct:"20"}).values.total).toBe(100);
- expect(solve(c,{total:"100",unaffectedPct:"80"}).values.affected).toBe(20);
+ expect(solve(c,{...complete,total:"100",unaffectedPct:"80"}).values.affected).toBe(20);
  expect(solve(c,{hours:"5",averageMinutes:"15"}).values.affected).toBe(20);
  expect(solve(c,{hours:"5",affected:"20"}).values.averageMinutes).toBe(15);
  expect(solve(c,{daily:"2",days:"10"}).values.affected).toBe(20);
@@ -236,6 +237,8 @@ test("every repeated quantity in all 28 problems synchronizes actual input value
    await field(sections[sections.length-1],key).fill("");
    for(const input of await allFields(key).all())await expect(input).toHaveValue("");
   }
+  // This fixture establishes an exhaustive binary classification.
+  await page.getByLabel("Population classification",{exact:true}).selectOption("complete");
   // Calculate affected quantity from two other quantities, without entering it.
   await field("Quantity","total").fill("100");
   await field("Quantity","unaffected").fill("80");

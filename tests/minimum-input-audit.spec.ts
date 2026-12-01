@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 import { configs, type Config } from "../app/quantification/config";
 import { problems } from "../app/discovery/data";
 import { operationalPanels, operationalEquations, operationalMethods, type OperationalPanel } from "../app/quantification/operational-data";
-import { solve, type Figures } from "../app/quantification/solver";
+import { solve as solvePopulation, type Figures } from "../app/quantification/solver";
+// The original closed-form fixture explicitly describes exhaustive populations.
+const solve:typeof solvePopulation=(c,raw,e,p)=>solvePopulation(c,{populationClassification:"complete",...raw},e,p);
 
 type Block={keys:string[];groups:string[][];threshold:number;direct:string[][]};
 type Fixture={values:Record<string,number>;blocks:Block[]};
@@ -265,9 +267,10 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
  await page.getByRole("link",{name:"Quantification"}).click();
  await page.locator("#q-problem").click();
  await page.locator('#q-problem-options [data-value="'+c.id+'"]').click();
+ await page.getByLabel("Population classification",{exact:true}).selectOption("complete");
  await page.locator(".op-panel > button").click();
  const scope=['.q-calculator','.op-panel .op-impact-fields'];
- const input=page.locator(scope.map(s=>s+' input[type="number"][data-quantity]').join(','));
+ const input=page.locator(scope.map(s=>s+' input[type="number"][data-quantity]:not([data-population-extension])').join(','));
  const keyOf=async(i:number)=>(await input.nth(i).getAttribute("data-quantity"))!;
  const copies=(key:string)=>page.locator(scope.map(s=>s+' input[type="number"][data-quantity="'+key+'"]').join(','));
  const count=await input.count();

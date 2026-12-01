@@ -222,14 +222,14 @@ test("multiple impacts combine only approved shared quantities; edits propagate 
  const ps=operationalPanels(c,["negative-operational-fewer-old-leads-reactivated",lostId]);
  const react=ps[0], loss=ps[1];
  const reactRate=react.fields.find(f=>f.unit==="%")!.key;
- const result=solve(c,{total:"100",[recovered]:"10",[pending]:"10",[lost]:"20",[reactRate]:"25",days:"10"},operationalEquations(ps));
+ const result=solve(c,{populationClassification:"complete",total:"100",[recovered]:"10",[pending]:"10",[lost]:"20",[reactRate]:"25",days:"10"},operationalEquations(ps));
  expect(result.errors).toEqual([]);
  expect(result.values.affected).toBe(40);expect(result.values.unaffected).toBe(60);expect(result.values.daily).toBe(4);
  expect(result.values[react.primaryKey]).toBe(10);expect(result.values[loss.primaryKey]).toBe(20);
  const manual=configs.find(x=>x.id==="problem-20")!;
  const p=operationalPanels(manual,["negative-operational-less-staff-time-available-for-other-work","negative-operational-fewer-tasks-completed","negative-operational-fewer-customers-served"]);
  const necessary=p[0].fields.find(f=>f.label==="Necessary time")!.key;
- const r=solve(manual,{[necessary]:"3",[p[0].primaryKey]:"2",averageMinutes:"15",total:"100",[p[1].primaryKey]:"7",[p[2].primaryKey]:"4"},operationalEquations(p));
+ const r=solve(manual,{populationClassification:"complete",[necessary]:"3",[p[0].primaryKey]:"2",averageMinutes:"15",total:"100",[p[1].primaryKey]:"7",[p[2].primaryKey]:"4"},operationalEquations(p));
  expect(r.errors).toEqual([]);expect(r.values.hours).toBe(5);expect(r.values.affected).toBe(20);expect(r.values.unaffected).toBe(80);
  expect(r.values[p[0].fields.find(f=>f.unit==="%")!.key]).toBe(40);
  expect(r.values[p[1].primaryKey]).toBe(7);expect(r.values[p[2].primaryKey]).toBe(4);
@@ -237,7 +237,7 @@ test("multiple impacts combine only approved shared quantities; edits propagate 
   const config=configs.find(x=>x.id===id)!;
   const panel=operationalPanels(config,["negative-operational-missing-business-information"])[0];
   expect(panel.fields).toHaveLength(1);expect(panel.primaryKey).toBe("affected");
-  expect(solve(config,{total:"100",unaffected:"75"},operationalEquations([panel])).values[panel.primaryKey]).toBe(25);
+  expect(solve(config,{populationClassification:"complete",total:"100",unaffected:"75"},operationalEquations([panel])).values[panel.primaryKey]).toBe(25);
  }
 });
 

@@ -9,7 +9,7 @@ test("fractional estimates from percentages, frequencies, averages and compariso
  for(const c of configs){
   const ps=operationalPanels(c,problems.find(p=>p.id===c.id)!.operationalImpacts.map(i=>i.id)),e=operationalEquations(ps);
   const run=(raw:Record<string,string>,key:string,expected:number)=>{
-   const r=solve(c,raw,e);
+   const r=solve(c,{populationClassification:"complete",...raw},e);
    expect(r.errors,c.id+" "+JSON.stringify(raw)).toEqual([]);
    expect(r.values[key],c.id+" "+key).toBeCloseTo(expected,10);
    expect(r.estimated.has(key),c.id+" "+key).toBe(true);
@@ -23,7 +23,7 @@ test("fractional estimates from percentages, frequencies, averages and compariso
   run({unaffected:"7",affectedPct:"40"},"total",7/.6);
   const exact=solve(c,{total:"129",affectedPct:"40"},e,{exactInputs:new Set(["affectedPct"])});
   expect(exact.errors.length,c.id).toBeGreaterThan(0);
-  const actual=solve(c,{total:"129",affected:"52"},e);
+  const actual=solve(c,{populationClassification:"complete",total:"129",affected:"52"},e);
   expect(actual.errors,c.id).toEqual([]);expect(actual.values.unaffected).toBe(77);
   expect(actual.estimated.has("unaffected")).toBe(false);
   expect(actual.estimated.has("affectedPct")).toBe(false);
