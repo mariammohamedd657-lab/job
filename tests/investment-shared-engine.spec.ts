@@ -670,7 +670,17 @@ test("browser: current revenue and profit calculate from the user's exact inputs
  const confirmation=now.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"}).first();
  await expect(confirmation).not.toBeChecked();
  await confirmation.check();
+ await now.getByRole("button",{name:"Current profit from sales",exact:true}).click();
+ const revenuePanel=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current revenue",exact:true})});
+ const profitPanel=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current profit from sales",exact:true})});
+ for(const panel of [revenuePanel,profitPanel]){
+  await expect(panel.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"})).toBeChecked();
+  await expect(panel.getByLabel("Current closes",{exact:true})).toHaveCount(0);
+  await expect(panel.getByLabel("Average deal size",{exact:true})).toHaveCount(0);
+  await expect(panel.getByLabel("Average profit per deal",{exact:true})).toHaveCount(0);
+ }
  await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
+ await expect.poll(()=>value(profit)).toBeCloseTo(29185.6,6);
  await revenue.fill("34");await revenue.blur();
  await expect(revenue).toHaveAttribute("aria-invalid","true");
  await expect(closes).toHaveValue("232");
