@@ -1,7 +1,7 @@
 import type {Config} from "./config";
 import {operationalPanels,operationalMethods} from "./operational-data";
 import {operationalAlternatives,baseSupplementalRoutes,financialContent,routeFields,shortfallField,type ContentField,type ContentRoute} from "./step2-content";
-import type {AdditionalEquations} from "./solver";
+import {product,type AdditionalEquations,type Relation,type ZeroInference} from "./solver";
 import type {PopulationLink} from "./information-links";
 import {fieldReference} from "./quantity-identity";
 export function logicalRestrictions(config:Config,base:AdditionalEquations,activeIds:readonly string[]):AdditionalEquations{
@@ -79,5 +79,50 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
  for(const o of outcomes)walk(o.routes);
  const integerKeys=[...(base.integerKeys??[])];
  for(const f of supplemental)if(fieldReference(config.id,f).type==="COUNT")integerKeys.push(f.key);
- return {...base,fields,populationLinks:links,sumLimits:groups,integerKeys:[...new Set(integerKeys)]};
+ // Connect existing alternative-route fields to the shared runtime graph.
+ // The same field keys are already used by the UI and financial equations.
+ // Do not identify distinct appointment/reminder/payment populations implicitly.
+ const relations:Relation[]=[...base.relations];
+ const zeroProducts:{output:string;factors:string[]}[]=[];
+ const add=(r:Relation)=>{if(r.keys.every(key=>keys.has(key)))relations.push(r);};
+ const prod=(output:string,a:string,b:string,label:string)=>{
+  if(![output,a,b].every(key=>keys.has(key)))return;
+  add(product(output,a,b,.01,label));zeroProducts.push({output,factors:[a,b]});
+ };
+ const difference=(total:string,part:string,output:string,label:string)=>{
+  if(new Set([total,part,output]).size!==3)return;
+  add({keys:[total,part,output],label,
+   terms:[{coefficient:1,keys:[total]},{coefficient:-1,keys:[part]},{coefficient:-1,keys:[output]}],
+   derive:(v,k)=>k===total?v[part]+v[output]:k===part?v[total]-v[output]:v[total]-v[part],
+   valid:v=>Math.abs(v[total]-v[part]-v[output])<=1e-8*Math.max(1,Math.abs(v[total]),Math.abs(v[part]),Math.abs(v[output]))});
+ };
+ for(const panel of panels)for(const route of operationalAlternatives(config,panel.id)){
+  const [a,b]=route.fields.map(f=>f.key);
+  const rate=panel.fields.find(f=>f.unit==="%")?.key;
+  switch(route.id){
+   case "historical-reactivation":case "historical-reviews":
+    if(rate&&a&&b)prod(b,a,rate,route.reference);break;
+   case "slots":case "buyers":case "tasks":
+    if(a&&b)difference(a,b,panel.primaryKey,route.reference);break;
+   case "rate":case "reviews":
+    if(a&&b)prod(panel.primaryKey,a,b,route.reference);break;
+   // These alternatives have incompatible legacy denominators. They need
+   // explicit population selection, rather than a second simultaneous identity.
+   case "appointment-population":break;
+  }
+ }
+ const positiveParts=[...(base.positiveParts??[])];
+ if(config.id==="problem-28"){
+  const output=shortfallField.key,signed="difference";
+  add({keys:[output,signed],label:"Staff hour shortfall = max(0, required staff hours − available staff hours)",
+   derive:(v,k)=>k===output?Math.max(0,v[signed]):v[output]>0?v[output]:undefined,
+   valid:v=>Math.abs(v[output]-Math.max(0,v[signed]))<=1e-8*Math.max(1,Math.abs(v[output]),Math.abs(v[signed]))});
+  positiveParts.push({result:output,difference:signed});
+ }
+ return {...base,fields,relations,positiveParts,populationLinks:links,sumLimits:groups,integerKeys:[...new Set(integerKeys)],
+  inferZeros:(values)=>[...(base.inferZeros?.(values)??[]),...zeroProducts.flatMap(({output,factors}):ZeroInference[]=>{
+   const zero=factors.find(key=>values[key]===0);
+   return zero?[{target:output,dependencies:[zero],label:"A known product factor is zero"}]:[];
+  })]};
+
 }
