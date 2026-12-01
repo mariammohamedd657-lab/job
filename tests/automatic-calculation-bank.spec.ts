@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {allBanks,problemBank,investmentBank,routes,minimumInputSets,closure,isolate,type Equation} from "../audit/automatic-calculation-bank";
+import {allBanks,problemBank,investmentBank,connectedBank,routes,minimumInputSets,closure,isolate,type Equation} from "../audit/automatic-calculation-bank";
 import {configs} from "../app/quantification/config";
 import {registryFor} from "../app/quantification/quantity-registry";
 import {solve} from "../app/quantification/solver";
@@ -67,4 +67,17 @@ test("hidden delivery and profit routes and directional target isolation",()=>{
  const targetOnly=closure(["target:Revenue:target","target:Revenue:change"],r);
  expect(targetOnly.has("target:Revenue:current")).toBe(true);expect(targetOnly.has("currentRevenue")).toBe(false);expect(targetOnly.has("salesRevenue")).toBe(false);
  expect(r.filter(x=>x.id.startsWith("target:")).every(x=>x.output.startsWith("target:"))).toBe(true);
+});
+
+test("cross-panel bank preserves scoped identities and can generate loss estimates from existing inputs",()=>{
+ const c=configs.find(c=>c.id==="problem-6")!,b=connectedBank(c),pre=c.id+"/";
+ const rs=routes(b,new Set(["registered","conditional","model","derived"]));
+ const inputs=[pre+"total",pre+"affectedPct",pre+"op:lost-leads:recovered",pre+"op:lost-leads:pending","leadClose","averageRevenue","averageProfit"];
+ const known=closure(inputs,rs);
+ for(const k of ["fin:potential-buyers","fin:potential-revenue","fin:potential-profit","fin:estimated-avoided"])expect(known.has(pre+k),k).toBe(true);
+ expect(known.has("solutionCloses")).toBe(false);
+ for(const c of configs){
+  const b=connectedBank(c),keys=new Set(b.quantities.map(q=>q.key));
+  for(const e of b.equations)for(const k of e.keys)expect(keys.has(k),e.id+" "+k).toBe(true);
+ }
 });

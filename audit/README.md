@@ -11,3 +11,5 @@ This enumeration is structural, not a proof of global nonlinear identifiability.
 Tests cover complete binary population bases for all 28 problems, combined missed-call base input sets, registry coverage, elementary reverse formulas against an independent polynomial isolation oracle, and target directionality. The broader end-to-end solver completeness audit remains separate; no claim that every possible website-wide simultaneous combination has already passed.
 
 Run: npm run typecheck; npm run build; npm run test:e2e -- tests/automatic-calculation-bank.spec.ts.
+
+Use `connectedBank(config)` for a problem combined with the three investment-area panels. Conditional transfer equations document the existing aliases and missing compatible historical-rate links. Choose only those that actually represent the same population and measurement period. They are not assertions about the current runtime. The structural enumerator is independent of the application solver, while extraction of the current registered equations establishes what main actually implements.
