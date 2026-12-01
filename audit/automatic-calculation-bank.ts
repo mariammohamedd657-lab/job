@@ -9,7 +9,7 @@ import type {Relation} from "../app/quantification/solver";
 
 export type Term={coefficient:number;keys:string[]};
 export type State="registered"|"display-only"|"conditional"|"derived"|"comparison-only"|"model";
-export type Equation={id:string;label:string;keys:string[];terms?:Term[];state:State;condition:string;forwardOnly?:boolean;output?:string};
+export type Equation={id:string;label:string;keys:string[];terms?:Term[];state:State;condition:string;forwardOnly?:boolean;output?:string;readOnlyInputs?:string[]};
 export type Quantity={key:string;label:string;unit:string;visible:boolean;panel:string;canonicalId?:string;occurrences?:string[]};
 export type Bank={id:string;quantities:Quantity[];equations:Equation[];notes:string[]};
 const term=(coefficient:number,...keys:string[]):Term=>({coefficient,keys});
@@ -165,6 +165,7 @@ export function investmentBank():Bank{
   q(k("comparison"),"Target comparison difference","matching unit","Target comparison",false);
   put(rule(prefix+"compare","Read-only comparison",k("comparison"),[k("goal"),kind==="payback"?"payback":"roi"],"Lower payback and higher ROI are better.","comparison-only"));
  }
+ for(const e of equations)if(e.id.startsWith("target:"))e.readOnlyInputs=e.keys.filter(k=>!k.startsWith("target:"));
  return {id:"investment",quantities,equations,notes:["Canonical recurring period monthly: daily ×365/12, weekly ×52/12, yearly ÷12. AED/USD conversion uses 3.6725.","Package fees and launch roadmap are configuration facts, not general algebra. Optional charges explicitly excluded may be zero.","Target equations are independent projections, never facts about the solution. Do not allow reverse routes to write into independent current/payment inputs."]};
 }
 
@@ -179,6 +180,7 @@ export function routes(bank:Bank,states:ReadonlySet<State>=new Set(["registered"
   if(e.forwardOnly&&e.output){result.push({id:e.id,output:e.output,inputs:e.keys.filter(k=>k!==e.output),condition:e.condition});continue;}
   if(!e.terms)continue;
   for(const key of e.keys){
+   if(e.readOnlyInputs?.includes(key))continue;
    if(e.terms.some(t=>t.keys.filter(k=>k===key).length>1))continue;
    // Every term is affine in the isolated variable. Reverse is valid only
    // when its combined coefficient is nonzero.
@@ -209,3 +211,11 @@ export function* minimumInputSets(rs:Route[],candidates:string[],outputs:string[
  for(let size=0;size<=Math.min(maxSize,pool.length);size++)yield* visit(0,size,[]);
 }
 export function allBanks(){return [...configs.map(problemBank),investmentBank()];}
+
+export function isolate(e:Equation,key:string,known:Record<string,number>):number|undefined{
+ if(!e.terms||e.readOnlyInputs?.includes(key)||!e.keys.includes(key)||e.terms.some(t=>t.keys.filter(k=>k===key).length>1))return undefined;
+ let a=0,b=0;
+ for(const t of e.terms){let value=t.coefficient;for(const k of t.keys)if(k!==key){if(!Number.isFinite(known[k]))return undefined;value*=known[k];}if(t.keys.includes(key))a+=value;else b+=value;}
+ if(a===0||!Number.isFinite(a)||!Number.isFinite(b))return undefined;
+ const v=-b/a;return Number.isFinite(v)?v===0?0:v:undefined;
+}
