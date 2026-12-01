@@ -112,7 +112,7 @@ test("canonical browser references preserve visible estimated counts and actual 
  await page.goto("/");
  const problem=page.locator('[data-problem="problem-1"]');
  await problem.getByRole("button",{name:/^Expand/}).click();
- await problem.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await problem.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const card=page.locator('[data-financial-impact="F7"]'),buyers=card.locator('input[data-quantity="fin:potential-buyers"]');

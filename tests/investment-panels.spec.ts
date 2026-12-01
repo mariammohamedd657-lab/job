@@ -6,7 +6,7 @@ test("approved target, Numbers now and investment results are available with con
  await page.goto("/quantification");
  const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
  await expect(target).toBeVisible();await expect(now).toBeVisible();await expect(inv).toBeVisible();
- for(const name of ["Extra leads","Extra qualified leads","Extra bookings","Extra attendance","Extra closes","Extra monthly delivery costs","Total new operating costs","Operating costs removed","Extra monthly revenue from closes only","Extra monthly profit from closes only","Extra monthly profit from closes and operating costs saved","Final extra monthly profit","Final extra profit","Return on investment (ROI)"])await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
+ for(const name of ["Extra leads","Extra qualified leads","Extra bookings","Extra attendance","Extra closes","Extra monthly delivery costs","Total new operating costs","Operating costs removed","Extra monthly revenue","Extra monthly profit from closes only","Extra monthly profit from closes and operating costs saved","Final extra monthly profit","Final extra profit","Return on investment (ROI)"])await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
  await target.getByRole("checkbox",{name:"Closes",exact:true}).check();
  await now.getByRole("button",{name:"Current sales process",exact:true}).click();
  await now.getByRole("spinbutton",{name:"Current closes",exact:true}).fill("50");

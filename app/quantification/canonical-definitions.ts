@@ -5100,7 +5100,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "lost_potential_revenue": {
     "id": "lost_potential_revenue",
-    "name": "Lost potential revenue",
+    "name": "Lost revenue",
     "definition": "Expected revenue forgone",
     "unit": "Currency",
     "types": [

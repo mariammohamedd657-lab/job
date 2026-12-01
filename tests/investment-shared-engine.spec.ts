@@ -73,7 +73,7 @@ test("browser: identical historical buyer amounts transfer in both directions",a
  await page.goto("/");
  const problem=page.locator('[data-problem="problem-1"]');
  await problem.locator(".problem-toggle").click();
- await problem.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await problem.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const historical=page.locator('[data-financial-impact="F7"] input[data-quantity="fin:average-revenue-buyer"]').first();
@@ -354,7 +354,7 @@ test("browser: revenue, extra close costs and ROI are standalone editable result
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- for(const name of ["Extra monthly revenue from closes only","Extra monthly delivery costs","Return on investment (ROI)"]){
+ for(const name of ["Extra monthly revenue","Extra monthly delivery costs","Return on investment (ROI)"]){
   await expect(inv.getByLabel(name+" value",{exact:true})).toBeVisible();
   await expect(inv.getByRole("button",{name,exact:true})).toHaveCount(0);
  }
@@ -443,7 +443,7 @@ test("browser: unknown primary comparison does not invent a solution result",asy
  await target.getByLabel("Target revenue",{exact:true}).fill("100000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toHaveText("Insufficient information");
- await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("");
+ await expect(inv.getByLabel("Extra monthly revenue value",{exact:true})).toHaveValue("");
  await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toHaveCount(0);
 });
@@ -620,7 +620,7 @@ test("browser: current sales calculations remain bidirectional after removing du
  const funnel=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first();
  const revenue=now.getByLabel("Current revenue value",{exact:true}),currentProfit=now.getByLabel("Current profit from closes only value",{exact:true});
  for(const panel of [rev,profit,cost])await expect(panel.getByLabel("Current closes",{exact:true})).toHaveCount(0);
- await expect(rev.getByLabel("Total revenue from sales",{exact:true})).toHaveCount(0);
+ await expect(rev.getByLabel("Total revenue",{exact:true})).toHaveCount(0);
  await expect(profit.getByLabel("Total profit from closes only",{exact:true})).toHaveCount(0);
  await expect(profit.getByRole("button",{name:"Current closes",exact:true})).toHaveCount(0);
  await funnel.fill("120");
