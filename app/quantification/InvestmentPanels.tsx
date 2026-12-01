@@ -43,7 +43,7 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
 
  const methodRaw=(scope:string)=>Object.fromEntries(Object.entries(raw).filter(([k])=>k.startsWith(scope+":")).map(([k,val])=>[k.slice(scope.length+1),val]));
  const baselineInput={...methodRaw("now"),currentCosts:raw[targetKey("Monthly costs","current")]??""};
- const baseline=solveBusinessBaseline(baselineInput);
+ let baseline=solveBusinessBaseline(baselineInput);
  const fx=currency==="USD"?1/3.6725:1;
  const packageDisplay=(v:Num):Num=>v===undefined?undefined:v*fx;
  const periodFor=(name:TargetName)=>targetPeriodsByName[name]??"Monthly";
@@ -72,26 +72,34 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const currentSaleKeys:Record<string,string>={"Revenue":"revenue","Profit from sales":"profit","Buyers":"buyers"};
  const historicalCurrent=(name:TargetName):Num=>name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
  const currentSalesInput=Object.fromEntries(targetNames.filter(x=>x!=="Monthly costs").map(x=>[currentSaleKeys[x],raw[targetKey(x,"current")]??""]));
- const currentSalesFacts={revenue:historicalCurrent("Revenue"),profit:historicalCurrent("Profit from sales"),buyers:historicalCurrent("Buyers"),averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit,averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost")};
+ const currentSalesFacts={revenue:historicalCurrent("Revenue"),profit:historicalCurrent("Profit from sales"),buyers:historicalCurrent("Buyers"),averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit,averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),dealMargin:dealHistoricalConflict?undefined:resolved(dealBase,"dealMargin")};
  let currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,sameSalesPopulation);
  // The existing population confirmation allows actual current sales to identify
  // missing per-deal averages. Feed only missing quantities, never target or
  // hypothetical solution values, and never overwrite manual entries.
+ const inferredDealFacts:Record<string,Num>={};
+ const synchronizeDealFacts=()=>{
  if(sameSalesPopulation&&!dealHistoricalConflict&&!currentSales.errors.length){
   const inferred:Record<string,Num>={};
-  for(const [deal,sales] of [["averageRevenue","averageRevenue"],["averageProfit","averageProfit"],["dealCost","averageCost"]]){
+  for(const [deal,sales] of [["averageRevenue","averageRevenue"],["averageProfit","averageProfit"],["dealCost","averageCost"],["dealMargin","dealMargin"]]){
    const value=resolved(currentSales,sales);
    if(resolved(dealBase,deal)===undefined&&!dealBase.blocked.has(deal)&&value!==undefined)inferred[deal]=value;
   }
   if(Object.keys(inferred).length){
-   dealBase=solveDealProfit(dealInput,inferred);
+   Object.assign(inferredDealFacts,inferred);
+   dealBase=solveDealProfit(dealInput,inferredDealFacts);
    baseDealProfit=resolved(dealBase,"averageProfit");
    currentSalesFacts.averageRevenue=resolved(dealBase,"averageRevenue");
    currentSalesFacts.averageProfit=baseDealProfit;
    currentSalesFacts.averageCost=resolved(dealBase,"dealCost");
+   currentSalesFacts.dealMargin=resolved(dealBase,"dealMargin");
    currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true);
+   return true;
   }
  }
+ return false;
+ };
+ synchronizeDealFacts();
  let inferredCurrentCloses:Num,inferredCurrentCosts:Num;
  const independentCurrent=(name:TargetName):Num=>name==="Monthly costs"?resolved(baseline,"currentCosts"):resolved(currentSales,currentSaleKeys[name]);
  const linkCurrent=(name:TargetName):Num=>independentCurrent(name)??(name==="Buyers"?inferredCurrentCloses:name==="Monthly costs"?inferredCurrentCosts:undefined);
@@ -145,15 +153,40 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
  const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:independentCurrent("Buyers")};
  const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:undefined,profit:undefined,currentCosts:independentCurrent("Monthly costs"),invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
  const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";for(const stage of solutionStages)coreRaw[stage.current]=stage.current==="currentCloses"&&currentSales.blocked.has("buyers")?"":raw[currentStageStore(stage.current)]??"";for(const key of baselineRates)coreRaw[key]=raw["now:"+key]??"";for(const key of ["averageRevenue","averageCost","averageProfit"])delete coreRaw[key];
- const core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
+ let core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
+ // Re-enter the actual current sales and deal graphs when the funnel supplies
+ // a missing current count. Rebuild every render from original manual facts.
+ for(let pass=0;pass<5;pass++){
+  let changed=false;
+  inferredCurrentCloses=currentSales.blocked.has("buyers")?undefined:resolved(core,"currentCloses");
+  inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:resolved(core,"currentCosts");
+  if(sameSalesPopulation&&inferredCurrentCloses!==undefined&&resolved(currentSales,"buyers")===undefined&&!currentSales.blocked.has("buyers")){
+   currentSalesFacts.buyers=inferredCurrentCloses;
+   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true);
+   changed=true;
+  }
+  if(synchronizeDealFacts()){
+   solutionFacts.averageRevenue=dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue");
+   solutionFacts.averageCost=dealHistoricalConflict?undefined:resolved(dealBase,"dealCost");
+   solutionFacts.averageProfit=dealHistoricalConflict?undefined:resolved(dealBase,"averageProfit");
+   changed=true;
+  }
+  const currentCloses=independentCurrent("Buyers");
+  if(currentCloses!==undefined&&solutionFacts.currentCloses===undefined){
+   solutionFacts.currentCloses=currentCloses;changed=true;
+  }
+  if(inferredCurrentCosts!==undefined&&resolved(baseline,"currentCosts")===undefined&&!baseline.blocked.has("currentCosts")){
+   baseline=solveBusinessBaseline({...baselineInput,currentCosts:String(inferredCurrentCosts)});
+   facts.currentCosts=resolved(baseline,"currentCosts");changed=true;
+  }
+  if(!changed)break;
+  core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts);
+ }
  const v=(key:string)=>resolved(core,key);
  const baselineRateValues=Object.fromEntries(baselineRates.map(k=>[k,v(k)]));
  const b=v;
  inferredCurrentCloses=currentSales.blocked.has("buyers")?undefined:v("currentCloses");
  inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:v("currentCosts");
- if(sameSalesPopulation&&inferredCurrentCloses!==undefined&&resolved(currentSales,"buyers")===undefined&&!currentSales.blocked.has("buyers")){
-  currentSales=solveCurrentSales(currentSalesInput,{...currentSalesFacts,buyers:inferredCurrentCloses},true);
- }
  for(const name of targetNames){
   const actual=linkCurrent(name);
   if(actual!==undefined)targets[name]=targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),actual);

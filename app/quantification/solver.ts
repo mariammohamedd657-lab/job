@@ -42,7 +42,12 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
   impossible:(v,k)=>k==="target"&&v.targetPct===100&&v.difference!==0||k==="targetPct"&&v.target===0&&v.difference!==0,
   valid:v=>close(v.difference,v.target*(v.targetPct/100-1))
  });
- if(config.moneyPopulation)relations.push(product("moneyTotal",config.moneyPopulation,"moneyAverage",1,"Total amount = quantity × average amount"));
+ if(config.moneyPopulation){
+  // The live graph includes the existing distinct-payment field. A missed
+  // reminder event is not itself a distinct payment.
+  const moneyPopulation=config.id==="problem-22"&&additional?.fields.some(f=>f.key==="step2:payments-without-reminders")?"step2:payments-without-reminders":config.moneyPopulation;
+  relations.push(product("moneyTotal",moneyPopulation,"moneyAverage",1,"Total amount = quantity × average amount"));
+ }
  if(additional)relations.push(...additional.relations);
  const complements:ComplementRate[]=relations.flatMap(rel=>rel.complement?[rel.complement]:[]);
  if(config.fields.Quantity.length)complements.push(

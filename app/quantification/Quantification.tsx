@@ -17,6 +17,7 @@ import {financialEquations} from "./financial-equations";
 import { operationalPanels, operationalEquations } from "./operational-data";
 import type { Config } from "./config";
 import type { Result } from "./solver";
+import {calculationGraph} from "./calculation-graph";
 import "./quantification.css";
 export function QuantIcon({name}:{name:string}){
  const paths:Record<string,ReactNode>={calculator:<><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m6 0h1M8 15h1m6 0h1M8 18h1m6 0h1"/></>,down:<path d="m3 6 6 6 4-4 8 8m-5 0h5v-5"/>,up:<path d="m3 18 6-6 4 4 8-8m-5 0h5v5"/>,wallet:<><path d="M20 8V5H5a2 2 0 0 0-2 2v12h17v-4M3 8h17"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M17 13h.1"/></>,lock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></>,unlock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7-2"/></>,chevron:<path d="m6 9 6 6 6-6"/>,check:<><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8 12 3 3 5-6" stroke="#181818"/></>};
@@ -50,10 +51,10 @@ export default function Quantification({confirmedProblems = {},operationalSelect
  const raw=figures[selected]??{};
  const impacts=operationalPanels(c,operationalSelections[selected]??[]);
  const includeShortfall=selected==="problem-28"&&shortfall;
- const result=solve(c,raw,logicalRestrictions(c,financialEquations(c,operationalEquations(impacts)),operationalSelections[selected]??[]),{includeBounds:Object.values(raw).some(value=>value.trim()!==""),correctionKey:lastEdited[selected]});
+ const result=solve(c,raw,calculationGraph(c,operationalSelections[selected]??[],financialSelections[selected]??[]),{includeBounds:Object.values(raw).some(value=>value.trim()!==""),correctionKey:lastEdited[selected]});
  const statuses=Object.fromEntries(configs.map(config=>{
   const inputs=figures[config.id]??{};
-  return [config.id,confirmedProblems[config.id]?quantificationStatus(config,inputs,true,config.id===selected?result:solve(config,inputs,logicalRestrictions(config,financialEquations(config,operationalEquations(operationalPanels(config,operationalSelections[config.id]??[]))),operationalSelections[config.id]??[]))):"default" as const];
+  return [config.id,confirmedProblems[config.id]?quantificationStatus(config,inputs,true,config.id===selected?result:solve(config,inputs,calculationGraph(config,operationalSelections[config.id]??[],financialSelections[config.id]??[]))):"default" as const];
  }));
  const setRaw=(next:Figures)=>{setLastEdited(old=>{const next={...old};delete next[selected];return next;});setFigures(old=>({...old,[selected]:next}));};
  const update=(key:string,value:string)=>{setLastEdited(old=>({...old,[selected]:key}));setFigures(old=>{const next={...old[selected]};if(value==="")delete next[key];else next[key]=value;return {...old,[selected]:next};});};

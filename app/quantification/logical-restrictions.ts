@@ -82,7 +82,12 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
  // Connect existing alternative-route fields to the shared runtime graph.
  // The same field keys are already used by the UI and financial equations.
  // Do not identify distinct appointment/reminder/payment populations implicitly.
- const relations:Relation[]=[...base.relations];
+ const distinctAttendance="step2:negative-operational-fewer-appointments-attended:unique-appointments";
+ const attendanceRate="op:fewer-appointments-attended:attendance-loss-rate",attendanceResult="op:fewer-appointments-attended:result";
+ const useDistinctAttendance=keys.has(distinctAttendance)&&keys.has(attendanceRate)&&keys.has(attendanceResult);
+ const relations:Relation[]=base.relations.filter(r=>!(useDistinctAttendance&&r.keys.includes("affected")&&r.keys.includes(attendanceRate)&&r.keys.includes(attendanceResult)));
+ const constraints=(base.constraints??[]).filter(r=>!(useDistinctAttendance&&r.keys.includes("affected")&&r.keys.includes(attendanceResult)));
+ const undefinedRates=(base.undefinedRates??[]).map(r=>useDistinctAttendance&&r.rate===attendanceRate?{rate:attendanceRate,denominator:distinctAttendance}:r);
  const zeroProducts:{output:string;factors:string[]}[]=[];
  const add=(r:Relation)=>{if(r.keys.every(key=>keys.has(key)))relations.push(r);};
  const prod=(output:string,a:string,b:string,label:string)=>{
@@ -108,7 +113,7 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
     if(a&&b)prod(panel.primaryKey,a,b,route.reference);break;
    // These alternatives have incompatible legacy denominators. They need
    // explicit population selection, rather than a second simultaneous identity.
-   case "appointment-population":break;
+   case "appointment-population":if(a&&rate)prod(panel.primaryKey,a,rate,route.reference);break;
   }
  }
  const positiveParts=[...(base.positiveParts??[])];
@@ -119,7 +124,7 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
    valid:v=>Math.abs(v[output]-Math.max(0,v[signed]))<=1e-8*Math.max(1,Math.abs(v[output]),Math.abs(v[signed]))});
   positiveParts.push({result:output,difference:signed});
  }
- return {...base,fields,relations,positiveParts,populationLinks:links,sumLimits:groups,integerKeys:[...new Set(integerKeys)],
+ return {...base,fields,relations,constraints,undefinedRates,positiveParts,populationLinks:links,sumLimits:groups,integerKeys:[...new Set(integerKeys)],
   inferZeros:(values)=>[...(base.inferZeros?.(values)??[]),...zeroProducts.flatMap(({output,factors}):ZeroInference[]=>{
    const zero=factors.find(key=>values[key]===0);
    return zero?[{target:output,dependencies:[zero],label:"A known product factor is zero"}]:[];

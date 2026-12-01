@@ -76,3 +76,70 @@ test("current sales infer per-deal averages and hidden total delivery costs only
  expect(resolved(unrelated,"averageRevenue")).toBeUndefined();
  expect(resolved(unrelated,"deliveryCosts")).toBeUndefined();
 });
+
+import {calculationGraph} from "../app/quantification/calculation-graph";
+test("financial calculations resolve hidden operational prerequisites without selecting an operational card",()=>{
+ const c=configs.find(c=>c.id==="problem-6")!;
+ const graph=calculationGraph(c,[],["F7"]);
+ const r=solve(c,{affected:"0","fin:average-revenue-buyer":"500"},graph);
+ expect(r.errors).toEqual([]);
+ expect(r.values["op:lost-leads:result"]).toBe(0);
+ expect(r.values["fin:potential-buyers"]).toBe(0);
+ expect(r.values["fin:potential-revenue"]).toBe(0);
+});
+test("payment amount uses distinct payments rather than missed reminder events in the live graph",()=>{
+ const c=configs.find(c=>c.id==="problem-22")!;
+ const graph=calculationGraph(c,[],[]);
+ const r=solve(c,{affected:"20","step2:payments-without-reminders":"8",moneyAverage:"50"},graph);
+ expect(r.errors).toEqual([]);
+ expect(r.values.moneyTotal).toBe(400);
+ const reverse=solve(c,{moneyTotal:"400",moneyAverage:"50"},graph);
+ expect(reverse.errors).toEqual([]);
+ expect(reverse.values["step2:payments-without-reminders"]).toBe(8);
+ expect(reverse.values.affected).toBeUndefined();
+});
+test("attendance loss can be computed from the existing distinct appointment count",()=>{
+ const c=configs.find(c=>c.id==="problem-12")!;
+ const graph=calculationGraph(c,["negative-operational-fewer-appointments-attended"],[]);
+ const raw={affected:"30","step2:negative-operational-fewer-appointments-attended:unique-appointments":"10","op:fewer-appointments-attended:attendance-loss-rate":"20"};
+ const r=solve(c,raw,graph);
+ expect(r.errors).toEqual([]);
+ expect(r.values["op:fewer-appointments-attended:result"]).toBe(2);
+ const reverse=solve(c,{"op:fewer-appointments-attended:result":"2","op:fewer-appointments-attended:attendance-loss-rate":"20"},graph);
+ expect(reverse.values["step2:negative-operational-fewer-appointments-attended:unique-appointments"]).toBe(10);
+});
+test("aggregate margin and per-deal profit are calculated without a deal count",()=>{
+ const r=solveDealProfit({dealTotalRevenue:"10000",dealMargin:"35"});
+ expect(r.errors).toEqual([]);
+ expect(resolved(r,"dealTotalProfit")).toBe(3500);
+ expect(resolved(r,"dealTotalCost")).toBe(6500);
+ const reverse=solveDealProfit({dealTotalRevenue:"10000",dealTotalProfit:"3500",averageRevenue:"1000"});
+ expect(reverse.errors).toEqual([]);
+ expect(resolved(reverse,"dealMargin")).toBe(35);
+ expect(resolved(reverse,"averageProfit")).toBe(350);
+});
+test("financial per-buyer and per-purchase margins do not require lost counts",()=>{
+ const c=configs.find(c=>c.id==="problem-1")!;
+ const graph=calculationGraph(c,[],["F2","F8"]);
+ const r=solve(c,{"fin:average-revenue-buyer":"500","fin:potential-margin":"60","fin:average-revenue-purchase":"800","fin:confirmed-margin":"25"},graph);
+ expect(r.errors).toEqual([]);
+ expect(r.values["fin:average-profit-buyer"]).toBe(300);
+ expect(r.values["fin:average-avoided-buyer"]).toBe(200);
+ expect(r.values["fin:average-profit-purchase"]).toBe(200);
+ expect(r.values["fin:average-avoided-purchase"]).toBe(600);
+});
+test("browser: funnel-derived closes identify deal size and solution revenue without manually repeating closes",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current revenue",exact:true}).click();
+ await now.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"}).check();
+ await now.getByLabel("Current revenue value",{exact:true}).fill("10000");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ await now.getByLabel("Current leads",{exact:true}).fill("100");
+ await now.getByRole("button",{name:"Current conversion rates",exact:true}).click();
+ await now.getByLabel("Lead-to-close rate",{exact:true}).fill("10");
+ await expect(now.locator('[data-investment-quantity="target:Buyers:current"]').filter({visible:true}).first()).toHaveValue("10");
+ await expect(now.getByLabel("Average deal size value",{exact:true})).toHaveValue("1,000");
+ await inv.getByLabel("Extra closes value",{exact:true}).fill("3");
+ await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("3,000");
+});
