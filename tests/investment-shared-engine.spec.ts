@@ -815,7 +815,11 @@ test("browser: monthly running payments stay visible and the breakdown expands d
  expect(Math.abs((await breakdown.boundingBox())!.y-originalY)).toBeLessThan(1);
  await before(running,breakdown);await before(breakdown,minutes);await before(calls,other);
  await expect(inv.getByLabel("Total monthly running payments",{exact:true})).toHaveCount(0);
- await minutes.fill("100");await rate.fill("2");
+ const lines=inv.getByLabel("Lines and platform costs",{exact:true}),leads=inv.getByLabel("Monthly leads requiring messaging and summaries",{exact:true}),perLead=inv.getByLabel("WhatsApp and summary cost per lead",{exact:true}),messages=inv.getByLabel("WhatsApp and summary costs",{exact:true});
+ await expect(rate).toHaveValue("1.4");await expect(lines).toHaveValue("2850");await expect(perLead).toHaveValue("0.15");
+ await expect(minutes).toHaveValue("");await expect(leads).toHaveValue("");await expect(messages).toHaveValue("");await expect(running).toHaveValue("");
+ await minutes.fill("5000");await leads.fill("500");await expect(calls).toHaveValue("7000");await expect(messages).toHaveValue("75");await expect(running).toHaveValue("9925");
+ await minutes.fill("100");await rate.fill("2");await lines.fill("0");await leads.fill("0");
  await expect(calls).toHaveValue("200");await expect(running).toHaveValue("200");
  await running.fill("350");await expect(running).toHaveValue("350");
  await running.fill("");await expect(running).toHaveValue("200");
@@ -853,3 +857,15 @@ test("browser: Numbers now call volume uses actual call counts and keeps the sal
  await field("Answered outbound calls").fill("700");
  await expect(field("Answered outbound calls")).toHaveAttribute("aria-invalid","true");
 });
+
+ test("published running reference rates are editable and do not assume client usage",()=>{
+ const defaults=solveInvestmentCore({},facts,true,true,undefined,true);
+ expect(resolved(defaults,"minuteCost")).toBe(1.4);expect(resolved(defaults,"lines")).toBe(2850);expect(resolved(defaults,"whatsappPerLead")).toBe(.15);
+ expect(resolved(defaults,"whatsapp")).toBeUndefined();expect(resolved(defaults,"running")).toBeUndefined();
+ const priced=solveInvestmentCore({minutes:"5000",messageLeads:"500"},facts,true,true,undefined,true);
+ expect(resolved(priced,"callCost")).toBeCloseTo(7000);expect(resolved(priced,"whatsapp")).toBeCloseTo(75);expect(resolved(priced,"running")).toBeCloseTo(9925);
+ const edited=solveInvestmentCore({minutes:"100",messageLeads:"50",minuteCost:"2",lines:"100",whatsappPerLead:".2"},facts,true,true,undefined,true);
+ expect(resolved(edited,"running")).toBeCloseTo(310);
+ expect(resolved(solveInvestmentCore({running:"1000"},facts,false,true,undefined,true),"running")).toBe(1000);
+ expect(resolved(solveInvestmentCore({minuteCost:"",lines:"",whatsappPerLead:""},facts,true,true,undefined,true),"minuteCost")).toBeUndefined();
+ });
