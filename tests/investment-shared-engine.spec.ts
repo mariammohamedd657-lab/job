@@ -661,7 +661,6 @@ test("browser: current revenue and profit calculate from the user's exact inputs
  await expect(confirmation).not.toBeChecked();
  await confirmation.check();
  await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
- await confirmation.uncheck();
  await revenue.fill("34");await revenue.blur();
  await expect(revenue).toHaveAttribute("aria-invalid","true");
  await expect(closes).toHaveValue("232");
@@ -669,6 +668,8 @@ test("browser: current revenue and profit calculate from the user's exact inputs
  await revenue.fill("");await revenue.blur();
  await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
  await expect(revenue).not.toHaveAttribute("aria-invalid","true");
+ await confirmation.uncheck();
+ await expect.poll(()=>value(revenue)).toBeCloseTo(85840,6);
 });
 test("browser: current revenue reverses into the shared close count without the historical buyer checkbox",async({page})=>{
  await page.goto("/quantification");
