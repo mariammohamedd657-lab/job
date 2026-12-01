@@ -33,6 +33,3 @@
 /* Numbers now: the result itself is the always-visible direct-entry field. */
 .inv-numbers .inv-result-head .inv-result-value:not([readonly]){border:1px solid #4b4b4b;border-radius:999px;padding:5px 9px;width:124px;max-width:36%;background:#181818;cursor:text;text-align:right}.inv-numbers .inv-result-head .inv-result-value:not([readonly]):focus{border-color:var(--inv-accent);outline:1px solid var(--inv-accent)}.inv-numbers .inv-result-head .inv-result-value[aria-invalid=true],.inv-numbers .inv-field input[aria-invalid=true]{border-color:#EDA5A5;color:#EDA5A5}.inv-numbers .inv-field label:has(input[aria-invalid=true]){color:#EDA5A5}
 
-/* Keep the Growth count selector in the existing numerical field position. */
-.inv-field select.inv-agent-select{width:100%;min-width:0;border:1px solid #4a4a4a;border-radius:999px;background:#181818;color:#f4f4f4;font:inherit;padding:4px 8px;color-scheme:dark;cursor:pointer}
-.inv-field select.inv-agent-select:focus-visible{outline:1px solid #AEDBB5;outline-offset:1px}
