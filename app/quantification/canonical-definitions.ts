@@ -7715,6 +7715,28 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
     ],
     "evidence": "evidence-dependent"
   },
+  "unclassified_percentage": {
+    "id": "unclassified_percentage",
+    "name": "Remaining unclassified percentage",
+    "definition": "Percentage of the same containing population not included in the affected or unaffected classifications.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
   "eligible_conversion_population": {
     "id": "eligible_conversion_population",
     "name": "Eligible conversion population",
