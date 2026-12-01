@@ -43,14 +43,14 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={},normalize
  const relations=[
   product("averageProfit","averageRevenue","dealMargin",.01,"Average profit per deal = average revenue per deal × profit margin ÷ 100"),
   linear("Average profit per deal = average revenue per deal − average direct cost per deal",{averageProfit:1,averageRevenue:-1,dealCost:1}),
-  product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from sales = average profit per deal × current closes"),
+  product("dealTotalProfit","averageProfit","dealCloses",1,"Total profit from closes only = average profit per deal × current closes"),
   product("dealTotalRevenue","averageRevenue","dealCloses",1,"Total revenue from sales = average revenue per deal × current closes"),
   product("dealTotalCost","dealCost","dealCloses",1,"Total direct costs of closes = average direct cost per deal × current closes"),
   linear("Total revenue from sales = total contribution profit + total direct costs",{dealTotalRevenue:1,dealTotalProfit:-1,dealTotalCost:-1}),
   p("dealTotalProfit","dealTotalRevenue","dealMargin",.01)
  ];
  const opts:GraphOptions={
-  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Current closes",dealTotalRevenue:"Total revenue from sales",dealTotalCost:"Total direct costs of closes",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
+  labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from closes only",dealCloses:"Current closes",dealTotalRevenue:"Total revenue from sales",dealTotalCost:"Total direct costs of closes",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
   signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
   actualIntegerKeys:normalizedCount?[]:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
   extraFields:["dealLow","dealHigh","dealTotalRevenue","dealTotalProfit","dealTotalCost","dealCloses"],
