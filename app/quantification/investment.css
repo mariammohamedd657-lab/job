@@ -29,3 +29,6 @@
 .inv-comparison-summary{border-top:1px solid #333;margin-top:16px;padding-top:4px;font-size:13px}
 .inv-comparison-summary-counts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px}
 .inv-comparison-summary-row{display:flex;justify-content:space-between;gap:12px;margin:4px 0}
+
+/* Numbers now: the result itself is the always-visible direct-entry field. */
+.inv-numbers .inv-result-head .inv-result-value:not([readonly]){border:1px solid #4b4b4b;border-radius:999px;padding:5px 9px;width:124px;max-width:36%;background:#181818;cursor:text;text-align:right}.inv-numbers .inv-result-head .inv-result-value:not([readonly]):focus{border-color:var(--inv-accent);outline:1px solid var(--inv-accent)}.inv-numbers .inv-result-head .inv-result-value[aria-invalid=true],.inv-numbers .inv-field input[aria-invalid=true]{border-color:#EDA5A5;color:#EDA5A5}.inv-numbers .inv-field label:has(input[aria-invalid=true]){color:#EDA5A5}

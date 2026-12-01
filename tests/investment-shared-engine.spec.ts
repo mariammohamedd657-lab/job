@@ -117,7 +117,7 @@ test("average profit per deal: every forward and reverse route shares the same s
  expect(solveDealProfit({averageRevenue:"10000"}).bounds?.averageProfit?.max).toBe(10000);
  expect(resolved(solveDealProfit({averageProfit:"0"}),"averageProfit")).toBe(0);
 });
-test("browser: average profit panel has three routes and shares profit with sales",async({page})=>{
+test("browser: simplified average profit panel shares profit with sales",async({page})=>{
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
@@ -125,11 +125,12 @@ test("browser: average profit panel has three routes and shares profit with sale
  const field=(key:string)=>["solutionCloses","profit"].includes(key)?inv.locator('[data-investment-quantity="'+key+'"]'):panel.locator('[data-investment-quantity="'+key+'"]');
  await expect(panel.getByRole("button",{name:"Direct amount",exact:true})).toHaveCount(0);
  await expect(inv.getByLabel("Average profit per buyer",{exact:true})).toHaveCount(0);
- await field("deal-revenue").fill("10000");
+ const numbers=page.locator(".inv-numbers");
+ await numbers.getByLabel("Average deal size value",{exact:true}).fill("10000");
  await field("dealMargin").fill("40");
  expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
- await panel.getByRole("button",{name:"Cost per deal",exact:true}).click();
- await expect(field("dealCost")).toHaveValue("6000");
+ await expect(panel.getByRole("button",{name:"Cost per deal",exact:true})).toHaveCount(0);
+ await expect(numbers.getByLabel("Average delivery cost per deal value",{exact:true})).toHaveValue("6,000");
  await panel.getByRole("button",{name:"Total closes",exact:true}).click();
  await panel.locator('[data-investment-quantity="dealCloses"]').fill("50");
  await expect(field("dealTotalProfit")).toHaveValue("200000");
@@ -187,7 +188,7 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await expect(inv.getByLabel("Average revenue per buyer",{exact:true})).toHaveCount(0);
  await field("dealTotalRevenue").fill("500000");await field("dealCloses").fill("50");
  expect(Number((await field("averageRevenue").inputValue()).replaceAll(",",""))).toBe(10000);
- await expect(pfield("deal-revenue")).toHaveValue("10000");
+ await expect(pfield("deal-revenue")).toHaveCount(0);
  await pfield("dealMargin").fill("40");
  expect(Number((await pfield("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
  await profit.getByRole("button",{name:"Total closes",exact:true}).click();
@@ -213,7 +214,9 @@ test("browser: revenue panel position, direct entry, two routes and shared profi
  await field("averageRevenue").click();await field("averageRevenue").fill("12000");await field("averageRevenue").blur();
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","manual");
  await profit.getByRole("button",{name:"Profit margin",exact:true}).click();
- await expect(pfield("deal-revenue")).toHaveValue("12000");
+ await expect(pfield("deal-revenue")).toHaveCount(0);
+ await pfield("dealMargin").fill("40");
+ await expect(pfield("averageProfit")).toHaveValue("4,800");
 });
 
 test("browser: payback and ROI targets live in Target, and closes replace the old sales rectangle",async({page})=>{
@@ -303,13 +306,14 @@ test("browser: standalone Average delivery cost per deal uses the existing cost 
  await expect(cost).toHaveCount(1);
  expect(await profit.evaluate(e=>e.nextElementSibling?.hasAttribute("data-deal-cost-panel"))).toBe(true);
  await cost.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
- await cost.getByRole("button",{name:"Total closes",exact:true}).click();
+ await expect(cost.getByRole("button",{name:"Revenue and profit",exact:true})).toHaveCount(0);
  await cost.locator('[data-investment-quantity="dealTotalCost"]').fill("75000");
  await cost.locator('[data-investment-quantity="cost-closes"]').fill("25");
  await expect.poll(async()=>Number((await cost.locator('[data-investment-quantity="dealCost"]').inputValue()).replaceAll(",",""))).toBe(3000);
  await profit.getByRole("button",{name:"Average profit per deal",exact:true}).click();
- await profit.getByRole("button",{name:"Cost per deal",exact:true}).click();
- await expect(profit.locator('[data-investment-quantity="dealCost"]')).toHaveValue("3000");
+ await numbers.getByLabel("Average deal size value",{exact:true}).fill("5000");
+ await expect(profit.getByLabel("Average profit per deal value",{exact:true})).toHaveValue("2,000");
+ await expect(profit.locator('[data-investment-quantity="dealCost"]')).toHaveCount(0);
  await expect(numbers.locator('[data-investment-quantity="target:Monthly costs:current"]')).toHaveValue("");
 });
 
@@ -566,4 +570,40 @@ test("browser: supporting comparisons calculate historical rates from the curren
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toContainText("Falls short by 100 leads");
  await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above target by 5 closes");
+});
+
+test("browser: Numbers now headers are visibly editable without opening and contradictions use red only",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers");
+ const labels=["Average deal size","Average profit per deal","Average delivery cost per deal","Current revenue","Current profit from sales","Total current operating costs"];
+ for(const label of labels){
+  const button=now.getByRole("button",{name:label,exact:true});
+  const input=now.getByLabel(label+" value",{exact:true});
+  await expect(button).toHaveAttribute("aria-expanded","false");
+  await expect(input).toBeVisible();
+  await expect(input).toBeEditable();
+  await expect(input).toHaveCSS("border-top-style","solid");
+  await expect(input).toHaveCSS("border-top-width","1px");
+ }
+ const revenue=now.getByLabel("Average deal size value",{exact:true}),profit=now.getByLabel("Average profit per deal value",{exact:true}),cost=now.getByLabel("Average delivery cost per deal value",{exact:true});
+ await revenue.fill("1000");await revenue.blur();
+ await profit.fill("300");await profit.blur();
+ await expect(cost).toHaveValue("700");
+ await profit.fill("1500");await profit.blur();
+ await expect(now.locator("[data-deal-profit-panel]")).toHaveClass(/inv-red/);
+ await expect(profit).toHaveValue("1,500");
+ await expect(now.getByRole("alert")).toHaveCount(0);
+ await expect(now.getByText(/Linked historical deal figures contradict|Contradictory entries/)).toHaveCount(0);
+ await profit.fill("400");await profit.blur();
+ await expect(cost).toHaveValue("600");
+ await expect(now.locator("[data-deal-profit-panel]")).not.toHaveClass(/inv-red/);
+ await now.getByRole("button",{name:"Average profit per deal",exact:true}).click();
+ await expect(now.locator("[data-deal-profit-panel]").getByLabel("Average deal size",{exact:true})).toHaveCount(0);
+ await expect(now.locator("[data-deal-profit-panel]").getByRole("button",{name:"Cost per deal",exact:true})).toHaveCount(0);
+ await now.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
+ const costPanel=now.locator("[data-deal-cost-panel]");
+ await expect(costPanel.getByRole("button",{name:"Revenue and profit",exact:true})).toHaveCount(0);
+ await expect(costPanel.getByLabel("Average deal size",{exact:true})).toHaveCount(0);
+ await expect(costPanel.getByLabel("Average profit per deal",{exact:true})).toHaveCount(0);
+ await expect(costPanel.getByLabel("Total direct costs of closes",{exact:true})).toBeVisible();
 });
