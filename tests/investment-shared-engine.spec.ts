@@ -683,3 +683,62 @@ test("browser: current revenue reverses into the shared close count without the 
  await now.getByRole("button",{name:"Average delivery cost per deal",exact:true}).click();
  await expect(now.locator('[data-investment-quantity="cost-closes"]')).toHaveValue("232");
 });
+
+
+test("operating costs retain unknown amounts and propagate partial and reverse bounds",()=>{
+ const partial=solveBusinessBaseline({staffing:"7890"});
+ expect(partial.errors).toEqual([]);
+ expect(resolved(partial,"currentCosts")).toBeUndefined();
+ expect(partial.bounds?.currentCosts?.min).toBe(7890);
+ expect(partial.bounds?.currentCosts?.max).toBeUndefined();
+ const more=solveBusinessBaseline({staffing:"7890",overtime:"1000",marketing:"2000"});
+ expect(more.bounds?.currentCosts?.min).toBe(10890);
+ expect(resolved(more,"currentCosts")).toBeUndefined();
+ const complete=solveBusinessBaseline({staffing:"7890",overtime:"1000",marketing:"2000",software:"0",outsourcing:"0",otherCosts:"0"});
+ expect(resolved(complete,"currentCosts")).toBe(10890);
+ const reverse=solveBusinessBaseline({currentCosts:"12000",staffing:"7890"});
+ for(const key of ["overtime","marketing","software","outsourcing","otherCosts"]){
+  expect(reverse.bounds?.[key]?.max).toBe(4110);
+  expect(resolved(reverse,key)).toBeUndefined();
+ }
+ const tighter=solveBusinessBaseline({currentCosts:"12000",staffing:"7890",overtime:"1000"});
+ expect(tighter.bounds?.marketing?.max).toBe(3110);
+ const last=solveBusinessBaseline({currentCosts:"12000",staffing:"7890",overtime:"1000",marketing:"2000",software:"0",outsourcing:"0"});
+ expect(resolved(last,"otherCosts")).toBe(1110);
+});
+test("browser: operating cost total displays dynamic bounds even when collapsed",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers"),panel=now.locator("[data-now-costs-panel]"),head=panel.getByRole("button",{name:"Total current operating costs",exact:true}),total=panel.getByLabel("Total current operating costs value",{exact:true}),hint=panel.locator("[data-current-costs-bounds]");
+ await head.click();
+ await panel.getByRole("button",{name:"Cost breakdown",exact:true}).click();
+ const field=(name:string)=>panel.getByLabel(name,{exact:true});
+ await field("Staffing costs").fill("7890");
+ await expect(total).toHaveValue("");
+ await expect(hint).toHaveText("Min: 7,890");
+ await head.click();
+ await expect(hint).toBeVisible();
+ await head.click();
+ await field("Overtime costs").fill("1000");
+ await field("Paid lead costs").fill("2000");
+ await expect(hint).toHaveText("Min: 10,890");
+ await panel.getByRole("combobox",{name:"Current costs period",exact:true}).click();
+ await panel.getByRole("option",{name:"Yearly",exact:true}).click();
+ await expect(hint).toHaveText("Min: 130,680");
+ await panel.getByRole("combobox",{name:"Current costs period",exact:true}).click();
+ await panel.getByRole("option",{name:"Monthly",exact:true}).click();
+ await expect(hint).toHaveText("Min: 10,890");
+ for(const name of ["Software subscription costs","Outsourcing costs","Other costs"])await field(name).fill("0");
+ await expect(total).toHaveValue("10,890");
+ await expect(hint).toHaveCount(0);
+ for(const name of ["Overtime costs","Paid lead costs","Software subscription costs","Outsourcing costs","Other costs"])await field(name).fill("");
+ await total.fill("12000");await total.blur();
+ const rowHint=(name:string)=>field(name).locator("xpath=../..").locator(".q-limits");
+ for(const name of ["Overtime costs","Paid lead costs","Software subscription costs","Outsourcing costs","Other costs"])await expect(rowHint(name)).toContainText("Max: 4,110");
+ await field("Overtime costs").fill("1000");
+ await expect(rowHint("Paid lead costs")).toContainText("Max: 3,110");
+ await total.fill("5000");await total.blur();
+ await expect(total).toHaveAttribute("aria-invalid","true");
+ await expect(panel.getByRole("alert")).toHaveCount(0);
+ await total.fill("");await total.blur();
+ await expect(hint).toHaveText("Min: 8,890");
+});
