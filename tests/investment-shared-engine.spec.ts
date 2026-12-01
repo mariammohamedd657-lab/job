@@ -671,8 +671,8 @@ test("browser: current revenue and profit calculate from the user's exact inputs
  await expect(confirmation).not.toBeChecked();
  await confirmation.check();
  await now.getByRole("button",{name:"Current profit from sales",exact:true}).click();
- const revenuePanel=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current revenue",exact:true})});
- const profitPanel=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current profit from sales",exact:true})});
+ const revenuePanel=now.locator(".inv-result").filter({has:page.getByRole("button",{name:"Current revenue",exact:true})});
+ const profitPanel=now.locator(".inv-result").filter({has:page.getByRole("button",{name:"Current profit from sales",exact:true})});
  for(const panel of [revenuePanel,profitPanel]){
   await expect(panel.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"})).toBeChecked();
   await expect(panel.getByLabel("Current closes",{exact:true})).toHaveCount(0);
