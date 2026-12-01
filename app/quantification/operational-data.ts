@@ -7,37 +7,37 @@ import { product, format, type AdditionalEquations, type AdditionalConstraint, t
 export type ImpactField=Field&{shared?:boolean;primary?:boolean;integer?:boolean};
 export type OperationalPanel={id:string;name:string;fields:ImpactField[];primaryKey:string;relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];example?:Record<string,string>;verified:boolean;populationLinks?:PopulationLink[];estimated?:boolean;inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
 const prefix="negative-operational-";
-type Method="calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads";
+type Method="calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads"|"direct-sales-leads"|"direct-sales-qualified"|"direct-sales-booking"|"direct-sales-attendance"|"direct-sales-closes";
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
 export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-1":{"lost-leads":"calls"},
  "problem-2":{"lost-leads":"calls"},
  "problem-3":{"fewer-appointments-booked":"booking"},
- "problem-4":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers"},
+ "problem-4":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
  "problem-5":{"lost-leads":"leads"},
  "problem-6":{"lost-leads":"leads"},
  "problem-7":{"lost-qualified-leads":"qualified"},
  "problem-8":{"lost-leads":"leads"},
- "problem-9":{"fewer-old-leads-reactivated":"reactivation"},
+ "problem-9":{"fewer-old-leads-reactivated":"reactivation","lost-leads":"direct-sales-leads"},
  "problem-10":{"fewer-old-leads-reactivated":"reactivation","lost-leads":"leads"},
  "problem-11":{"lost-leads":"leads"},
  "problem-12":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
  "problem-13":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
- "problem-14":{"unused-appointment-slots":"slots","fewer-customers-served":"unserved"},
+ "problem-14":{"unused-appointment-slots":"slots","fewer-customers-served":"unserved","fewer-appointments-attended":"direct-sales-attendance"},
  "problem-15":{"fewer-appointments-attended":"attendance","less-staff-time-available-for-other-work":"time"},
- "problem-16":{"fewer-customers-served":"unserved"},
- "problem-17":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks"},
- "problem-18":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers"},
- "problem-19":{"less-staff-time-available-for-other-work":"time"},
- "problem-20":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved"},
- "problem-21":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers"},
+ "problem-16":{"fewer-customers-served":"unserved","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance"},
+ "problem-17":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
+ "problem-18":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
+ "problem-19":{"less-staff-time-available-for-other-work":"time","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
+ "problem-20":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
+ "problem-21":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
  "problem-22":{"more-unpaid-invoices":"invoices"},
  "problem-23":{"more-unpaid-invoices":"invoices"},
- "problem-24":{"fewer-customer-reviews":"reviews","fewer-new-customers":"new-buyers"},
- "problem-25":{"missing-business-information":"information"},
+ "problem-24":{"fewer-customer-reviews":"reviews","fewer-new-customers":"new-buyers","lost-leads":"direct-sales-leads"},
+ "problem-25":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-26":{"missing-business-information":"information","lost-leads":"direct-leads"},
- "problem-27":{"missing-business-information":"information"},
- "problem-28":{"fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads"}
+ "problem-27":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
+ "problem-28":{"fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"}
 };
 
 const close=(a:number,b:number)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
@@ -136,7 +136,11 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
    }
    case "reviews":return ratePanel(shared(config,"affected",true),support("additional-review-rate","Additional review rate","%"),primary("Potential reviews lost","Reviews",false),[],[],true);
    case "information":return panel([{...shared(config,"affected",true),primary:true}],[],{example:{affected:"7"}});
-   case "direct-leads":return direct("Lost leads","Leads");
+   case "direct-leads":case "direct-sales-leads":return direct("Lost leads","Leads");
+   case "direct-sales-qualified":return direct("Lost qualified leads","Leads");
+   case "direct-sales-booking":return direct("Lost bookings","Bookings");
+   case "direct-sales-attendance":return direct("Lost attendance","Appointments");
+   case "direct-sales-closes":return direct("Lost closes","Closes");
    default:throw new Error("Missing approved operational configuration: "+config.id+" / "+impact.id);
   }
  });

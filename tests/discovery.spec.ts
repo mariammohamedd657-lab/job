@@ -5,6 +5,18 @@ import { matchedSolutions, visibleOutcomes, initialState, relevantFunctions, vis
 import { allBenefitExplanations, personalizedExplanations } from "../app/discovery/explanations";
 import { personalizedFunctionRelationships, pendingPersonalizedRelationships } from "../app/discovery/personalized-functions";
 import { positiveOutcomes, negativeToPositive, solutionOutcomeIds } from "../app/discovery/outcomes";
+import { salesStageImpactRelationships } from "../app/discovery/sales-stage-impacts";
+const fiveSalesLabels = ["Lost leads","Lost qualified leads","Fewer appointments booked","Fewer appointments attended","Fewer closes"];
+const addedLabelsByProblem: Record<string,string[]> = {
+  "problem-4":["Fewer closes"], "problem-9":["Lost leads"], "problem-14":["Fewer appointments attended"],
+  "problem-16":["Fewer appointments booked","Fewer appointments attended"], "problem-17":fiveSalesLabels,
+  "problem-18":["Fewer closes"], "problem-19":fiveSalesLabels, "problem-20":fiveSalesLabels,
+  "problem-21":["Fewer closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
+  "problem-27":fiveSalesLabels, "problem-28":fiveSalesLabels.slice(1),
+};
+const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =>
+  salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
+
 
 test("all 28 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
@@ -502,6 +514,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
   await expect(page.locator(".problem-card")).toHaveCount(28);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
+    item.operational.push(...(addedLabelsByProblem[item.id]??[]));
     const card = page.locator('[data-problem="' + item.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const [i, labels] of [item.operational, item.financial].entries()) {
@@ -522,7 +535,8 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
         for (const rel of problem.solutions) {
           const agent = agents[rel.solutionId];
           const entry = card.locator('[data-solution="' + agent.id + '"]');
-          const supported = solutionOutcomeIds[agent.id][kind].includes(outcomeId);
+          const supplemental = salesStageImpactRelationships.filter(r=>r.problemId===problem.id&&r.impactId===impact.id);
+          const supported = supplemental.length ? supplemental.some(r=>r.solutionId===agent.id) : solutionOutcomeIds[agent.id][kind].includes(outcomeId);
           const outcomeColumn = entry.locator(".solution-card > .two-columns > div").nth(i);
           const otherColumn = entry.locator(".solution-card > .two-columns > div").nth(1-i);
           if (supported) await expect(outcomeColumn.locator(".outcome-list li")).toHaveText([positiveOutcomes[outcomeId].title]);
@@ -1375,7 +1389,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     "financial": []
   }
 };
-  expect(Object.keys(positiveOutcomes)).toHaveLength(23);
+  expect(Object.keys(positiveOutcomes)).toHaveLength(24);
   await page.goto("/");
   for (const problem of problems) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
@@ -1386,7 +1400,9 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       await entry.getByRole("button", { name: "All benefits" }).click();
       for (const [i, kind] of (["operational","financial"] as const).entries()) {
         const col = entry.locator(".solution-card > .two-columns > div").nth(i);
-        const titles = expected[rel.solutionId as keyof typeof expected][kind];
+        const originalTitles = expected[rel.solutionId as keyof typeof expected][kind];
+        const newTitles = kind==="operational"?salesStageImpactRelationships.filter(r=>r.problemId===problem.id&&r.solutionId===rel.solutionId).map(r=>positiveOutcomes[r.outcomeId].title):[];
+        const titles = [...new Set([...originalTitles,...newTitles])];
         await expect(col.locator(".outcome-list li")).toHaveCount(titles.length);
         expect(await col.locator(".outcome-list li span").allTextContents()).toEqual(titles);
         if (!titles.length) await expect(col.locator(".empty-note")).toHaveText("No applicable " + kind + " outcomes have been provided.");
@@ -1496,7 +1512,7 @@ test("all explanation records correspond to the existing approved relationships"
     const state = { ...initialState, selected: { operational: problem.operationalImpacts.map(i => i.id), financial: problem.financialImpacts.map(i => i.id) } };
     for (const kind of ["operational", "financial"] as const) {
       const shown = visibleOutcomes(problem, agent, kind, state);
-      expect(visibleOutcomeExplanations(problem, agent, kind, state).map(o => o.id)).toEqual(shown.filter(o => actual[o.id]).map(o => o.id));
+      expect(visibleOutcomeExplanations(problem, agent, kind, state).map(o => o.id)).toEqual(shown.filter(o => actual[o.id] || addedExplanation(problem.id,agent.id,o.id)).map(o => o.id));
     }
   }
   expect(allCount).toBe(58);
@@ -1523,7 +1539,7 @@ test("every card displays exact approved explanations in order in both viewing m
       await entry.getByRole("button", { name: "All benefits" }).click();
       for (const [i,kind] of (["operational","financial"] as const).entries()) {
         const panel = entry.locator("details").nth(i+1);
-        const expected = kind === "operational" ? agent.operationalOutcomes : agent.financialOutcomes;
+        const expected = visibleOutcomes(problem,agent,kind,{...initialState,mode:"all"});
         await expect(panel.locator(".explanation")).toHaveCount(expected.length);
         await expect(panel.locator(".explanation h5 > .green-check")).toHaveCount(expected.length);
         if (expected.length) {
@@ -1540,7 +1556,7 @@ test("every card displays exact approved explanations in order in both viewing m
           expect(await tick.locator("path").getAttribute("stroke-width")).toBe(await originalTick.locator("path").getAttribute("stroke-width"));
         }
         expect(await panel.locator(".explanation h5").allTextContents()).toEqual(expected.map(o => o.title));
-        expect(await panel.locator(".explanation p").allTextContents()).toEqual(expected.map(o => allBenefitExplanations[agent.id][o.id]));
+        expect(await panel.locator(".explanation p").allTextContents()).toEqual(expected.map(o => allBenefitExplanations[agent.id][o.id] ?? addedExplanation(problem.id,agent.id,o.id)));
         if (expected.length) {
           await expect(panel.locator(".explanation h5").first()).toHaveCSS("color","rgb(244, 244, 244)");
           await expect(panel.locator(".explanation h5 > span").first()).toHaveCSS("color","rgb(255, 255, 255)");
@@ -1557,8 +1573,8 @@ test("every card displays exact approved explanations in order in both viewing m
       const lookup = personalizedExplanations[problem.id]?.[agent.id] ?? {};
       for (const [i,kind] of (["operational","financial"] as const).entries()) {
         const panel = entry.locator("details").nth(i+1);
-        const relevantIds = new Set((kind==="operational"?problem.operationalImpacts:problem.financialImpacts).map(impact=>negativeToPositive[kind][impact.id]));
-        const expected = (kind==="operational"?agent.operationalOutcomes:agent.financialOutcomes).filter(o=>relevantIds.has(o.id)&&lookup[o.id]);
+        const state={...initialState,selected:{operational:problem.operationalImpacts.map(x=>x.id),financial:problem.financialImpacts.map(x=>x.id)}};
+        const expected = visibleOutcomes(problem,agent,kind,state).filter(o=>lookup[o.id]||addedExplanation(problem.id,agent.id,o.id));
         await expect(panel.locator(".explanation")).toHaveCount(expected.length);
         await expect(panel.locator(".explanation h5 > .green-check")).toHaveCount(expected.length);
         if (expected.length) {
@@ -1575,7 +1591,7 @@ test("every card displays exact approved explanations in order in both viewing m
           expect(await tick.locator("path").getAttribute("stroke-width")).toBe(await originalTick.locator("path").getAttribute("stroke-width"));
         }
         expect(await panel.locator(".explanation h5").allTextContents()).toEqual(expected.map(o=>o.title));
-        expect(await panel.locator(".explanation p").allTextContents()).toEqual(expected.map(o=>lookup[o.id]));
+        expect(await panel.locator(".explanation p").allTextContents()).toEqual(expected.map(o=>lookup[o.id]??addedExplanation(problem.id,agent.id,o.id)));
         if (expected.length) {
           const tickColor = await entry.locator(".green-check").first().evaluate(el=>getComputedStyle(el).color);
           await expect(panel.locator(".explanation h5").first()).toHaveCSS("color",tickColor);
@@ -1625,4 +1641,64 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(inbound.getByRole("button",{name:"Personalized"})).toHaveAttribute("aria-pressed","true");
   await review.getByRole("button",{name:"Personalized"}).click();
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
+});
+
+test("all 37 additional sales-stage selections have valid problem-specific solution relationships",()=>{
+  const keys=new Set<string>();
+  expect(Object.values(addedLabelsByProblem).flat()).toHaveLength(37);
+  for(const [problemId,labels] of Object.entries(addedLabelsByProblem)){
+    const problem=problems.find(p=>p.id===problemId)!;
+    expect(problem.operationalImpacts.slice(-labels.length).map(i=>i.label)).toEqual(labels);
+    for(const label of labels){
+      const impact=problem.operationalImpacts.find(i=>i.label===label)!;
+      const mappings=salesStageImpactRelationships.filter(r=>r.problemId===problemId&&r.impactId===impact.id);
+      expect(mappings.length).toBeGreaterThan(0);
+      const state={...initialState,selected:{operational:[impact.id],financial:[]}};
+      for(const mapping of mappings){
+        const key=[mapping.problemId,mapping.solutionId,mapping.impactId].join("/");
+        expect(keys.has(key)).toBe(false);keys.add(key);
+        const agent=agents[mapping.solutionId];
+        expect(problem.solutions.some(s=>s.solutionId===agent.id)).toBe(true);
+        expect(mapping.outcomeId).toBe(negativeToPositive.operational[impact.id]);
+        expect(mapping.functionIds.every(id=>agent.functionIds.includes(id))).toBe(true);
+        expect(visibleOutcomes(problem,agent,"operational",state).map(o=>o.id)).toEqual([mapping.outcomeId]);
+        expect(visibleOutcomeExplanations(problem,agent,"operational",state)[0].description).toBe(mapping.description);
+        expect([...relevantFunctions(problem,agent,state)]).toEqual([...new Set(mapping.functionIds)]);
+        expect(visibleOutcomes(problem,agent,"operational",initialState)).toEqual([]);
+        expect(visibleOutcomes(problem,agent,"operational",{...initialState,mode:"all"}).filter(o=>o.id===mapping.outcomeId)).toHaveLength(1);
+      }
+    }
+  }
+  expect(keys.size).toBe(salesStageImpactRelationships.length);
+});
+
+test("new Discovery sales-stage choices display corresponding personalized outcomes and existing quantification cards",async({page})=>{
+  await page.goto("/");
+  for(const [id,choice,solution,outcome] of [
+    ["problem-9","Lost leads","revival","Fewer lost leads"],
+    ["problem-14","Fewer appointments attended","guardian","More appointments attended"],
+    ["problem-4","Fewer closes","inbound","More closes"],
+  ]){
+    const card=page.locator('[data-problem="'+id+'"]');
+    await card.getByRole("button",{name:/^Expand/}).click();
+    const check=card.getByRole("checkbox",{name:choice,exact:true});
+    const entry=card.locator('[data-solution="'+solution+'"]');
+    await expect(check).not.toBeChecked();
+    await check.check();
+    await expect(entry.locator(".outcome-list li")).toHaveText([outcome]);
+    await entry.locator("details").nth(1).locator("summary").click();
+    await expect(entry.locator("details").nth(1).locator(".explanation h5")).toHaveText([outcome]);
+    await check.uncheck();
+    await expect(entry.locator(".outcome-list li")).toHaveCount(0);
+    if(id==="problem-4")await check.check();
+  }
+  await page.getByRole("link",{name:"Quantification"}).click();
+  await page.locator("#q-problem").click();
+  await page.locator('#q-problem-options [data-value="problem-4"]').click();
+  await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+  const card=page.locator('.op-impact-card[data-impact="negative-operational-fewer-closes"]');
+  await expect(card).toBeVisible();
+  await card.locator('input[data-quantity="op:fewer-closes:result"]').fill("7");
+  await expect(card.locator(".op-result-row strong")).toHaveText("7");
+  await expect(page.getByText("Impact on the sales process",{exact:true})).toHaveCount(0);
 });

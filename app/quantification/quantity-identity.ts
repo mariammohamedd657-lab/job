@@ -35,6 +35,7 @@ const opKeys:Record<string,Record<string,string>>={
  "fewer-tasks-completed":{result:"incomplete_tasks",affected:"affected_tasks",completed:"completed_affected_tasks"},
  "more-unpaid-invoices":{"affected-invoices":"affected_invoices","invoice-loss-rate":"invoice_loss_rate",result:"additional_unpaid_invoices"},
  "fewer-customer-reviews":{"additional-review-rate":"additional_review_rate",result:"potential_reviews_lost"},
+ "fewer-closes":{result:"lost_closes"},
  "fewer-new-customers":{result:"potential_new_buyers_lost",exposed:"review_exposed_potential_buyers",rate:"attributable_buyer_loss_rate"}
 };
 export function canonicalId(problemId:string,key:string):string{

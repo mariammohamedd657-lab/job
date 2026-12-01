@@ -1,5 +1,6 @@
 import type { Agent, ImpactKind, Problem } from "./data";
-import { negativeToPositive } from "./outcomes";
+import { negativeToPositive, positiveOutcomes } from "./outcomes";
+import { salesStageImpactRelationships } from "./sales-stage-impacts";
 import { personalizedFunctionRelationships } from "./personalized-functions";
 import { allBenefitExplanations, personalizedExplanations } from "./explanations";
 
@@ -34,19 +35,25 @@ export function problemReducer(state: ProblemState, action: Action): ProblemStat
 
 export function visibleOutcomes(problem: Problem, agent: Agent, kind: ImpactKind, state: ProblemState) {
   const outcomes = kind === "operational" ? agent.operationalOutcomes : agent.financialOutcomes;
-  // All benefits is the complete solution library, regardless of problem or selections.
-  if (state.mode === "all") return outcomes;
+  // Keep the complete existing library and append only applicable problem-specific sales outcomes.
+  const added = kind === "operational" ? salesStageImpactRelationships.filter(rel => rel.problemId === problem.id) : [];
+  const agentAdded = added.filter(rel => rel.solutionId === agent.id);
+  const additionalOutcomes = [...new Set(agentAdded.map(rel => rel.outcomeId))]
+    .filter(id => !outcomes.some(outcome => outcome.id === id)).map(id => positiveOutcomes[id]);
+  const combined = [...outcomes, ...additionalOutcomes];
+  if (state.mode === "all") return combined;
   // Personalized uses only this problem's checked impacts of the matching kind.
   const available = new Set((kind === "operational" ? problem.operationalImpacts : problem.financialImpacts).map(impact => impact.id));
   const supported = new Set(state.selected[kind].filter(id => available.has(id)).map(id => negativeToPositive[kind][id]));
-  return outcomes.filter(outcome => supported.has(outcome.id));
+  return combined.filter(outcome => supported.has(outcome.id) &&
+    (!added.some(rel => rel.outcomeId === outcome.id) || agentAdded.some(rel => rel.outcomeId === outcome.id)));
 }
 
 export function relevantFunctions(problem: Problem, agent: Agent, state: ProblemState) {
   if (state.mode === "all") return new Set(agent.functionIds);
   if (!problem.solutions.some(item => item.solutionId === agent.id)) return new Set<string>();
   const displayed = new Set([...visibleOutcomes(problem, agent, "operational", state), ...visibleOutcomes(problem, agent, "financial", state)].map(outcome => outcome.id));
-  const linked = personalizedFunctionRelationships
+  const linked = [...personalizedFunctionRelationships, ...salesStageImpactRelationships]
     .filter(rel => rel.problemId === problem.id && rel.solutionId === agent.id && displayed.has(rel.outcomeId))
     .flatMap(rel => rel.functionIds);
   // Retain only the agent's approved function IDs; a Set deduplicates shared functions.
@@ -59,7 +66,7 @@ export function visibleOutcomeExplanations(problem: Problem, agent: Agent, kind:
     ? allBenefitExplanations[agent.id]
     : personalizedExplanations[problem.id]?.[agent.id];
   return visibleOutcomes(problem, agent, kind, state).flatMap(outcome => {
-    const description = descriptions?.[outcome.id];
+    const description = descriptions?.[outcome.id] ?? salesStageImpactRelationships.find(rel => rel.problemId === problem.id && rel.solutionId === agent.id && rel.outcomeId === outcome.id)?.description;
     return description ? [{ ...outcome, description }] : [];
   });
 }

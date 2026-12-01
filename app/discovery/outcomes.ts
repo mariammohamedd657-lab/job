@@ -3,6 +3,7 @@
 import type { Outcome, ImpactKind } from "./data";
 
 export const positiveOutcomes: Record<string, Outcome> = {
+  "positive-operational-more-closes": {id:"positive-operational-more-closes",title:"More closes",description:"",functionIds:[]},
   "positive-operational-fewer-lost-leads": {
     "id": "positive-operational-fewer-lost-leads",
     "title": "Fewer lost leads",
@@ -152,6 +153,7 @@ export const negativeToPositive: Record<ImpactKind, Record<string, string>> = {
     "negative-operational-fewer-appointments-attended": "positive-operational-more-appointments-attended",
     "negative-operational-unused-appointment-slots": "positive-operational-fewer-unused-appointment-slots",
     "negative-operational-fewer-new-customers": "positive-operational-more-new-buyers",
+    "negative-operational-fewer-closes": "positive-operational-more-closes",
     "negative-operational-lost-existing-customers": "positive-operational-fewer-lost-existing-buyers",
     "negative-operational-fewer-customers-served": "positive-operational-more-buyers-served",
     "negative-operational-less-staff-time-available-for-other-work": "positive-operational-more-employee-time-available-for-other-work",

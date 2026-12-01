@@ -4279,6 +4279,15 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
     ],
     "evidence": "evidence-dependent"
   },
+  "lost_closes": {
+    "id": "lost_closes",
+    "name": "Lost closes",
+    "definition": "Relevant completed sales lost because of the problem. Count purchase transactions, not necessarily distinct buyers.",
+    "unit": "Closes",
+    "types": ["COUNT","EST_COUNT"],
+    "scopeRequirements": ["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],
+    "evidence": "evidence-dependent"
+  },
   "lost_attendance": {
     "id": "lost_attendance",
     "name": "Lost attendance",

@@ -19,4 +19,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- tests/automatic-calculation-runtime.spec.ts tests/automatic-calculation-bank.spec.ts tests/financial-autofill.spec.ts tests/investment-shared-engine.spec.ts --reporter=list --workers=2
+      - run: npm run test:e2e -- tests/automatic-calculation-runtime.spec.ts tests/automatic-calculation-bank.spec.ts tests/financial-autofill.spec.ts tests/investment-shared-engine.spec.ts tests/discovery.spec.ts tests/impact-selection-sync.spec.ts tests/operational-impacts.spec.ts --reporter=list --workers=2
