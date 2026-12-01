@@ -1,6 +1,7 @@
 import {configs,sectionOrder} from "./config";
 import {problems} from "../discovery/data";
 import {operationalPanels} from "./operational-data";
+import {salesImpactConnections} from "./sales-impact-connections";
 import {baseSupplementalRoutes,financialContent,operationalAlternatives,shortfallRoute,type ContentRoute} from "./step2-content";
 import {fieldReference,canShare,canonicalId,type FieldReference} from "./quantity-identity";
 import {definition} from "./canonical-definitions";
@@ -74,6 +75,7 @@ export function registryFor(problemId:string):ProblemRegistry{
   for(const [j,rel] of op.relations.entries())addRoute("operational/"+op.id+"/equation-"+j,"operational",rel.keys,op.primaryKey,rel.label,"Existing equation; scope and applicable population must match.",true,op.id);
   registerRoutes(operationalAlternatives(c,op.id),"operational","operational/"+op.id,op.primaryKey,op.id);
  }
+ for(const connection of salesImpactConnections(problemId,operational))put(connection.field,"operational","operational/sales-process/"+connection.key);
  if(problemId==="problem-28")registerRoutes([shortfallRoute],"operational","operational","step2:staff-shortfall","shortfall");
  for(const outcome of financialContent(c)){
   outcome.fields.forEach((f,j)=>put(f,"financial","financial/"+outcome.id+"/"+j,outcome.id));

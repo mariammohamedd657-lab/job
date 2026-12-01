@@ -853,3 +853,34 @@ test("browser: Numbers now call volume uses actual call counts and keeps the sal
  await field("Answered outbound calls").fill("700");
  await expect(field("Answered outbound calls")).toHaveAttribute("aria-invalid","true");
 });
+
+
+test("selected indirect operational impacts map to the existing sales stages without assuming equality",async()=>{
+ const {salesImpactConnections}=await import("../app/quantification/sales-impact-connections");
+ const connections=(id:string,ids:string[])=>salesImpactConnections(id,ids.map(x=>({id:"negative-operational-"+x,name:x}))).map(c=>c.key);
+ expect(connections("problem-9",["fewer-old-leads-reactivated"])).toEqual(["solutionLeads"]);
+ expect(connections("problem-14",["unused-appointment-slots","fewer-customers-served"])).toEqual(["solutionBookings","solutionAttendance","solutionCloses"]);
+ expect(connections("problem-4",["lost-existing-customers","fewer-customers-served"])).toEqual(["solutionCloses"]);
+ expect(connections("problem-24",["fewer-customer-reviews","fewer-new-customers"])).toEqual(["solutionLeads","solutionCloses"]);
+ expect(connections("problem-28",["fewer-tasks-completed"])).toHaveLength(5);
+ expect(connections("problem-22",["more-unpaid-invoices"])).toEqual([]);
+ expect(connections("problem-1",["lost-leads"])).toEqual([]);
+});
+test("explicit recovery route computes existing extra sales stage and downstream results without adding a second outcome",()=>{
+ const sf={averageRevenue:1000,averageCost:400,averageProfit:600,recoverableLosses:{solutionLeads:100}};
+ const r=solveInvestmentCore({currentLeads:"100",currentQualified:"40",currentBookings:"20",currentAttendance:"10",currentCloses:"5",solutionLeadsRecoveryRate:"50",solutionLeadQualified:"40",solutionQualifiedBooking:"50",solutionBookingAttendance:"50",solutionAttendanceClose:"50"},facts,false,true,sf);
+ expect(r.errors).toEqual([]);expect(resolved(r,"solutionLeads")).toBeCloseTo(50);expect(resolved(r,"afterLeads")).toBeCloseTo(150);expect(resolved(r,"solutionCloses")).toBeCloseTo(2.5);expect(resolved(r,"profit")).toBeCloseTo(1500);
+ const reverse=solveInvestmentCore({solutionLeads:"25"},facts,false,true,sf);expect(resolved(reverse,"solutionLeadsRecoveryRate")).toBeCloseTo(25);
+ const unknown=solveInvestmentCore({},facts,false,true,sf);expect(resolved(unknown,"solutionLeads")).toBeUndefined();
+ const invalid=solveInvestmentCore({solutionLeadsRecoveryRate:"110"},facts,false,true,sf);expect(invalid.blocked.has("solutionLeadsRecoveryRate")).toBe(true);
+ const off=solveInvestmentCore({solutionLeadsRecoveryRate:"50"},facts,false,true,{...sf,recoverableLosses:{}});expect(resolved(off,"solutionLeads")).toBeUndefined();
+});
+test("browser: indirect loss is quantified once and optionally feeds the existing extra leads panel",async({page})=>{
+ await page.goto("/");const problem=page.locator('[data-problem="problem-9"]');await problem.locator(".problem-toggle").click();await problem.getByRole("checkbox",{name:"Fewer old leads reactivated",exact:true}).check();
+ await page.getByRole("link",{name:"Quantification"}).click();await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="problem-9"]').click();await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+ await page.getByRole("button",{name:"Impact on the sales process",exact:true}).click();
+ const loss=page.getByLabel("Lost leads per month",{exact:true});await expect(loss).toHaveCount(1);await loss.fill("100");
+ const inv=page.locator(".inv-investment");await inv.getByRole("button",{name:"Extra leads",exact:true}).click();
+ const extra=inv.getByLabel("Extra leads value",{exact:true}),toggle=inv.getByRole("checkbox",{name:"Estimate extra leads from quantified losses",exact:true});await expect(extra).toHaveValue("");await toggle.check();await inv.getByLabel("Expected recovery rate for leads",{exact:true}).fill("50");await expect(extra).toHaveValue("50");
+ await loss.fill("80");await expect(extra).toHaveValue("40");await toggle.uncheck();await expect(extra).toHaveValue("");await expect(loss).toHaveValue("80");
+});
