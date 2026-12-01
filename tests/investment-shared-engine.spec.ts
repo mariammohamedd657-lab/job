@@ -793,25 +793,32 @@ test("browser: feasible losses are yellow and real contradictions show collapsed
 });
 
 
-test("browser: running-payment method selector follows the running-payment content in both modes",async({page})=>{
+test("browser: monthly running payments stay visible and the breakdown expands downwards",async({page})=>{
  await page.goto("/quantification");
  const inv=page.locator(".inv-investment");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
- const direct=inv.getByRole("button",{name:"Direct amount",exact:true}), breakdown=inv.getByRole("button",{name:"Cost breakdown",exact:true});
- const other=inv.getByLabel("Other monthly payments",{exact:true});
- const running=inv.getByLabel("Monthly running payments",{exact:true});
- const high=inv.getByRole("button",{name:"High",exact:true}).last();
+ const direct=inv.getByRole("button",{name:"Direct amount",exact:true}),breakdown=inv.getByRole("button",{name:"Cost breakdown",exact:true});
+ const other=inv.getByLabel("Other monthly payments",{exact:true}),running=inv.getByLabel("Monthly running payments",{exact:true});
+ const high=inv.getByRole("button",{name:"High",exact:true}).last(),low=inv.getByRole("button",{name:"Low",exact:true}).last();
+ const minutes=inv.getByLabel("Monthly AI call minutes",{exact:true}),rate=inv.getByLabel("Cost per call minute",{exact:true}),calls=inv.getByLabel("Total call costs",{exact:true});
  const before=async(a:typeof direct,b:typeof direct)=>{const first=await a.boundingBox(),second=await b.boundingBox();expect(first).not.toBeNull();expect(second).not.toBeNull();expect(first!.y).toBeLessThan(second!.y);};
  await expect(direct).toHaveAttribute("aria-pressed","true");
+ await expect(minutes).toHaveCount(0);
  await before(running,high);await before(high,direct);await before(direct,other);
  await high.click();await expect(running).toHaveValue("24600");
  await running.fill("");
- await breakdown.click();await expect(breakdown).toHaveAttribute("aria-pressed","true");
- const total=inv.getByLabel("Total monthly running payments",{exact:true});
- await before(total,breakdown);await before(breakdown,other);
- await inv.getByLabel("Monthly AI call minutes",{exact:true}).fill("100");
- await inv.getByLabel("Cost per call minute",{exact:true}).fill("2");
- await expect(total).toHaveValue("200");
+ const originalY=(await breakdown.boundingBox())!.y;
+ await breakdown.click();
+ await expect(breakdown).toHaveAttribute("aria-pressed","true");
+ await expect(running).toBeVisible();await expect(high).toBeVisible();await expect(low).toBeVisible();
+ expect(Math.abs((await breakdown.boundingBox())!.y-originalY)).toBeLessThan(1);
+ await before(running,high);await before(high,breakdown);await before(breakdown,minutes);await before(calls,other);
+ await expect(inv.getByLabel("Total monthly running payments",{exact:true})).toHaveCount(0);
+ await minutes.fill("100");await rate.fill("2");
+ await expect(calls).toHaveValue("200");await expect(running).toHaveValue("200");
+ await low.click();await expect(running).toHaveValue("23550");
+ await running.fill("");await expect(running).toHaveValue("200");
  await direct.click();await expect(direct).toHaveAttribute("aria-pressed","true");
- await before(high,direct);await before(direct,other);
+ await expect(minutes).toHaveCount(0);await before(high,direct);await before(direct,other);
+ await breakdown.click();await expect(minutes).toHaveValue("100");await expect(rate).toHaveValue("2");await expect(running).toHaveValue("200");
 });
