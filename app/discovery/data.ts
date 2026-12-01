@@ -50,8 +50,8 @@ export const negativeOperationalImpacts = {
 
 export const negativeFinancialImpacts = {
   "lost-potential-revenue": { id: "negative-financial-lost-potential-revenue", label: "Lost potential revenue" },
-  "wasted-marketing-spend": { id: "negative-financial-wasted-marketing-spend", label: "Wasted marketing spend" },
-  "higher-cost-per-customer": { id: "negative-financial-higher-cost-per-customer", label: "Higher cost per buyer" },
+  "wasted-marketing-spend": { id: "negative-financial-wasted-marketing-spend", label: "Wasted lead acquisition costs" },
+  "higher-cost-per-customer": { id: "negative-financial-higher-cost-per-customer", label: "Higher cost per close" },
   "higher-marketing-costs": { id: "negative-financial-higher-marketing-costs", label: "Higher marketing costs" },
   "higher-staffing-costs": { id: "negative-financial-higher-staffing-costs", label: "Higher employee costs" },
   "wasted-staffing-costs": { id: "negative-financial-wasted-staffing-costs", label: "Wasted employee costs" },

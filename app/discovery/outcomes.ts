@@ -96,13 +96,13 @@ export const positiveOutcomes: Record<string, Outcome> = {
   },
   "positive-financial-less-wasted-marketing-spend": {
     "id": "positive-financial-less-wasted-marketing-spend",
-    "title": "Less wasted marketing spend",
+    "title": "Less wasted lead acquisition costs",
     "description": "",
     "functionIds": []
   },
   "positive-financial-lower-cost-per-buyer": {
     "id": "positive-financial-lower-cost-per-buyer",
-    "title": "Lower cost per buyer",
+    "title": "Lower cost per close",
     "description": "",
     "functionIds": []
   },
@@ -292,8 +292,8 @@ export const financialOutcomeConditions = [
   "Lower employee costs require an actual reduction in employee expenses.",
   "Less wasted employee costs can represent better use of paid employee time without necessarily reducing cash expenses.",
   "Lower marketing costs require an actual reduction in marketing expenses.",
-  "Less wasted marketing spend requires better results from existing marketing spending.",
-  "Lower cost per buyer depends on acquisition costs relative to the number of buyers acquired.",
+  "Less wasted lead acquisition costs requires better results from existing marketing spending.",
+  "Lower cost per close depends on acquisition costs relative to the number of closes.",
   "Increased revenue potential becomes additional revenue when additional purchases occur.",
   "Faster cash collection does not independently represent additional revenue.",
   "Less money lost from unpaid invoices requires the recovery of payments that would otherwise remain unrecoverable."

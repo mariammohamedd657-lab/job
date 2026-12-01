@@ -35,7 +35,7 @@ test("all 28 problems, independent confirmation, expansion, and personalized out
   await expect(missed.getByRole("heading", { name: "Solution", exact: true })).toBeVisible();
   await expect(slow.getByRole("heading", { name: "Solution", exact: true })).toBeVisible();
   const buyer = missed.getByRole("checkbox", { name: "Lost leads", exact: true });
-  const money = missed.getByRole("checkbox", { name: "Wasted marketing spend", exact: true });
+  const money = missed.getByRole("checkbox", { name: "Wasted lead acquisition costs", exact: true });
   const entry = missed.locator(".solution-entry");
   const op = entry.locator(".solution-card > .two-columns > div").nth(0);
   const fin = entry.locator(".solution-card > .two-columns > div").nth(1);
@@ -44,7 +44,7 @@ test("all 28 problems, independent confirmation, expansion, and personalized out
   await expect(fin.locator(".outcome-list li")).toHaveCount(0);
   await expect(money).not.toBeChecked();
   await money.check();
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted marketing spend"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
   await expect(slow.getByRole("checkbox", { name: "Lost leads" })).not.toBeChecked();
   await missed.getByText("How the agent functions", { exact: true }).click();
   await missed.getByText("How it produces operational outcomes", { exact: true }).click();
@@ -55,7 +55,7 @@ test("all 28 problems, independent confirmation, expansion, and personalized out
   await expect(missed.locator(".explanation")).toHaveCount(2);
   await missed.getByRole("button", { name: "All benefits" }).click();
   await expect(op.locator(".outcome-list li")).toHaveText(["Fewer lost leads","Fewer lost qualified leads","More appointments booked","More buyers served","Fewer lost existing buyers","More employee time available for other work"]);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Increased revenue potential","Less wasted marketing spend","Lower cost per buyer","Lower employee costs","Less wasted employee costs"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Increased revenue potential","Less wasted lead acquisition costs","Lower cost per close","Lower employee costs","Less wasted employee costs"]);
   await expect(missed.locator(".muted-function")).toHaveCount(0);
   await expect(missed.locator(".explanation")).toHaveCount(11);
   await expect(money).toBeChecked();
@@ -68,10 +68,10 @@ test("all 28 problems, independent confirmation, expansion, and personalized out
   await expect(missed.locator("details[open]")).toHaveCount(3);
   await missed.getByRole("button", { name: "Personalized" }).click();
   await expect(op.locator(".outcome-list li")).toHaveText(["Fewer lost leads"]);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted marketing spend"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
   await buyer.uncheck();
   await expect(op.locator(".outcome-list li")).toHaveCount(0);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted marketing spend"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
   await money.uncheck();
   await expect(fin.locator(".outcome-list li")).toHaveCount(0);
   await expect(op.locator(".empty-note")).toHaveText("No related operational impact has been confirmed.");
@@ -227,8 +227,8 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend",
-      "Higher cost per buyer"
+      "Wasted lead acquisition costs",
+      "Higher cost per close"
     ]
   },
   {
@@ -238,7 +238,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend"
+      "Wasted lead acquisition costs"
     ]
   },
   {
@@ -267,8 +267,8 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend",
-      "Higher cost per buyer"
+      "Wasted lead acquisition costs",
+      "Higher cost per close"
     ]
   },
   {
@@ -278,8 +278,8 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend",
-      "Higher cost per buyer"
+      "Wasted lead acquisition costs",
+      "Higher cost per close"
     ]
   },
   {
@@ -289,7 +289,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Higher cost per buyer"
+      "Higher cost per close"
     ]
   },
   {
@@ -299,7 +299,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend"
+      "Wasted lead acquisition costs"
     ]
   },
   {
@@ -470,7 +470,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Higher cost per buyer"
+      "Higher cost per close"
     ]
   },
   {
@@ -488,7 +488,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Lost potential revenue",
-      "Wasted marketing spend"
+      "Wasted lead acquisition costs"
     ]
   },
   {
@@ -1289,8 +1289,8 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     ],
     "financial": [
       "Increased revenue potential",
-      "Less wasted marketing spend",
-      "Lower cost per buyer",
+      "Less wasted lead acquisition costs",
+      "Lower cost per close",
       "Lower employee costs",
       "Less wasted employee costs"
     ]
@@ -1305,8 +1305,8 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     ],
     "financial": [
       "Increased revenue potential",
-      "Less wasted marketing spend",
-      "Lower cost per buyer",
+      "Less wasted lead acquisition costs",
+      "Lower cost per close",
       "Lower employee costs",
       "Less wasted employee costs"
     ]
@@ -1322,8 +1322,8 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     ],
     "financial": [
       "Increased revenue potential",
-      "Less wasted marketing spend",
-      "Lower cost per buyer",
+      "Less wasted lead acquisition costs",
+      "Lower cost per close",
       "Lower marketing costs",
       "Lower employee costs",
       "Less wasted employee costs"
@@ -1373,7 +1373,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     ],
     "financial": [
       "Increased revenue potential",
-      "Lower cost per buyer"
+      "Lower cost per close"
     ]
   },
   "dashboard": {
@@ -1446,7 +1446,7 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   await entry.getByText("How the agent functions", { exact: true }).click();
   const list = entry.locator(".function-list");
   await expect(list).toHaveCount(0);
-  const labels = ["Lost leads", "Wasted marketing spend", "Higher cost per buyer"];
+  const labels = ["Lost leads", "Wasted lead acquisition costs", "Higher cost per close"];
   for (const name of labels) {
     await missed.getByRole("checkbox", { name, exact: true }).check();
     await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);

@@ -6412,7 +6412,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "wasted_marketing_costs": {
     "id": "wasted_marketing_costs",
-    "name": "Wasted marketing costs",
+    "name": "Wasted lead acquisition costs",
     "definition": "Paid marketing expenditure attributable to lost leads or other established wasted acquisition expenditure in the relevant campaign.",
     "unit": "Currency",
     "types": [

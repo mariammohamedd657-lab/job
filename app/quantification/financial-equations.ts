@@ -51,7 +51,7 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
  // F4: existing operational sources are explicit keys in route metadata.
  const walk=(routes:ContentRoute[],visit:(route:ContentRoute)=>void)=>{for(const route of routes){visit(route);walk(route.children??[],visit);}};
  if(has("F4")){
-  prod(k("wasted-marketing"),k("paid-lost"),k("average-paid-lead"),1,"Wasted marketing = paid lost leads × acquisition cost");
+  prod(k("wasted-marketing"),k("paid-lost"),k("average-paid-lead"),1,"Wasted lead acquisition costs = paid lost leads × acquisition cost");
   prod(k("marketing-spend"),k("paid-acquired"),k("average-paid-lead"),1,"Marketing spend = paid acquired leads × average acquisition cost");
   prod(k("wasted-staff"),k("wasted-hours"),k("average-staff-hour"),1,"Wasted staffing = wasted paid hours × staffing cost");
   prod(k("relevant-staff-costs"),k("corresponding-hours"),k("average-staff-hour"),1,"Relevant staffing costs = paid staff hours × cost per hour");

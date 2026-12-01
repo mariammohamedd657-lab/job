@@ -23,7 +23,7 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
     "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time calling, qualifying and following up with new leads. They have more time to speak with interested leads, serve buyers and complete other tasks.",
     "positive-financial-increased-revenue-potential": "New leads who previously lost interest or purchased elsewhere while waiting can continue toward purchase. More of the leads the business already receives can become paying buyers.",
     "positive-financial-less-wasted-marketing-spend": "The business has already paid to acquire some of its new leads. Fewer of those leads lose interest because nobody calls them in time. More of the money spent acquiring those leads can result in sales.",
-    "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns can become buyers. If the business gains more buyers without spending more money acquiring them, the cost per buyer decreases.",
+    "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns can become buyers. If the business gains more buyers without spending more money acquiring them, the cost per close decreases.",
     "positive-financial-lower-employee-costs": "Employees spend fewer hours calling, qualifying and following up with new leads. If the business needs fewer paid hours or additional employees for this work, employee costs decrease.",
     "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on repetitive lead calls and follow-ups can be used for other work. Employees can spend more of their paid time speaking with interested leads and completing tasks that require their help."
   },
@@ -36,7 +36,7 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
     "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time calling old leads to find out who is still interested. They have more time to speak with interested leads and complete other tasks.",
     "positive-financial-increased-revenue-potential": "More old leads can become paying buyers instead of remaining inactive in the CRM. The business can earn revenue from leads it already has.",
     "positive-financial-less-wasted-marketing-spend": "The business previously paid to acquire some of its old leads without gaining sales from them. Those leads have another chance to purchase. Some of the money spent acquiring them can still result in sales.",
-    "positive-financial-lower-cost-per-buyer": "Old leads can become buyers without being acquired again through new marketing campaigns. If the cost of bringing those leads back is low compared with the number of additional buyers gained, the cost per buyer can decrease.",
+    "positive-financial-lower-cost-per-buyer": "Old leads can become buyers without being acquired again through new marketing campaigns. If the cost of bringing those leads back is low compared with the number of additional buyers gained, the cost per close can decrease.",
     "positive-financial-lower-marketing-costs": "More old leads can become buyers. If those buyers reduce the number of new leads the business needs to acquire, the business can spend less money on marketing.",
     "positive-financial-lower-employee-costs": "Employees spend fewer hours calling and following up with old leads. If the business needs fewer paid hours or additional employees for this work, employee costs decrease.",
     "positive-financial-less-wasted-employee-costs": "Employees spend less paid time calling old leads who are no longer interested. They can spend more of their paid hours speaking with interested leads and completing other useful tasks."
@@ -70,7 +70,7 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
     "positive-operational-more-buyer-reviews": "Buyers who previously completed their purchases without being asked for reviews now receive a request. Buyers who are willing to leave reviews are less likely to forget to do so.",
     "positive-operational-more-new-buyers": "New leads can read more about the experiences of previous buyers. If those reviews are positive, leads who were unsure about purchasing may feel more comfortable buying from the business.",
     "positive-financial-increased-revenue-potential": "Leads who previously hesitated because they could not find enough reviews may now find the information they need. If more of those leads purchase, the business earns more revenue.",
-    "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns may become buyers after reading positive reviews. If the business gains more buyers without spending more money acquiring them, the cost per buyer decreases."
+    "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns may become buyers after reading positive reviews. If the business gains more buyers without spending more money acquiring them, the cost per close decreases."
   },
   "dashboard": {
     "positive-operational-more-complete-business-information": "Employees can see calls, listen to recordings, read conversations and check bookings and failed requests. Information that was previously missing or difficult to find becomes available in one place. Employees can see what happened instead of having to guess."
@@ -86,7 +86,7 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-operational-fewer-lost-leads": "Leads who previously received no answer can now speak to the business when they call. Instead of hanging up, losing interest or contacting competitors, they can ask questions and continue toward purchase.",
       "positive-financial-increased-revenue-potential": "Leads who were previously lost through unanswered calls can now continue toward purchase. More of those leads can become paying buyers.",
       "positive-financial-less-wasted-marketing-spend": "The business has already paid to acquire some of the leads who call. Fewer of those leads are lost because nobody answers. More of the money spent acquiring those leads can result in sales.",
-      "positive-financial-lower-cost-per-buyer": "Fewer leads are lost through unanswered calls. More of those leads can become buyers. If the business gains more buyers while spending the same amount on acquiring them, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "Fewer leads are lost through unanswered calls. More of those leads can become buyers. If the business gains more buyers while spending the same amount on acquiring them, the cost per close decreases."
     }
   },
   "problem-2": {
@@ -101,7 +101,7 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-operational-fewer-lost-leads": "New leads receive calls shortly after submitting their details. Hot leads are less likely to purchase elsewhere before hearing from the business. Warm leads are less likely to lose interest while waiting.",
       "positive-financial-increased-revenue-potential": "Leads who previously lost interest or purchased elsewhere while waiting can now continue toward purchase. More of the new leads the business receives can become paying buyers.",
       "positive-financial-less-wasted-marketing-spend": "The business has already paid to acquire some of its new leads. Fewer of those leads are lost because the business takes too long to call them. More of its existing marketing spending can result in sales.",
-      "positive-financial-lower-cost-per-buyer": "Fewer leads are lost while waiting for calls. More of those leads can become buyers. If the business gains more buyers without spending more money acquiring them, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "Fewer leads are lost while waiting for calls. More of those leads can become buyers. If the business gains more buyers without spending more money acquiring them, the cost per close decreases."
     }
   },
   "problem-6": {
@@ -109,19 +109,19 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-operational-fewer-lost-leads": "New leads who previously submitted their details without receiving calls can now speak to the business. They can ask questions and continue toward purchase instead of losing interest or purchasing elsewhere.",
       "positive-financial-increased-revenue-potential": "Leads who previously received no calls had little chance to purchase through that process. Those leads can now speak to the business and continue toward purchase. More existing leads can become paying buyers.",
       "positive-financial-less-wasted-marketing-spend": "Fewer paid marketing leads remain uncontacted. Money spent acquiring those leads can result in sales instead of generating enquiries that nobody handles.",
-      "positive-financial-lower-cost-per-buyer": "More of the leads the business already pays to acquire can become buyers. If the number of buyers increases without an increase in acquisition spending, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "More of the leads the business already pays to acquire can become buyers. If the number of buyers increases without an increase in acquisition spending, the cost per close decreases."
     }
   },
   "problem-7": {
     "speed": {
       "positive-operational-fewer-lost-qualified-leads": "New leads who meet the business's requirements can be qualified shortly after submitting their details. They can move to the next step before losing interest or purchasing elsewhere.",
       "positive-financial-increased-revenue-potential": "Leads who qualify are less likely to leave before the business finds out that they qualify. More qualified leads can continue toward purchase and become paying buyers.",
-      "positive-financial-lower-cost-per-buyer": "Fewer qualified leads are lost before they receive the next step. If more of those leads purchase while acquisition spending remains the same, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "Fewer qualified leads are lost before they receive the next step. If more of those leads purchase while acquisition spending remains the same, the cost per close decreases."
     },
     "inbound": {
       "positive-operational-fewer-lost-qualified-leads": "Interested callers can find out if they qualify during their first call. They no longer need to wait for another call to find out if the business can serve them. Fewer qualified leads are lost while waiting.",
       "positive-financial-increased-revenue-potential": "Qualified callers who previously might have left while waiting for another call can now continue toward purchase. More incoming leads can become paying buyers.",
-      "positive-financial-lower-cost-per-buyer": "Paid marketing leads who call the business are less likely to be lost before qualification. If more of those leads purchase without an increase in acquisition spending, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "Paid marketing leads who call the business are less likely to be lost before qualification. If more of those leads purchase without an increase in acquisition spending, the cost per close decreases."
     }
   },
   "problem-8": {
@@ -351,7 +351,7 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-operational-more-buyer-reviews": "Buyers who previously completed their purchases without being asked for reviews now receive a request. Buyers who are willing to leave reviews are less likely to forget or leave without doing so.",
       "positive-operational-more-new-buyers": "New leads can read more about the experiences of previous buyers. If those reviews are positive, leads who were unsure about purchasing may feel more comfortable buying from the business instead of choosing competitors.",
       "positive-financial-increased-revenue-potential": "Leads who previously hesitated to purchase because they could not find enough reviews may now find the information they need. If more of those leads purchase, the business earns more revenue.",
-      "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns may become buyers after reading positive reviews. If the business gains more buyers while spending the same amount on acquiring them, the cost per buyer decreases."
+      "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns may become buyers after reading positive reviews. If the business gains more buyers while spending the same amount on acquiring them, the cost per close decreases."
     }
   },
   "problem-25": {
