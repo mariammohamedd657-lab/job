@@ -247,3 +247,54 @@ export function connectedBank(c:Config):Bank{
  }
  return {id:c.id+"+investment",quantities,equations,notes:[...problem.notes,...inv.notes,"Only confirmed compatible historical links may be active. No transfer of estimated losses into expected solution performance. No cross-problem summation of overlapping losses."]};
 }
+
+/** Independent numerical oracle: after substituting known figures, solve
+ * simultaneous linear equations by row reduction. This is not the app solver.
+ * An isolated value is returned only if its row has no free-variable terms.
+ * Nonlinear equations are revisited as intermediate values become known.
+ * This covers combined linear deductions that elementary route closure misses,
+ * but is intentionally not a general polynomial root/uniqueness solver. */
+export function numericClosure(bank:Bank,inputs:Record<string,number>,active:(e:Equation)=>boolean=e=>e.state==="registered"||e.state==="derived"){
+ const values={...inputs},equations=bank.equations.filter(e=>active(e)&&e.terms&&!e.forwardOnly);
+ const eligible=(e:Equation,k:string)=>!e.readOnlyInputs?.includes(k);
+ const close=(a:number,b:number)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ let contradiction=false,changed=true;
+ const put=(k:string,v:number)=>{if(!Number.isFinite(v))return;if(k in values){if(!close(values[k],v))contradiction=true;}else{values[k]=v===0?0:v;changed=true;}};
+ while(changed&&!contradiction){
+  changed=false;
+  for(const e of equations){
+   const unknown=e.keys.filter(k=>!(k in values));
+   if(unknown.length===1&&eligible(e,unknown[0])){const v=isolate(e,unknown[0],values);if(v!==undefined)put(unknown[0],v);}
+   if(unknown.length===0){const parts=e.terms!.map(t=>t.keys.reduce((x,k)=>x*values[k],t.coefficient));if(Math.abs(parts.reduce((a,b)=>a+b,0))>1e-8*Math.max(1,...parts.map(Math.abs)))contradiction=true;}
+  }
+  // Keep independent and target-projection equations in separate linear systems:
+  // target rows may solve target variables but must never infer actuals.
+  for(const group of ["actual","target"]){
+   const rows:{coeff:Record<string,number>;constant:number}[]=[];
+   for(const e of equations){
+    if((e.id.startsWith("target:")?"target":"actual")!==group)continue;
+    const coeff:Record<string,number>={};let constant=0,linear=true;
+    for(const t of e.terms!){
+     let v=t.coefficient;const unknown:string[]=[];
+     for(const k of t.keys){if(k in values)v*=values[k];else unknown.push(k);}
+     if(v===0)continue;
+     if(unknown.length>1||unknown.some(k=>!eligible(e,k))){linear=false;break;}
+     if(unknown.length===0)constant+=v;else coeff[unknown[0]]=(coeff[unknown[0]]??0)+v;
+    }
+    if(linear)rows.push({coeff,constant});
+   }
+   const keys=[...new Set(rows.flatMap(r=>Object.keys(r.coeff)))],a=rows.map(r=>[...keys.map(k=>r.coeff[k]??0),-r.constant]);
+   for(const row of a){const scale=Math.max(...row.slice(0,keys.length).map(Math.abs),0);if(scale>0)for(let j=0;j<row.length;j++)row[j]/=scale;}
+   let pivot=0;
+   for(let col=0;col<keys.length&&pivot<a.length;col++){
+    let p=pivot;for(let j=pivot+1;j<a.length;j++)if(Math.abs(a[j][col])>Math.abs(a[p][col]))p=j;
+    if(Math.abs(a[p][col])<=1e-10)continue;
+    [a[pivot],a[p]]=[a[p],a[pivot]];const d=a[pivot][col];a[pivot]=a[pivot].map(v=>v/d);
+    for(let j=0;j<a.length;j++)if(j!==pivot){const f=a[j][col];a[j]=a[j].map((v,k)=>v-f*a[pivot][k]);}
+    pivot++;
+   }
+   for(const row of a){const nonzero=keys.map((_,i)=>i).filter(i=>Math.abs(row[i])>1e-9);if(nonzero.length===1)put(keys[nonzero[0]],row[keys.length]/row[nonzero[0]]);else if(nonzero.length===0&&!close(row[keys.length],0))contradiction=true;}
+  }
+ }
+ return {values,contradiction};
+}

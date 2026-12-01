@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {allBanks,problemBank,investmentBank,connectedBank,routes,minimumInputSets,closure,isolate,type Equation} from "../audit/automatic-calculation-bank";
+import {allBanks,problemBank,investmentBank,connectedBank,routes,minimumInputSets,closure,isolate,numericClosure,type Equation} from "../audit/automatic-calculation-bank";
 import {configs} from "../app/quantification/config";
 import {registryFor} from "../app/quantification/quantity-registry";
 import {solve} from "../app/quantification/solver";
@@ -80,4 +80,15 @@ test("cross-panel bank preserves scoped identities and can generate loss estimat
   const b=connectedBank(c),keys=new Set(b.quantities.map(q=>q.key));
   for(const e of b.equations)for(const k of e.keys)expect(keys.has(k),e.id+" "+k).toBe(true);
  }
+});
+
+test("independent oracle solves simultaneous linear equations after substituting known rates",()=>{
+ const c=configs.find(c=>c.id==="problem-6")!,b=problemBank(c),rs=b.equations.filter(e=>e.state==="registered"&&e.id.startsWith("base:"));
+ const result=numericClosure({...b,equations:rs},{unaffected:80,affectedPct:20});
+ expect(result.contradiction).toBe(false);expect(result.values.total).toBeCloseTo(100);expect(result.values.affected).toBeCloseTo(20);
+ const synthetic={id:"simultaneous",quantities:[],notes:[],equations:[
+ {id:"sum",label:"A+B=100",state:"registered" as const,condition:"",keys:["a","b"],terms:[{coefficient:1,keys:["a"]},{coefficient:1,keys:["b"]},{coefficient:-100,keys:[]}]},
+ {id:"ratio",label:"A=4B",state:"registered" as const,condition:"",keys:["a","b"],terms:[{coefficient:1,keys:["a"]},{coefficient:-4,keys:["b"]}]}
+ ]};
+ const r=numericClosure(synthetic,{});expect(r.contradiction).toBe(false);expect(r.values.a).toBeCloseTo(80);expect(r.values.b).toBeCloseTo(20);
 });
