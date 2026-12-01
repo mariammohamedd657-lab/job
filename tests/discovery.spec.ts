@@ -55,7 +55,7 @@ test("all 28 problems, independent confirmation, expansion, and personalized out
   await expect(missed.locator(".explanation")).toHaveCount(2);
   await missed.getByRole("button", { name: "All benefits" }).click();
   await expect(op.locator(".outcome-list li")).toHaveText(["Fewer lost leads","Fewer lost qualified leads","More appointments booked","More buyers served","Fewer lost existing buyers","More employee time available for other work"]);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Increased revenue potential","Less wasted lead acquisition costs","Lower cost per close","Lower employee costs","Less wasted employee costs"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Increased revenue","Less wasted lead acquisition costs","Lower cost per close","Lower employee costs","Less wasted employee costs"]);
   await expect(missed.locator(".muted-function")).toHaveCount(0);
   await expect(missed.locator(".explanation")).toHaveCount(11);
   await expect(money).toBeChecked();
@@ -226,7 +226,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -237,7 +237,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -247,7 +247,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer appointments booked"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -257,7 +257,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -266,7 +266,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -277,7 +277,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -288,7 +288,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost qualified leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher cost per close"
     ]
   },
@@ -298,7 +298,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -308,7 +308,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer old leads reactivated"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -319,7 +319,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -329,7 +329,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -340,7 +340,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Unused appointment slots"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -351,7 +351,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Unused appointment slots"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -362,7 +362,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer buyers served"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -373,7 +373,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Less employee time available for other work"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher employee costs"
     ]
   },
@@ -383,7 +383,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer buyers served"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -396,7 +396,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     "financial": [
       "Higher employee costs",
       "Wasted employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -406,7 +406,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -429,7 +429,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     "financial": [
       "Higher employee costs",
       "Wasted employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -439,7 +439,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -469,7 +469,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer new buyers"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher cost per close"
     ]
   },
@@ -487,7 +487,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -507,7 +507,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Higher employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   }
 ];
@@ -554,14 +554,14 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
   const slow = page.locator('[data-problem="problem-5"]');
   for (const card of [missed, slow]) await card.getByRole("button", { name: /^Expand/ }).click();
   await missed.getByRole("checkbox", { name: "Lost leads", exact: true }).check();
-  await missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await missed.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await expect(slow.getByRole("checkbox", { name: "Lost leads", exact: true })).not.toBeChecked();
-  await expect(slow.getByRole("checkbox", { name: "Lost potential revenue", exact: true })).not.toBeChecked();
+  await expect(slow.getByRole("checkbox", { name: "Lost revenue", exact: true })).not.toBeChecked();
   await missed.getByRole("button", { name: /^Collapse/ }).click();
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeChecked();
-  await expect(missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true })).toBeChecked();
-  await expect(missed.locator(".outcome-list li")).toHaveText(["Fewer lost leads", "Increased revenue potential"]);
+  await expect(missed.getByRole("checkbox", { name: "Lost revenue", exact: true })).toBeChecked();
+  await expect(missed.locator(".outcome-list li")).toHaveText(["Fewer lost leads", "Increased revenue"]);
 });
 
 test("all approved problem-to-solution mappings, direct and conditional, and card counts", async ({ page }) => {
@@ -1288,7 +1288,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More employee time available for other work"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Less wasted lead acquisition costs",
       "Lower cost per close",
       "Lower employee costs",
@@ -1304,7 +1304,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More employee time available for other work"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Less wasted lead acquisition costs",
       "Lower cost per close",
       "Lower employee costs",
@@ -1321,7 +1321,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More employee time available for other work"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Less wasted lead acquisition costs",
       "Lower cost per close",
       "Lower marketing costs",
@@ -1337,7 +1337,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More employee time available for other work"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Less wasted employee costs",
       "Lower employee costs"
     ]
@@ -1350,7 +1350,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More tasks completed"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Lower employee costs",
       "Less wasted employee costs"
     ]
@@ -1372,7 +1372,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
       "More new buyers"
     ],
     "financial": [
-      "Increased revenue potential",
+      "Increased revenue",
       "Lower cost per close"
     ]
   },
@@ -1466,12 +1466,12 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   }
   await missed.getByRole("checkbox", { name: labels[2], exact: true }).uncheck();
   await expect(list).toHaveCount(0);
-  await missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await missed.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
   const booking = page.locator('[data-problem="problem-3"]');
   await booking.getByRole("button", { name: /^Expand/ }).click();
   const bookingInbound = booking.locator('[data-solution="inbound"]');
-  await booking.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await booking.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await bookingInbound.getByText("How the agent functions", { exact: true }).click();
   await expect(bookingInbound.locator(".function-list li > span")).toHaveText(["Checks appointment availability","Books appointments"]);
   await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
@@ -1485,10 +1485,10 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   }
   const manual = page.locator('[data-problem="problem-20"]');
   await manual.getByRole("button", { name: /^Expand/ }).click();
-  await manual.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await manual.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   const review = manual.locator('[data-solution="reviews"]');
   await review.getByText("How the agent functions", { exact: true }).click();
-  await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue potential"]);
+  await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue"]);
   await expect(review.locator(".function-list")).toHaveCount(0);
   await expect(review.locator("details").first().locator(".description-content")).toHaveText("");
   await expect(manual.locator(".solution-card")).toHaveCount(8);
@@ -1613,7 +1613,7 @@ test("explanations update dynamically and pending relationships never fall back"
   const entry = card.locator('[data-solution="inbound"]');
   const op = entry.locator("details").nth(1), fin = entry.locator("details").nth(2);
   await op.locator("summary").click(); await fin.locator("summary").click();
-  const lead=card.getByRole("checkbox",{name:"Lost leads",exact:true}), revenue=card.getByRole("checkbox",{name:"Lost potential revenue",exact:true});
+  const lead=card.getByRole("checkbox",{name:"Lost leads",exact:true}), revenue=card.getByRole("checkbox",{name:"Lost revenue",exact:true});
   await lead.check();
   await expect(op.locator("h5")).toHaveText(["Fewer lost leads"]);
   await expect(fin.locator(".explanation")).toHaveCount(0);
@@ -1621,7 +1621,7 @@ test("explanations update dynamically and pending relationships never fall back"
   const expected=personalizedExplanations["problem-1"].inbound["positive-financial-increased-revenue-potential"];
   await expect(fin.locator(".explanation p")).toHaveText(expected);
   await entry.getByRole("button",{name:"All benefits"}).click();
-  await expect(fin.locator(".explanation").filter({has:page.getByRole("heading",{name:"Increased revenue potential",exact:true})}).locator("p")).toHaveText(allBenefitExplanations.inbound["positive-financial-increased-revenue-potential"]);
+  await expect(fin.locator(".explanation").filter({has:page.getByRole("heading",{name:"Increased revenue",exact:true})}).locator("p")).toHaveText(allBenefitExplanations.inbound["positive-financial-increased-revenue-potential"]);
   await entry.getByRole("button",{name:"Personalized"}).click();
   await expect(fin.locator(".explanation p")).toHaveText(expected);
   await expect(lead).toBeChecked(); await expect(revenue).toBeChecked();
@@ -1632,9 +1632,9 @@ test("explanations update dynamically and pending relationships never fall back"
   const manual=page.locator('[data-problem="problem-20"]');
   await manual.getByRole("button",{name:/^Expand/}).click();
   const review=manual.locator('[data-solution="reviews"]'), inbound=manual.locator('[data-solution="inbound"]');
-  await manual.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+  await manual.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
   await review.locator("details").nth(2).locator("summary").click();
-  await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue potential"]);
+  await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue"]);
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
   await review.getByRole("button",{name:"All benefits"}).click();
   await expect(review.locator("details").nth(2).locator(".explanation")).toHaveCount(2);

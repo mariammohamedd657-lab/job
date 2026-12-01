@@ -141,5 +141,5 @@ test("browser: funnel-derived closes identify deal size and solution revenue wit
  await expect(now.locator('[data-investment-quantity="target:Buyers:current"]').filter({visible:true}).first()).toHaveValue("10");
  await expect(now.getByLabel("Average deal size value",{exact:true})).toHaveValue("1,000");
  await inv.getByLabel("Extra closes value",{exact:true}).fill("3");
- await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("3,000");
+ await expect(inv.getByLabel("Extra monthly revenue value",{exact:true})).toHaveValue("3,000");
 });

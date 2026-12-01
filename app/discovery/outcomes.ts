@@ -90,7 +90,7 @@ export const positiveOutcomes: Record<string, Outcome> = {
   },
   "positive-financial-increased-revenue-potential": {
     "id": "positive-financial-increased-revenue-potential",
-    "title": "Increased revenue potential",
+    "title": "Increased revenue",
     "description": "",
     "functionIds": []
   },
@@ -294,7 +294,7 @@ export const financialOutcomeConditions = [
   "Lower marketing costs require an actual reduction in marketing expenses.",
   "Less wasted lead acquisition costs requires better results from existing marketing spending.",
   "Lower cost per close depends on acquisition costs relative to the number of closes.",
-  "Increased revenue potential becomes additional revenue when additional purchases occur.",
+  "Increased revenue depends on additional purchases occurring.",
   "Faster cash collection does not independently represent additional revenue.",
   "Less money lost from unpaid invoices requires the recovery of payments that would otherwise remain unrecoverable."
 ];
