@@ -81,7 +81,7 @@ test("consolidated invoice card calculates forward, reverse and rejects contradi
 });
 test("both invoice impact selections produce one card with three results",async({page})=>{
  await page.goto("/");const p=page.locator('[data-problem="problem-28"]');await p.locator(".problem-toggle").click();
- await p.getByRole("checkbox",{name:"Delayed cash collection",exact:true}).check();await p.getByRole("checkbox",{name:"Money lost from unpaid invoices",exact:true}).check();
+ await p.getByRole("checkbox",{name:"Cash collected late",exact:true}).check();await p.getByRole("checkbox",{name:"Cash lost",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="problem-28"]').click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const card=page.locator('[data-financial-impact="F5"]');await expect(card).toHaveCount(1);await expect(page.locator('[data-financial-impact="F6"]')).toHaveCount(0);
  await expect(card.locator(".op-impact-fields input")).toHaveCount(4);

@@ -494,7 +494,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
-    if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices","Invoices not followed up regularly");item.financial.push("Delayed cash collection","Money lost from unpaid invoices","Higher collection costs");}
+    if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices","Invoices not followed up regularly");item.financial.push("Cash collected late","Cash lost","Higher collection costs");}
     const card = page.locator('[data-problem="' + item.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const [i, labels] of [item.operational, item.financial].entries()) {
@@ -1312,7 +1312,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     ],
     "financial": [
       "Faster cash collection",
-      "Less money lost from unpaid invoices",
+      "Less cash lost",
       "Lower collection costs"
     ]
   },

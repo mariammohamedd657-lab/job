@@ -58,8 +58,8 @@ export const negativeFinancialImpacts = {
   "higher-staffing-costs": { id: "negative-financial-higher-staffing-costs", label: "Higher employee costs" },
   "wasted-staffing-costs": { id: "negative-financial-wasted-staffing-costs", label: "Wasted employee costs" },
   "higher-collection-costs": { id: "negative-financial-higher-collection-costs", label: "Higher collection costs" },
-  "delayed-cash-collection": { id: "negative-financial-delayed-cash-collection", label: "Delayed cash collection" },
-  "money-lost-from-unpaid-invoices": { id: "negative-financial-money-lost-from-unpaid-invoices", label: "Money lost from unpaid invoices" },
+  "delayed-cash-collection": { id: "negative-financial-delayed-cash-collection", label: "Cash collected late" },
+  "money-lost-from-unpaid-invoices": { id: "negative-financial-money-lost-from-unpaid-invoices", label: "Cash lost" },
 } satisfies Record<string, Impact>;
 
 // Approved negative impacts; positive mappings are pending. Preview outcomes preserve the previous All benefits samples without an impact ID.
