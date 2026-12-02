@@ -7,7 +7,7 @@ import { product, format, type AdditionalEquations, type AdditionalConstraint, t
 export type ImpactField=Field&{shared?:boolean;primary?:boolean;integer?:boolean};
 export type OperationalPanel={id:string;name:string;fields:ImpactField[];primaryKey:string;relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];example?:Record<string,string>;verified:boolean;populationLinks?:PopulationLink[];estimated?:boolean;inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
 const prefix="negative-operational-";
-type Method="payment-reminders"|"calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads"|"direct-sales-leads"|"direct-sales-qualified"|"direct-sales-booking"|"direct-sales-attendance"|"direct-sales-closes";
+type Method="invoice-follow-ups"|"payment-reminders"|"calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads"|"direct-sales-leads"|"direct-sales-qualified"|"direct-sales-booking"|"direct-sales-attendance"|"direct-sales-closes";
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
 export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-1":{"lost-leads":"calls"},
@@ -31,12 +31,11 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-19":{"less-staff-time-available-for-other-work":"time","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-20":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-21":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
- "problem-23":{"more-unpaid-invoices":"invoices"},
  "problem-24":{"fewer-customer-reviews":"reviews","fewer-new-customers":"new-buyers","lost-leads":"direct-sales-leads"},
  "problem-25":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-26":{"missing-business-information":"information","lost-leads":"direct-leads"},
  "problem-27":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
- "problem-28":{"fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","missed-payment-reminders":"payment-reminders","more-unpaid-invoices":"invoices"}
+ "problem-28":{"fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","missed-payment-reminders":"payment-reminders","more-unpaid-invoices":"invoices","inconsistent-invoice-follow-ups":"invoice-follow-ups"}
 };
 
 const close=(a:number,b:number)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
@@ -127,32 +126,34 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
     // Current problem-28 counts tasks affected by overload, not specifically incomplete tasks.
     // Keep the incomplete-task result separate unless a genuinely identical field is provided.
     return direct("Incomplete tasks","Tasks");
+   case "invoice-follow-ups":
    case "payment-reminders":{
     // Preserve the retired reminder calculator under its own scoped operational keys.
     // Reminder events and distinct payments are not automatically interchangeable.
-    const total=support("total","Payments requiring reminders","Payments",true),missed=primary("Missed payment reminders","Payments"),sent=support("sent","Payment reminders sent","Payments",true);
-    const rate=support("rate","Missed payment reminder rate","%"),sentRate=support("sent-rate","Sent payment reminder rate","%");
+    const invoice=method==="invoice-follow-ups",unit=invoice?"Invoices":"Payments";
+    const total=support("total",invoice?"Invoices requiring follow-up":"Payments requiring reminders",unit,true),missed=primary(invoice?"Invoices not followed up regularly":"Missed payment reminders",unit),sent=support("sent",invoice?"Invoices followed up regularly":"Payment reminders sent",unit,true);
+    const rate=support("rate",invoice?"Inconsistent invoice follow-up rate":"Missed payment reminder rate","%"),sentRate=support("sent-rate",invoice?"Regular invoice follow-up rate":"Sent payment reminder rate","%");
     const months=support("months","How long has this been happening for?","months"),days=support("days","Measurement period","Days"),daily=support("daily","Affected quantity per day","/day");
-    const target=support("target","Target value","Payments"),difference=support("difference","Difference","Payments"),targetRate=support("target-rate","Percentage of target","%");
-    const distinct=support("distinct-payments","Payments without reminders","Payments",true),moneyTotal=support("money-total","Total amount of payments without reminders","Currency"),moneyAverage=support("money-average","Average payment amount","Currency/unit");
+    const target=support("target","Target value",unit),difference=support("difference","Difference",unit),targetRate=support("target-rate","Percentage of target","%");
+    const distinct=invoice?missed:support("distinct-payments","Payments without reminders","Payments",true),moneyTotal=support("money-total",invoice?"Total amount of affected invoices":"Total amount of payments without reminders","Currency"),moneyAverage=support("money-average",invoice?"Average amount per invoice":"Average payment amount","Currency/unit");
     const base=ratePanel(total,rate,missed,[sent],[],false,{[total.key]:"100",[missed.key]:"20"});
-    const migrated:OperationalPanel={...base,fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,distinct,moneyTotal,moneyAverage],relations:[...base.relations,
-     product(sent.key,total.key,sentRate.key,.01,"Reminders sent = payments requiring reminders × sent reminder rate ÷ 100"),
-     {keys:[rate.key,sentRate.key],label:"Missed and sent reminder rates sum to 100%",terms:[{coefficient:1,keys:[rate.key]},{coefficient:1,keys:[sentRate.key]},{coefficient:-100,keys:[]}],derive:(v,k)=>100-v[k===rate.key?sentRate.key:rate.key],valid:v=>close(v[rate.key]+v[sentRate.key],100)},
-     product(missed.key,days.key,daily.key,1,"Missed reminders = measurement period × missed reminders per day"),
-     breakdown(missed,[target,difference]),product(missed.key,target.key,targetRate.key,.01,"Missed reminders = target × percentage of target ÷ 100"),
+    const migrated:OperationalPanel={...base,fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,...(invoice?[]:[distinct]),moneyTotal,moneyAverage],relations:[...base.relations,
+     product(sent.key,total.key,sentRate.key,.01,sent.label+" = "+total.label+" × "+sentRate.label+" ÷ 100"),
+     {keys:[rate.key,sentRate.key],label:rate.label+" + "+sentRate.label+" = 100%",terms:[{coefficient:1,keys:[rate.key]},{coefficient:1,keys:[sentRate.key]},{coefficient:-100,keys:[]}],derive:(v,k)=>100-v[k===rate.key?sentRate.key:rate.key],valid:v=>close(v[rate.key]+v[sentRate.key],100)},
+     product(missed.key,days.key,daily.key,1,missed.label+" = measurement period × affected quantity per day"),
+     breakdown(missed,[target,difference]),product(missed.key,target.key,targetRate.key,.01,missed.label+" = target × percentage of target ÷ 100"),
      {keys:[difference.key,target.key,targetRate.key],label:"Difference = target × (percentage of target ÷ 100 − 1)",derive:(v,k)=>k===difference.key?v[target.key]*(v[targetRate.key]/100-1):k===target.key?(v[targetRate.key]===100?undefined:v[difference.key]/(v[targetRate.key]/100-1)):(v[target.key]===0?undefined:(1+v[difference.key]/v[target.key])*100),valid:v=>close(v[difference.key],v[target.key]*(v[targetRate.key]/100-1))},
-     product(moneyTotal.key,distinct.key,moneyAverage.key,1,"Total amount of payments without reminders = distinct payments without reminders × average payment amount")],
+     product(moneyTotal.key,distinct.key,moneyAverage.key,1,moneyTotal.label+" = "+distinct.label+" × "+moneyAverage.label)],
      undefinedRates:[...base.undefinedRates??[],{denominator:total.key,rate:sentRate.key},{denominator:days.key,rate:daily.key},{denominator:target.key,rate:targetRate.key}],
-     populationLinks:[...base.populationLinks??[],{population:total.key,member:distinct.key,kind:"subset",label:"Distinct payments without reminders cannot exceed payments requiring reminders"}],
+     populationLinks:[...base.populationLinks??[],...(invoice?[]:[{population:total.key,member:distinct.key,kind:"subset" as const,label:"Distinct payments without reminders cannot exceed payments requiring reminders"}])],
      inferZeros:v=>[...base.inferZeros?.(v)??[],...[[moneyTotal.key,distinct.key,moneyAverage.key],[missed.key,days.key,daily.key],[missed.key,target.key,targetRate.key]].flatMap(([output,a,b])=>v[a]===0||v[b]===0?[{target:output,dependencies:[v[a]===0?a:b],label:"A known product factor is zero"}]:[]),...(v[targetRate.key]===100?[{target:difference.key,dependencies:[targetRate.key],label:"Target achieved exactly"}]:[])]};
     return migrated;
    }
    case "invoices":{
     // Missed payment reminders are not necessarily unique affected invoices.
     // The invoice-follow-up problem already has an identical affected-invoice count.
-    const population=config.id==="problem-23"?shared(config,"affected",true):support("affected-invoices","Affected invoices","Invoices",true);
-    return ratePanel(population,support("invoice-loss-rate","Invoice loss rate","%"),primary("Additional unpaid invoices","Invoices"),[],config.id==="problem-22"?[shared(config,"affected",true)]:[]);
+    const population=support("affected-invoices","Affected invoices","Invoices",true);
+    return ratePanel(population,support("invoice-loss-rate","Invoice loss rate","%"),primary("Additional unpaid invoices","Invoices"),[]);
    }
    case "reviews":return ratePanel(shared(config,"affected",true),support("additional-review-rate","Additional review rate","%"),primary("Potential reviews lost","Reviews",false),[],[],true);
    case "information":return panel([{...shared(config,"affected",true),primary:true}],[],{example:{affected:"7"}});
@@ -166,5 +167,5 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
  });
 }
 export function operationalEquations(panels:OperationalPanel[]):AdditionalEquations{
- return {signedKeys:panels.flatMap(panel=>panel.fields.filter(f=>f.key==="op:missed-payment-reminders:difference").map(f=>f.key)),unboundedRateKeys:panels.flatMap(panel=>panel.fields.filter(f=>f.key==="op:missed-payment-reminders:target-rate").map(f=>f.key)),fields:panels.flatMap(panel=>panel.fields.filter(field=>!field.shared)),relations:panels.flatMap(panel=>panel.relations),populationLinks:panels.flatMap(panel=>panel.populationLinks??[]),constraints:panels.flatMap(panel=>panel.constraints??[]),undefinedRates:panels.flatMap(panel=>panel.undefinedRates??[]),integerKeys:[...new Set(panels.flatMap(panel=>panel.fields.filter(f=>f.integer).map(f=>f.key)))],estimatedKeys:panels.filter(panel=>panel.estimated).map(panel=>panel.primaryKey),inferZeros:values=>panels.flatMap(panel=>panel.inferZeros?.(values)??[])};
+ return {signedKeys:panels.flatMap(panel=>panel.fields.filter(f=>/^(op:missed-payment-reminders|op:inconsistent-invoice-follow-ups):difference$/.test(f.key)).map(f=>f.key)),unboundedRateKeys:panels.flatMap(panel=>panel.fields.filter(f=>/^(op:missed-payment-reminders|op:inconsistent-invoice-follow-ups):target-rate$/.test(f.key)).map(f=>f.key)),fields:panels.flatMap(panel=>panel.fields.filter(field=>!field.shared)),relations:panels.flatMap(panel=>panel.relations),populationLinks:panels.flatMap(panel=>panel.populationLinks??[]),constraints:panels.flatMap(panel=>panel.constraints??[]),undefinedRates:panels.flatMap(panel=>panel.undefinedRates??[]),integerKeys:[...new Set(panels.flatMap(panel=>panel.fields.filter(f=>f.integer).map(f=>f.key)))],estimatedKeys:panels.filter(panel=>panel.estimated).map(panel=>panel.primaryKey),inferZeros:values=>panels.flatMap(panel=>panel.inferZeros?.(values)??[])};
 }

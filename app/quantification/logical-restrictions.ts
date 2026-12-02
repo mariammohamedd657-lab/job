@@ -34,7 +34,7 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
    case "new-buyers":subset(alt+"exposed",L,"Lost potential new buyers cannot exceed exposed potential buyers");break;
    case "time":group("hours",[prefix+"necessary-time",L],"Necessary and avoidable time cannot exceed affected staff time");break;
    case "tasks":group(n===28?"affected":alt+"affected",[alt+"completed",L],"Completed and incomplete affected tasks cannot exceed affected tasks");break;
-   case "invoices":subset(n===23?"affected":prefix+"affected-invoices",L,"Additional unpaid invoices cannot exceed relevant affected invoices");break;
+   case "invoices":subset(prefix+"affected-invoices",L,"Additional unpaid invoices cannot exceed relevant affected invoices");break;
    case "reviews":subset("affected",L,"Potential lost reviews cannot exceed affected buyers under one review per buyer");subset("step3:historical:reviews:eligible","step3:historical:reviews:converted","Historical additional reviews cannot exceed eligible buyers under one review per buyer");break;
   }
  }

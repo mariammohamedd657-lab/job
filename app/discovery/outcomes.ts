@@ -76,6 +76,12 @@ export const positiveOutcomes: Record<string, Outcome> = {
     "description": "",
     "functionIds": []
   },
+  "positive-operational-more-consistent-invoice-follow-ups": {
+    "id": "positive-operational-more-consistent-invoice-follow-ups",
+    "title": "More consistent invoice follow-ups",
+    "description": "",
+    "functionIds": []
+  },
   "positive-operational-fewer-unpaid-invoices": {
     "id": "positive-operational-fewer-unpaid-invoices",
     "title": "Fewer unpaid invoices",
@@ -165,6 +171,7 @@ export const negativeToPositive: Record<ImpactKind, Record<string, string>> = {
     "negative-operational-less-staff-time-available-for-other-work": "positive-operational-more-employee-time-available-for-other-work",
     "negative-operational-fewer-tasks-completed": "positive-operational-more-tasks-completed",
     "negative-operational-missed-payment-reminders": "positive-operational-fewer-missed-payment-reminders",
+    "negative-operational-inconsistent-invoice-follow-ups": "positive-operational-more-consistent-invoice-follow-ups",
     "negative-operational-more-unpaid-invoices": "positive-operational-fewer-unpaid-invoices",
     "negative-operational-fewer-customer-reviews": "positive-operational-more-buyer-reviews",
     "negative-operational-missing-business-information": "positive-operational-more-complete-business-information"
@@ -263,6 +270,7 @@ export const solutionOutcomeIds: Record<string, Record<ImpactKind, string[]>> = 
   "payments": {
     "operational": [
       "positive-operational-fewer-missed-payment-reminders",
+      "positive-operational-more-consistent-invoice-follow-ups",
       "positive-operational-fewer-unpaid-invoices",
       "positive-operational-more-employee-time-available-for-other-work"
     ],

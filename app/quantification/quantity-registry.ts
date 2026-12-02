@@ -84,7 +84,10 @@ export function registryFor(problemId:string):ProblemRegistry{
  const conditional=(left:string,right:string,condition:string)=>{if(instances[left]&&instances[right])conditionalIdentities.push({left:key(left),right:key(right),condition,active:false});};
  if(problemId==="problem-3")conditional("affected","op:fewer-appointments-booked:intended-bookings","Same individual booking opportunities, not call events.");
  if(problemId==="problem-12"||problemId==="problem-15")conditional("affected","step2:negative-operational-fewer-appointments-attended:unique-appointments","Same unique appointment occurrences, not multiple reminder or rescheduling events.");
- if(problemId==="problem-28")conditional("op:missed-payment-reminders:result","op:missed-payment-reminders:distinct-payments","Same distinct affected payments, not reminder events.");
+ if(problemId==="problem-28"){
+  conditional("op:missed-payment-reminders:result","op:missed-payment-reminders:distinct-payments","Same distinct affected payments, not reminder events.");
+  conditional("op:inconsistent-invoice-follow-ups:result","op:more-unpaid-invoices:affected-invoices","Same affected invoice population only; reminder and follow-up failures may overlap.");
+ }
  conditional("fin:confirmed-margin","fin:potential-margin","Same revenue and variable-cost population and period.");
  conditional("fin:purchase-total-revenue","fin:buyer-scope-revenue","Same product, business, currency, revenue population and period.");
  conditional("fin:purchase-total-profit","fin:buyer-total-profit","Same contribution profit population, costs, currency and period.");

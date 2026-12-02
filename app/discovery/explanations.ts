@@ -60,6 +60,7 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
     "positive-financial-less-wasted-employee-costs": "The business already pays employees for their working hours. Instead of spending those hours answering the same questions and handling routine requests, employees can complete work that requires their help. The business gets more work done with the same employee spending."
   },
   "payments": {
+    "positive-operational-more-consistent-invoice-follow-ups": "The agent follows the business’s configured schedule for unpaid invoices without relying on employees to remember every follow-up.",
     "positive-operational-fewer-missed-payment-reminders": "The agent sends scheduled payment reminders according to the business’s configured process so employees do not have to remember each reminder manually.",
     "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payments receive reminders. Buyers who leave invoices unpaid receive further contact. Buyers who struggle to pay can receive information about approved payment plans. More buyers may pay their outstanding invoices.",
     "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time reminding buyers about payments and following up on unpaid invoices. They have more time to handle difficult payment cases and complete other tasks.",
@@ -334,16 +335,10 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
     },
     "payments": {
       "positive-operational-fewer-missed-payment-reminders": "The agent sends scheduled payment reminders without relying on overloaded employees to remember each one.",
-      "positive-financial-less-money-lost-from-unpaid-invoices": "Following up on unpaid invoices can recover some amounts that would otherwise remain unrecoverable. Buyers must still be willing and able to pay.",
-      "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payment deadlines receive reminders. Buyers who are able to pay are less likely to leave their invoices unpaid simply because they forgot about them.",
-      "positive-financial-faster-cash-collection": "Buyers who forget their payment deadlines receive reminders and may pay sooner. The business receives the money it is owed earlier instead of waiting for buyers to remember their payments."
-    }
-  },
-  "problem-23": {
-    "payments": {
-      "positive-operational-fewer-unpaid-invoices": "Buyers with unpaid invoices receive more regular contact. Buyers who forget their payments can be reminded. Buyers who struggle to pay can receive information about approved payment plans. More buyers may pay their outstanding invoices.",
-      "positive-financial-faster-cash-collection": "Buyers with unpaid invoices receive further contact instead of being left without reminders for long periods. Buyers who are able to pay may pay sooner. The business receives its money earlier.",
-      "positive-financial-less-money-lost-from-unpaid-invoices": "Buyers who might otherwise leave their invoices unpaid receive further contact. Some may pay their invoices or use approved payment plans. The business can recover money it might otherwise never receive.",
+      "positive-financial-less-money-lost-from-unpaid-invoices": "Following up on unpaid invoices can recover some amounts that would otherwise remain unrecoverable. Buyers must still be willing and able to pay. Buyers who might otherwise leave their invoices unpaid receive further contact. Some may pay their invoices or use approved payment plans. The business can recover money it might otherwise never receive.",
+      "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payment deadlines receive reminders. Buyers who are able to pay are less likely to leave their invoices unpaid simply because they forgot about them. Buyers with unpaid invoices receive more regular contact. Buyers who forget their payments can be reminded. Buyers who struggle to pay can receive information about approved payment plans. More buyers may pay their outstanding invoices.",
+      "positive-financial-faster-cash-collection": "Buyers who forget their payment deadlines receive reminders and may pay sooner. The business receives the money it is owed earlier instead of waiting for buyers to remember their payments. Buyers with unpaid invoices receive further contact instead of being left without reminders for long periods. Buyers who are able to pay may pay sooner. The business receives its money earlier.",
+      "positive-operational-more-consistent-invoice-follow-ups": "The agent follows the agreed invoice follow-up schedule even when employees are overloaded.",
       "positive-financial-lower-collection-costs": "Employees spend fewer hours personally following up on unpaid invoices. If the business can reduce paid collection hours or the amount it spends on external collection services, it spends less money recovering payments."
     }
   },

@@ -44,6 +44,7 @@ export const negativeOperationalImpacts = {
   "less-staff-time-available-for-other-work": { id: "negative-operational-less-staff-time-available-for-other-work", label: "Less employee time available for other work" },
   "fewer-tasks-completed": { id: "negative-operational-fewer-tasks-completed", label: "Fewer tasks completed" },
   "missed-payment-reminders": { id: "negative-operational-missed-payment-reminders", label: "Missed payment reminders" },
+  "inconsistent-invoice-follow-ups": { id: "negative-operational-inconsistent-invoice-follow-ups", label: "Invoices not followed up regularly" },
   "more-unpaid-invoices": { id: "negative-operational-more-unpaid-invoices", label: "More unpaid invoices" },
   "fewer-customer-reviews": { id: "negative-operational-fewer-customer-reviews", label: "Fewer buyer reviews" },
   "missing-business-information": { id: "negative-operational-missing-business-information", label: "Missing business information" },
@@ -292,16 +293,6 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-23",
-    name: "Invoices not followed up regularly",
-    operationalImpacts: [negativeOperationalImpacts["more-unpaid-invoices"]],
-    financialImpacts: [negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
-    solutions: [
-      relationship("problem-23", "payments", "direct", "Direct match."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-24",
     name: "Buyers not asked for reviews",
     operationalImpacts: [negativeOperationalImpacts["fewer-customer-reviews"], negativeOperationalImpacts["fewer-new-customers"], negativeOperationalImpacts["lost-leads"]],
@@ -344,8 +335,8 @@ export const problems: Problem[] = [
   {
     id: "problem-28",
     name: "Employees overloaded",
-    operationalImpacts: [negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["missed-payment-reminders"], negativeOperationalImpacts["more-unpaid-invoices"]],
-    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"]],
+    operationalImpacts: [negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["missed-payment-reminders"], negativeOperationalImpacts["more-unpaid-invoices"], negativeOperationalImpacts["inconsistent-invoice-follow-ups"]],
+    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
       relationship("problem-28", "inbound", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Answering incoming calls."),
       relationship("problem-28", "speed", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Calling and qualifying new leads."),
@@ -770,12 +761,6 @@ export const problemCategories = [
       "problem-19",
       "problem-20",
       "problem-28"
-    ]
-  },
-  {
-    "title": "Payments",
-    "problemIds": [
-      "problem-23"
     ]
   },
   {

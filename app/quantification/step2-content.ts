@@ -17,7 +17,7 @@ const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>
 const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [14,15,16])mapping[n]=[[4,7,8],[1,2,3,9]];
-Object.assign(mapping,{17:[[4],[1,2,3,7,8,9]],19:[[4],[3,9]],20:[[3,4,9],[1,2,7,8]],22:[[5,6,10],[3,4,9]],23:[[5,6,10],[3,4,9]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9],[1,2,4,7,8,10]]});
+Object.assign(mapping,{17:[[4],[1,2,3,7,8,9]],19:[[4],[3,9]],20:[[3,4,9],[1,2,7,8]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
  "Do not aggregate revenue loss and contribution profit loss for the same purchases.",
