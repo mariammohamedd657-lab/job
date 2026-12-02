@@ -8,7 +8,7 @@ const lostId="negative-operational-lost-leads";
 const unique="op:lost-leads:unique-leads",lost="op:lost-leads:result",recovered="op:lost-leads:recovered",pending="op:lost-leads:pending",rate="op:lost-leads:loss-rate";
 const config=(id:string)=>configs.find(c=>c.id===id)!;
 const panels=(id:string)=>operationalPanels(config(id),problems.find(p=>p.id===id)!.operationalImpacts.map(i=>i.id));
-test("all 43 impact assignments use the same problem values and respect attributable populations",()=>{
+test("all 81 impact assignments use the same problem values and respect attributable populations",()=>{
  let count=0;
  for(const c of configs){
   const ps=panels(c.id),eq=operationalEquations(ps);
@@ -36,7 +36,7 @@ test("all 43 impact assignments use the same problem values and respect attribut
    }
   }
  }
- expect(count).toBe(43);
+ expect(count).toBe(81);
 });
 test("missed and unanswered calls bound the distinct affected lead subset without equating populations",()=>{
  for(const id of ["problem-1","problem-2"]){
@@ -79,7 +79,7 @@ test("subset constraints propagate in both directions; distinct event and outcom
  expect(only.values[incomplete]).toBeUndefined();
  const equal=solve(overload,{total:"20",[incomplete]:"20"},o);
  expect(equal.errors).toEqual([]);expect(equal.values.affected).toBe(20);expect(equal.values.unaffected).toBe(0);
- for(const [id,key] of [["problem-3","op:fewer-appointments-booked:intended-bookings"],["problem-22","op:more-unpaid-invoices:affected-invoices"]]){
+ for(const [id,key] of [["problem-3","op:fewer-appointments-booked:intended-bookings"],["problem-28","op:more-unpaid-invoices:affected-invoices"]]){
   const c=config(id),e=operationalEquations(panels(id));
   const r=solve(c,{affected:"2",[key]:"5"},e);
   expect(r.errors).toEqual([]);expect(r.values[key]).toBe(5);

@@ -44,8 +44,15 @@ function fixture(c:Config,panels:OperationalPanel[],example:number):Fixture{
     block([pop,recovered,pending,key,rate],3,[[pop,key,rate]],[[pop,recovered,pending,key],[pop,key,rate]]);
     break;
    }
-   case "reactivation":case "attendance":case "invoices":case "reviews":{
-    const population=method==="invoices"&&c.id==="problem-22"?op+"affected-invoices":"affected";
+   case "payment-reminders":{
+     const total=op+"total",sent=op+"sent",rate=op+"rate",sentRate=op+"sent-rate",days=op+"days",daily=op+"daily",target=op+"target",diff=op+"difference",targetRate=op+"target-rate",distinct=op+"distinct-payments",amount=op+"money-total",avg=op+"money-average";
+     Object.assign(values,{[total]:100*scale,[key]:20*scale,[sent]:80*scale,[rate]:20,[sentRate]:80,[op+"months"]:3+example,[days]:10,[daily]:2*scale,[target]:25*scale,[diff]:-5*scale,[targetRate]:80,[distinct]:8*scale,[avg]:50,[amount]:400*scale});
+     block([total,key,sent,rate,sentRate],2,[[rate,sentRate]],[[total,key,sent],[total,key,rate],[total,sent,sentRate],[rate,sentRate]]);
+     block([key,days,daily],2);block([key,target,diff,targetRate],2,[],[[key,target,diff],[key,target,targetRate]]);block([amount,distinct,avg],2);
+     break;
+    }
+    case "reactivation":case "attendance":case "invoices":case "reviews":{
+    const population=method==="invoices"&&c.id==="problem-28"?op+"affected-invoices":"affected";
     const rate=op+({reactivation:"reactivation-rate",attendance:"attendance-loss-rate",invoices:"invoice-loss-rate",reviews:"additional-review-rate"}[method]);
     if(population!=="affected")values[population]=40*scale;
     values[rate]=example===0?25:40;
@@ -210,7 +217,7 @@ test("bounded rates and counts can determine a result without entering an interm
  check(!unique.errors.length&&unique.values.affected===10&&unique.values["op:lost-leads:result"]===3&&unique.values["op:lost-leads:pending"]===2,"Integer count and rate ranges identify the only feasible count");
 });
 
-test("all 28 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
+test("all 27 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
  let cases=0;
  for(const c of configs){
   const zero=solve(c,{total:"0"});
@@ -239,7 +246,7 @@ test("all 28 problems preserve zero quantities and undefined percentages at base
   check(contradiction.errors.length&&contradiction.values.months===3,c.id+" invalid zero denominator");
   cases++;
  }
- console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:28,cases}));
+ console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:27,cases}));
 });
 test("redundant display-rounded figures do not create false contradictions",()=>{
  const c=configs.find(x=>x.id==="problem-6")!;

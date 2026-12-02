@@ -136,7 +136,7 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
     const target=support("target","Target value","Payments"),difference=support("difference","Difference","Payments"),targetRate=support("target-rate","Percentage of target","%");
     const distinct=support("distinct-payments","Payments without reminders","Payments",true),moneyTotal=support("money-total","Total amount of payments without reminders","Currency"),moneyAverage=support("money-average","Average payment amount","Currency/unit");
     const base=ratePanel(total,rate,missed,[sent],[],false,{[total.key]:"100",[missed.key]:"20"});
-    return {...base,fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,distinct,moneyTotal,moneyAverage],relations:[...base.relations,
+    const migrated:OperationalPanel={...base,fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,distinct,moneyTotal,moneyAverage],relations:[...base.relations,
      product(sent.key,total.key,sentRate.key,.01,"Reminders sent = payments requiring reminders × sent reminder rate ÷ 100"),
      {keys:[rate.key,sentRate.key],label:"Missed and sent reminder rates sum to 100%",terms:[{coefficient:1,keys:[rate.key]},{coefficient:1,keys:[sentRate.key]},{coefficient:-100,keys:[]}],derive:(v,k)=>100-v[k===rate.key?sentRate.key:rate.key],valid:v=>close(v[rate.key]+v[sentRate.key],100)},
      product(missed.key,days.key,daily.key,1,"Missed reminders = measurement period × missed reminders per day"),
@@ -145,7 +145,8 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
      product(moneyTotal.key,distinct.key,moneyAverage.key,1,"Total amount of payments without reminders = distinct payments without reminders × average payment amount")],
      undefinedRates:[...base.undefinedRates??[],{denominator:total.key,rate:sentRate.key},{denominator:days.key,rate:daily.key},{denominator:target.key,rate:targetRate.key}],
      populationLinks:[...base.populationLinks??[],{population:total.key,member:distinct.key,kind:"subset",label:"Distinct payments without reminders cannot exceed payments requiring reminders"}],
-     inferZeros:v=>[...base.inferZeros?.(v)??[],...(v[distinct.key]===0||v[moneyAverage.key]===0?[{target:moneyTotal.key,dependencies:[v[distinct.key]===0?distinct.key:moneyAverage.key],label:"A known payment amount factor is zero"}]:[])]};
+     inferZeros:v=>[...base.inferZeros?.(v)??[],...[[moneyTotal.key,distinct.key,moneyAverage.key],[missed.key,days.key,daily.key],[missed.key,target.key,targetRate.key]].flatMap(([output,a,b])=>v[a]===0||v[b]===0?[{target:output,dependencies:[v[a]===0?a:b],label:"A known product factor is zero"}]:[]),...(v[targetRate.key]===100?[{target:difference.key,dependencies:[targetRate.key],label:"Target achieved exactly"}]:[])]};
+    return migrated;
    }
    case "invoices":{
     // Missed payment reminders are not necessarily unique affected invoices.

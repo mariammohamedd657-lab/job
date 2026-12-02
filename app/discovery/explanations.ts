@@ -60,6 +60,7 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
     "positive-financial-less-wasted-employee-costs": "The business already pays employees for their working hours. Instead of spending those hours answering the same questions and handling routine requests, employees can complete work that requires their help. The business gets more work done with the same employee spending."
   },
   "payments": {
+    "positive-operational-fewer-missed-payment-reminders": "The agent sends scheduled payment reminders according to the business’s configured process so employees do not have to remember each reminder manually.",
     "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payments receive reminders. Buyers who leave invoices unpaid receive further contact. Buyers who struggle to pay can receive information about approved payment plans. More buyers may pay their outstanding invoices.",
     "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time reminding buyers about payments and following up on unpaid invoices. They have more time to handle difficult payment cases and complete other tasks.",
     "positive-financial-faster-cash-collection": "Buyers who forget their payment deadlines receive reminders. Buyers with unpaid invoices receive further contact. They are more likely to pay sooner, allowing the business to receive the money it is owed earlier.",

@@ -6,10 +6,10 @@ import {problems} from "../app/discovery/data";
 import {solve} from "../app/quantification/solver";
 import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
 const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Delayed cash collection","Money lost from unpaid invoices","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices"];
-const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,9]];
-const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
+const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9]];
+const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8,10]];
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
-test("Step 2 configuration matches all 28 supplied financial mappings and preserves the working solver",()=>{
+test("Step 2 configuration matches all 27 active financial mappings and preserves the working solver",()=>{
  let total=0,primary=0,fields=0,routes=0,ops=0;
  const allNames=new Set<string>();
  for(const c of configs){
@@ -33,8 +33,8 @@ test("Step 2 configuration matches all 28 supplied financial mappings and preser
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(190);expect(primary).toBe(56);expect(ops).toBe(44);expect(allNames.size).toBe(10);expect(shortfallRoute.fields.length).toBe(3);
- console.log("STEP2_CONTENT "+JSON.stringify({problems:28,total,primary,conditional:total-primary,ops,fields,routes}));
+ expect(total).toBe(187);expect(primary).toBe(55);expect(ops).toBe(82);expect(allNames.size).toBe(10);expect(shortfallRoute.fields.length).toBe(3);
+ console.log("STEP2_CONTENT "+JSON.stringify({problems:27,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
  test.setTimeout(90000);

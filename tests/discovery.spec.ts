@@ -18,10 +18,10 @@ const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =
   salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
 
 
-test("all 28 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
+test("all 27 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(28);
+  await expect(cards).toHaveCount(27);
   const missed = page.locator('[data-problem="problem-1"]');
   const slow = page.locator('[data-problem="problem-5"]');
   const confirmation = missed.getByRole("checkbox", { name: "Missed calls", exact: true });
@@ -96,7 +96,7 @@ test("requested pastel headings and compact agent headers across all problems", 
   test.setTimeout(120000);
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(28);
+  await expect(cards).toHaveCount(27);
   for (const card of await cards.all()) {
     await expect(card.locator(".problem-confirm > span")).toHaveCSS("color", "rgb(242, 173, 173)");
     await card.getByRole("button", { name: /^Expand/ }).click();
@@ -169,12 +169,12 @@ test("all seven category subtitles and all 28 problem cards are in the requested
     ["Appointments", [3,12,13,14,15,16]],
     ["Buyers", [4,18,21]],
     ["Employees", [17,19,20,28]],
-    ["Payments", [22,23]],
+    ["Payments", [23]],
     ["Reviews", [24]],
     ["Business information", [25,26,27]],
   ] as const;
   await expect(groups).toHaveCount(expected.length);
-  await expect(page.locator(".problem-card")).toHaveCount(28);
+  await expect(page.locator(".problem-card")).toHaveCount(27);
   for (let i = 0; i < expected.length; i++) {
     const group = groups.nth(i);
     const [title, ids] = expected[i];
@@ -198,7 +198,7 @@ test("all seven category subtitles and all 28 problem cards are in the requested
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Many routine questions","Employees answering the same questions","Too much manual work","Employees overloaded","Missed payment reminders","Invoices not followed up regularly","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Many routine questions","Employees answering the same questions","Too much manual work","Employees overloaded","Invoices not followed up regularly","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -226,7 +226,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -237,7 +237,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -247,7 +247,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer appointments booked"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -257,7 +257,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -266,7 +266,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -277,7 +277,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs",
       "Higher cost per close"
     ]
@@ -288,7 +288,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost qualified leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher cost per close"
     ]
   },
@@ -298,7 +298,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -308,7 +308,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer old leads reactivated"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -319,7 +319,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -329,7 +329,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher marketing costs"
     ]
   },
@@ -340,7 +340,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Unused appointment slots"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -351,7 +351,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Unused appointment slots"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -362,7 +362,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer buyers served"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -373,7 +373,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Less employee time available for other work"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher employee costs"
     ]
   },
@@ -383,7 +383,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer buyers served"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted employee costs"
     ]
   },
@@ -396,7 +396,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     "financial": [
       "Higher employee costs",
       "Wasted employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -406,7 +406,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -429,7 +429,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     "financial": [
       "Higher employee costs",
       "Wasted employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   },
   {
@@ -439,16 +439,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost existing buyers"
     ],
     "financial": [
-      "Lost potential revenue"
-    ]
-  },
-  {
-    "id": "problem-22",
-    "operational": [
-      "More unpaid invoices"
-    ],
-    "financial": [
-      "Delayed cash collection"
+      "Lost revenue"
     ]
   },
   {
@@ -469,7 +460,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Fewer new buyers"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Higher cost per close"
     ]
   },
@@ -487,7 +478,7 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
       "Lost leads"
     ],
     "financial": [
-      "Lost potential revenue",
+      "Lost revenue",
       "Wasted lead acquisition costs"
     ]
   },
@@ -507,14 +498,15 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ],
     "financial": [
       "Higher employee costs",
-      "Lost potential revenue"
+      "Lost revenue"
     ]
   }
 ];
-  await expect(page.locator(".problem-card")).toHaveCount(28);
+  await expect(page.locator(".problem-card")).toHaveCount(27);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
+    if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices");item.financial.push("Delayed cash collection","Money lost from unpaid invoices");}
     const card = page.locator('[data-problem="' + item.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const [i, labels] of [item.operational, item.financial].entries()) {
@@ -554,13 +546,13 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
   const slow = page.locator('[data-problem="problem-5"]');
   for (const card of [missed, slow]) await card.getByRole("button", { name: /^Expand/ }).click();
   await missed.getByRole("checkbox", { name: "Lost leads", exact: true }).check();
-  await missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await missed.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await expect(slow.getByRole("checkbox", { name: "Lost leads", exact: true })).not.toBeChecked();
-  await expect(slow.getByRole("checkbox", { name: "Lost potential revenue", exact: true })).not.toBeChecked();
+  await expect(slow.getByRole("checkbox", { name: "Lost revenue", exact: true })).not.toBeChecked();
   await missed.getByRole("button", { name: /^Collapse/ }).click();
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeChecked();
-  await expect(missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true })).toBeChecked();
+  await expect(missed.getByRole("checkbox", { name: "Lost revenue", exact: true })).toBeChecked();
   await expect(missed.locator(".outcome-list li")).toHaveText(["Fewer lost leads", "Increased revenue potential"]);
 });
 
@@ -1002,22 +994,6 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
     ]
   },
   {
-    "id": "problem-22",
-    "ids": [
-      "payments"
-    ],
-    "names": [
-      "Payments & Collections Agent"
-    ],
-    "conditions": [
-      {
-        "solutionId": "payments",
-        "type": "direct",
-        "condition": "Direct match."
-      }
-    ]
-  },
-  {
     "id": "problem-23",
     "ids": [
       "payments"
@@ -1159,7 +1135,7 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
   expect(Object.keys(agents)).toHaveLength(9);
   expect(Object.values(agents).filter(agent => agent.kind === "shared-feature").map(agent => agent.name)).toEqual(["Smart Dashboard", "CRM Integration"]);
   await page.goto("/");
-  await expect(page.locator(".problem-card")).toHaveCount(28);
+  await expect(page.locator(".problem-card")).toHaveCount(27);
   for (const item of expected) {
     const problem = problems.find(p => p.id === item.id)!;
     expect(problem.solutions.map(({ solutionId, type, condition }) => ({ solutionId, type, condition }))).toEqual(item.conditions);
@@ -1357,6 +1333,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   },
   "payments": {
     "operational": [
+      "Fewer missed payment reminders",
       "Fewer unpaid invoices",
       "More employee time available for other work"
     ],
@@ -1389,7 +1366,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     "financial": []
   }
 };
-  expect(Object.keys(positiveOutcomes)).toHaveLength(24);
+  expect(Object.keys(positiveOutcomes)).toHaveLength(25);
   await page.goto("/");
   for (const problem of problems) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
@@ -1415,11 +1392,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 144 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(144);
+test("all 146 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(146);
   expect(pendingPersonalizedRelationships).toHaveLength(8);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(144);
+  expect(new Set(keys).size).toBe(146);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];
@@ -1466,12 +1443,12 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   }
   await missed.getByRole("checkbox", { name: labels[2], exact: true }).uncheck();
   await expect(list).toHaveCount(0);
-  await missed.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await missed.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
   const booking = page.locator('[data-problem="problem-3"]');
   await booking.getByRole("button", { name: /^Expand/ }).click();
   const bookingInbound = booking.locator('[data-solution="inbound"]');
-  await booking.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await booking.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await bookingInbound.getByText("How the agent functions", { exact: true }).click();
   await expect(bookingInbound.locator(".function-list li > span")).toHaveText(["Checks appointment availability","Books appointments"]);
   await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
@@ -1485,7 +1462,7 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   }
   const manual = page.locator('[data-problem="problem-20"]');
   await manual.getByRole("button", { name: /^Expand/ }).click();
-  await manual.getByRole("checkbox", { name: "Lost potential revenue", exact: true }).check();
+  await manual.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   const review = manual.locator('[data-solution="reviews"]');
   await review.getByText("How the agent functions", { exact: true }).click();
   await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue potential"]);
@@ -1515,8 +1492,8 @@ test("all explanation records correspond to the existing approved relationships"
       expect(visibleOutcomeExplanations(problem, agent, kind, state).map(o => o.id)).toEqual(shown.filter(o => actual[o.id] || addedExplanation(problem.id,agent.id,o.id)).map(o => o.id));
     }
   }
-  expect(allCount).toBe(58);
-  expect(personalizedCount).toBe(144);
+  expect(allCount).toBe(59);
+  expect(personalizedCount).toBe(146);
 });
 
 test("every card displays exact approved explanations in order in both viewing modes", async ({ page }) => {
@@ -1613,7 +1590,7 @@ test("explanations update dynamically and pending relationships never fall back"
   const entry = card.locator('[data-solution="inbound"]');
   const op = entry.locator("details").nth(1), fin = entry.locator("details").nth(2);
   await op.locator("summary").click(); await fin.locator("summary").click();
-  const lead=card.getByRole("checkbox",{name:"Lost leads",exact:true}), revenue=card.getByRole("checkbox",{name:"Lost potential revenue",exact:true});
+  const lead=card.getByRole("checkbox",{name:"Lost leads",exact:true}), revenue=card.getByRole("checkbox",{name:"Lost revenue",exact:true});
   await lead.check();
   await expect(op.locator("h5")).toHaveText(["Fewer lost leads"]);
   await expect(fin.locator(".explanation")).toHaveCount(0);
@@ -1632,7 +1609,7 @@ test("explanations update dynamically and pending relationships never fall back"
   const manual=page.locator('[data-problem="problem-20"]');
   await manual.getByRole("button",{name:/^Expand/}).click();
   const review=manual.locator('[data-solution="reviews"]'), inbound=manual.locator('[data-solution="inbound"]');
-  await manual.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+  await manual.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
   await review.locator("details").nth(2).locator("summary").click();
   await expect(review.locator(".outcome-list li")).toHaveText(["Increased revenue potential"]);
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");

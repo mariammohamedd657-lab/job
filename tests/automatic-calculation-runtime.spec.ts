@@ -88,14 +88,17 @@ test("financial calculations resolve hidden operational prerequisites without se
  expect(r.values["fin:potential-revenue"]).toBe(0);
 });
 test("payment amount uses distinct payments rather than missed reminder events in the live graph",()=>{
- const c=configs.find(c=>c.id==="problem-22")!;
- const graph=calculationGraph(c,[],[]);
- const r=solve(c,{affected:"20","step2:payments-without-reminders":"8",moneyAverage:"50"},graph);
+ const c=configs.find(c=>c.id==="problem-28")!, k=(suffix:string)=>"op:missed-payment-reminders:"+suffix;
+ const graph=calculationGraph(c,["negative-operational-missed-payment-reminders"],[]);
+ const r=solve(c,{[k("total")]:"100",[k("result")]:"20",[k("distinct-payments")]:"8",[k("money-average")]:"50"},graph);
  expect(r.errors).toEqual([]);
- expect(r.values.moneyTotal).toBe(400);
- const reverse=solve(c,{moneyTotal:"400",moneyAverage:"50"},graph);
+ expect(r.values[k("sent")]).toBe(80);
+ expect(r.values[k("rate")]).toBe(20);
+ expect(r.values[k("money-total")]).toBe(400);
+ const reverse=solve(c,{[k("money-total")]:"400",[k("money-average")]:"50"},graph);
  expect(reverse.errors).toEqual([]);
- expect(reverse.values["step2:payments-without-reminders"]).toBe(8);
+ expect(reverse.values[k("distinct-payments")]).toBe(8);
+ expect(reverse.values[k("result")]).toBeUndefined();
  expect(reverse.values.affected).toBeUndefined();
 });
 test("attendance loss can be computed from the existing distinct appointment count",()=>{
