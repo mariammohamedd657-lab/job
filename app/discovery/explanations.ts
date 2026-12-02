@@ -330,10 +330,10 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-operational-more-tasks-completed": "Routine requests can be completed while employees work on other tasks. Employees have more time to complete work that previously remained unfinished because they were overloaded.",
       "positive-financial-increased-revenue-potential": "Buyers who previously might have left because employees were too busy to help can now continue with their purchases. Employees also have more time to serve paying buyers and complete work that can generate revenue.",
       "positive-financial-lower-employee-costs": "The business can handle more routine buyer requests without requiring employees to handle every request personally. If fewer paid overtime hours or additional employees are needed, employee costs decrease."
-    }
-  },
-  "problem-22": {
+    },
     "payments": {
+      "positive-operational-fewer-missed-payment-reminders": "The agent sends scheduled payment reminders without relying on overloaded employees to remember each one.",
+      "positive-financial-less-money-lost-from-unpaid-invoices": "Following up on unpaid invoices can recover some amounts that would otherwise remain unrecoverable. Buyers must still be willing and able to pay.",
       "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payment deadlines receive reminders. Buyers who are able to pay are less likely to leave their invoices unpaid simply because they forgot about them.",
       "positive-financial-faster-cash-collection": "Buyers who forget their payment deadlines receive reminders and may pay sooner. The business receives the money it is owed earlier instead of waiting for buyers to remember their payments."
     }

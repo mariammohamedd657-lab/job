@@ -33,6 +33,7 @@ const opKeys:Record<string,Record<string,string>>={
  "lost-existing-customers":{result:"lost_existing_buyers",affected:"affected_existing_buyers",rate:"existing_buyer_loss_rate"},
  "less-staff-time-available-for-other-work":{"avoidable-percentage":"avoidable_time_percentage","necessary-time":"necessary_time",result:"avoidable_time"},
  "fewer-tasks-completed":{result:"incomplete_tasks",affected:"affected_tasks",completed:"completed_affected_tasks"},
+ "missed-payment-reminders":{total:"payment_reminders.total",result:"payment_reminders.affected",sent:"payment_reminders.unaffected",rate:"payment_reminders.affected_rate","sent-rate":"payment_reminders.unaffected_rate",months:"problem_duration",days:"measurement_period",daily:"affected_daily_rate",target:"target_value",difference:"actual_target_difference","target-rate":"percentage_of_target","distinct-payments":"affected_payments","money-total":"payments_without_reminders_amount","money-average":"average_payment_amount"},
  "more-unpaid-invoices":{"affected-invoices":"affected_invoices","invoice-loss-rate":"invoice_loss_rate",result:"additional_unpaid_invoices"},
  "fewer-customer-reviews":{"additional-review-rate":"additional_review_rate",result:"potential_reviews_lost"},
  "fewer-closes":{result:"lost_closes"},
