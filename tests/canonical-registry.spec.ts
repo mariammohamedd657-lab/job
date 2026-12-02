@@ -6,6 +6,7 @@ import {registryFor,registeredPopulationRelationships} from "../app/quantificati
 import {problemPairRelationships,crossPanelIdentitySpecification,populationRelationshipSpecification} from "../app/quantification/canonical-relationships";
 import {solve} from "../app/quantification/solver";
 import {problems} from "../app/discovery/data";
+import {displayFinancialImpacts,displayedFinancialSelectionIds} from "../app/discovery/cost-impacts";
 import {financialContent} from "../app/quantification/step2-content";
 import {financialEquations} from "../app/quantification/financial-equations";
 import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
@@ -70,7 +71,7 @@ test("browser uses canonical field identities in all 28 problem selectors and fi
  for(const problem of problems){
   const card=page.locator('[data-problem="'+problem.id+'"]');
   await card.getByRole("button",{name:/^Expand/}).click();
-  for(const impact of problem.financialImpacts)await card.getByRole("checkbox",{name:impact.label,exact:true}).check();
+  for(const impact of displayFinancialImpacts(problem))await card.getByRole("checkbox",{name:impact.label,exact:true}).check();
   await card.getByRole("button",{name:/^Collapse/}).click();
  }
  await page.getByRole("link",{name:"Quantification"}).click();
@@ -78,7 +79,7 @@ test("browser uses canonical field identities in all 28 problem selectors and fi
  for(const c of configs){
   await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+c.id+'"]').click();
   const registry=registryFor(c.id),problem=problems.find(p=>p.id===c.id)!;
-  const selected=selectedFinancialOutcomes(problem.financialImpacts.map(i=>i.id));
+  const selected=selectedFinancialOutcomes(displayedFinancialSelectionIds(problem));
   const visible=financialContent(c).filter(outcome=>selected.includes(outcome.id));
   const base=page.locator('.q-calculator input[data-quantity="affected"]').first();
   await expect(base).toHaveAttribute("data-canonical-quantity",registry.instances.affected.canonicalId);

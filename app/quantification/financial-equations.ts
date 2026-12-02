@@ -48,6 +48,7 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
   prod(h("other"),h("resources"),k("average-additional-resource"),1,"Additional other costs = resource quantity × unit cost");
   sum(h("result"),["marketing","staff","collection","financing","other"].map(h),"Complete nonoverlapping additional cost breakdown");
  }
+ if(has("F11"))positive(k("delivery-higher-per-close"),k("delivery-actual-per-close"),k("delivery-comparable-per-close"),k("delivery-difference-per-close"));
  // F4: existing operational sources are explicit keys in route metadata.
  const walk=(routes:ContentRoute[],visit:(route:ContentRoute)=>void)=>{for(const route of routes){visit(route);walk(route.children??[],visit);}};
  if(has("F4")){

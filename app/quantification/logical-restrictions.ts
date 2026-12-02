@@ -58,6 +58,7 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
  group(k("cash-collected-late"),[k("recovered-unpaid"),k("pending-unpaid")],"Cash received late and Outstanding cash cannot exceed Cash collected late");
  group(k("original-unpaid"),[k("recovered-unpaid"),k("pending-unpaid"),k("unpaid-loss")],"Recovered, pending and unrecoverable amounts cannot exceed original unpaid amount");
  group(k("pending-unpaid"),[k("estimated-invoice-loss"),k("expected-recoverable")],"Estimated lost and recoverable amounts cannot exceed pending unpaid amount");
+ subset(k("delivery-actual-per-close"),k("delivery-higher-per-close"),"Higher delivery costs per close cannot exceed actual delivery cost per close");
  subset(k("paid-acquired"),k("paid-lost"),"Paid lost leads cannot exceed the corresponding acquired paid leads");
  subset(k("marketing-spend"),k("wasted-marketing"),"Wasted marketing cannot exceed corresponding marketing spend");
  subset(k("corresponding-hours"),k("wasted-hours"),"Wasted paid hours cannot exceed corresponding paid hours");

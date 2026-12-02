@@ -32,7 +32,10 @@ const cases:[string,Figures,string,number][]=[
  ["F8",{"potential-buyers":"15.544","average-revenue-buyer":"89","average-avoided-buyer":"890"},"potential-profit",-12450.744],
  ["F9",{"estimated-higher:paid-leads":"80","average-paid-lead":"15"},"estimated-higher:marketing",1200],
  ["F10",{"pending-unpaid":"20000","expected-unrecoverable":"25"},"estimated-invoice-loss",5000],
- ["F10",{"pending-invoices":"100","expected-invoice-rate":"20","average-expected-unrecoverable":"250"},"estimated-invoice-loss",5000]
+ ["F10",{"pending-invoices":"100","expected-invoice-rate":"20","average-expected-unrecoverable":"250"},"estimated-invoice-loss",5000],
+ ["F11",{"delivery-actual-per-close":"75","delivery-comparable-per-close":"50"},"delivery-higher-per-close",25],
+ ["F11",{"delivery-actual-per-close":"40","delivery-comparable-per-close":"50"},"delivery-higher-per-close",0],
+ ["F11",{"delivery-higher-per-close":"25","delivery-comparable-per-close":"50"},"delivery-actual-per-close",75]
 ];
 for(const c of configs)test(c.id+" financial minimum inputs",()=>{
  const outcomes=financialContent(c),e=financialEquations(c,{fields:[],relations:[]});

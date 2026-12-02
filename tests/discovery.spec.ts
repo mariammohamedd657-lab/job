@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { agents, problems } from "../app/discovery/data";
+import {displayFinancialImpacts,financialImpactSelectionIds,supportsDeliveryCost} from "../app/discovery/cost-impacts";
 import { functionLibrary, configurationCapabilities, solutionFunctionReferences } from "../app/discovery/functions";
 import { matchedSolutions, visibleOutcomes, initialState, relevantFunctions, visibleOutcomeExplanations } from "../app/discovery/model";
 import { allBenefitExplanations, personalizedExplanations } from "../app/discovery/explanations";
@@ -35,7 +36,7 @@ test("all 26 problems, independent confirmation, expansion, and personalized out
   await expect(missed.getByRole("heading", { name: "Solution", exact: true })).toBeVisible();
   await expect(slow.getByRole("heading", { name: "Solution", exact: true })).toBeVisible();
   const buyer = missed.getByRole("checkbox", { name: "Lost leads", exact: true });
-  const money = missed.getByRole("checkbox", { name: "Wasted lead acquisition costs", exact: true });
+  const money = missed.getByRole("checkbox", { name: "Higher operating costs", exact: true });
   const entry = missed.locator(".solution-entry");
   const op = entry.locator(".solution-card > .two-columns > div").nth(0);
   const fin = entry.locator(".solution-card > .two-columns > div").nth(1);
@@ -44,7 +45,7 @@ test("all 26 problems, independent confirmation, expansion, and personalized out
   await expect(fin.locator(".outcome-list li")).toHaveCount(0);
   await expect(money).not.toBeChecked();
   await money.check();
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs","Lower cost per close"]);
   await expect(slow.getByRole("checkbox", { name: "Lost leads" })).not.toBeChecked();
   await missed.getByText("How the agent functions", { exact: true }).click();
   await missed.getByText("How it produces operational outcomes", { exact: true }).click();
@@ -52,7 +53,7 @@ test("all 26 problems, independent confirmation, expansion, and personalized out
   await expect(missed.locator("details[open]")).toHaveCount(3);
   await expect(missed.locator(".function-list li > span")).toHaveText(["Answers incoming calls"]);
   await expect(missed.locator(".personalized-function")).toHaveCSS("color", "rgb(16, 184, 92)");
-  await expect(missed.locator(".explanation")).toHaveCount(2);
+  await expect(missed.locator(".explanation")).toHaveCount(1+visibleOutcomeExplanations(problems.find(p=>p.id==="problem-1")!,agents.inbound,"financial",{...initialState,selected:{operational:[],financial:financialImpactSelectionIds(problems.find(p=>p.id==="problem-1")!,"negative-financial-higher-operating-costs")}}).length);
   await missed.getByRole("button", { name: "All benefits" }).click();
   await expect(op.locator(".outcome-list li")).toHaveText(["Fewer lost leads","Fewer lost qualified leads","More appointments booked","More buyers served","Fewer lost existing buyers","More employee time available for other work"]);
   await expect(fin.locator(".outcome-list li")).toHaveText(["Increased revenue potential","Less wasted lead acquisition costs","Lower cost per close","Lower employee costs","Less wasted employee costs"]);
@@ -68,10 +69,10 @@ test("all 26 problems, independent confirmation, expansion, and personalized out
   await expect(missed.locator("details[open]")).toHaveCount(3);
   await missed.getByRole("button", { name: "Personalized" }).click();
   await expect(op.locator(".outcome-list li")).toHaveText(["Fewer lost leads"]);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs","Lower cost per close"]);
   await buyer.uncheck();
   await expect(op.locator(".outcome-list li")).toHaveCount(0);
-  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs"]);
+  await expect(fin.locator(".outcome-list li")).toHaveText(["Less wasted lead acquisition costs","Lower cost per close"]);
   await money.uncheck();
   await expect(fin.locator(".outcome-list li")).toHaveCount(0);
   await expect(op.locator(".empty-note")).toHaveText("No related operational impact has been confirmed.");
@@ -208,7 +209,7 @@ test("existing problem titles and sample agent content are preserved", async ({ 
   const guardian = page.locator('[data-problem="problem-14"]');
   await guardian.getByRole("button", { name: /^Expand/ }).click();
   await guardian.getByRole("checkbox", { name: "Unused appointment slots" }).check();
-  await guardian.getByRole("checkbox", { name: "Wasted employee costs" }).check();
+  await guardian.getByRole("checkbox", { name: "Higher operating costs" }).check();
   await expect(guardian.locator(".outcome-list li")).toHaveText(["Fewer unused appointment slots", "Less wasted employee costs"]);
   await guardian.getByRole("button", { name: "All benefits" }).click();
   await expect(guardian.locator(".outcome-list").getByText("More appointments attended", { exact: true })).toBeVisible();
@@ -497,7 +498,9 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices","Invoices not followed up regularly");item.financial.push("Cash collected late","Cash lost","Higher collection costs");}
     const card = page.locator('[data-problem="' + item.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
-    for (const [i, labels] of [item.operational, item.financial].entries()) {
+    const costLabels=new Set(["Wasted lead acquisition costs","Higher cost per close","Higher marketing costs","Higher employee costs","Wasted employee costs","Higher collection costs"]);
+    const financialLabels=[...new Set(item.financial.flatMap(label=>costLabels.has(label)?["Higher operating costs",...(supportsDeliveryCost(item.id)?["Higher delivery costs per close"]:[])]:[label]))];
+    for (const [i, labels] of [item.operational, financialLabels].entries()) {
       const column = card.locator(".impact-columns > div").nth(i);
       const inputs = column.getByRole("checkbox");
       await expect(inputs).toHaveCount(labels.length);
@@ -510,17 +513,16 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
         await expect(input).toBeChecked();
         const problem = problems.find(p => p.id === item.id)!;
         const kind = i === 0 ? "operational" : "financial";
-        const impact = (i === 0 ? problem.operationalImpacts : problem.financialImpacts).find(x => x.label === label)!;
-        const outcomeId = negativeToPositive[kind][impact.id];
+        const impact = (i === 0 ? problem.operationalImpacts : displayFinancialImpacts(problem)).find(x => x.label === label)!;
+        const ids=kind==="financial"?financialImpactSelectionIds(problem,impact.id):[impact.id];
+        const state={...initialState,selected:{...initialState.selected,[kind]:ids}};
         for (const rel of problem.solutions) {
           const agent = agents[rel.solutionId];
           const entry = card.locator('[data-solution="' + agent.id + '"]');
-          const supplemental = salesStageImpactRelationships.filter(r=>r.problemId===problem.id&&r.impactId===impact.id);
-          const supported = supplemental.length ? supplemental.some(r=>r.solutionId===agent.id) : solutionOutcomeIds[agent.id][kind].includes(outcomeId);
           const outcomeColumn = entry.locator(".solution-card > .two-columns > div").nth(i);
           const otherColumn = entry.locator(".solution-card > .two-columns > div").nth(1-i);
-          if (supported) await expect(outcomeColumn.locator(".outcome-list li")).toHaveText([positiveOutcomes[outcomeId].title]);
-          else await expect(outcomeColumn.locator(".outcome-list li")).toHaveCount(0);
+          const expected=visibleOutcomes(problem,agent,kind,state).map(o=>o.title);
+          await expect(outcomeColumn.locator(".outcome-list li")).toHaveText(expected);
           await expect(otherColumn.locator(".outcome-list li")).toHaveCount(0);
         }
         await input.uncheck();
@@ -1396,7 +1398,7 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   await entry.getByText("How the agent functions", { exact: true }).click();
   const list = entry.locator(".function-list");
   await expect(list).toHaveCount(0);
-  const labels = ["Lost leads", "Wasted lead acquisition costs", "Higher cost per close"];
+  const labels = ["Lost leads", "Higher operating costs"];
   for (const name of labels) {
     await missed.getByRole("checkbox", { name, exact: true }).check();
     await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
@@ -1410,11 +1412,11 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
   await expect(list.locator("li").first()).toHaveCSS("color", "rgb(244, 244, 244)");
   for (const name of labels) await expect(missed.getByRole("checkbox", { name, exact: true })).toBeChecked();
   await entry.getByRole("button", { name: "Personalized" }).click();
-  for (const name of labels.slice(0,2)) {
+  for (const name of labels.slice(0,1)) {
     await missed.getByRole("checkbox", { name, exact: true }).uncheck();
     await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
   }
-  await missed.getByRole("checkbox", { name: labels[2], exact: true }).uncheck();
+  await missed.getByRole("checkbox", { name: labels[1], exact: true }).uncheck();
   await expect(list).toHaveCount(0);
   await missed.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   await expect(list.locator("li > span")).toHaveText(["Answers incoming calls"]);
@@ -1516,7 +1518,7 @@ test("every card displays exact approved explanations in order in both viewing m
       await expect(card.locator("input:checked")).toHaveCount(0);
       await entry.getByRole("button", { name: "Personalized" }).click();
     }
-    for (const impact of [...problem.operationalImpacts,...problem.financialImpacts]) await card.getByRole("checkbox", {name:impact.label,exact:true}).check();
+    for (const impact of [...problem.operationalImpacts,...displayFinancialImpacts(problem)]) await card.getByRole("checkbox", {name:impact.label,exact:true}).check();
     for (const relationship of problem.solutions) {
       const agent = agents[relationship.solutionId];
       const entry = card.locator('[data-solution="' + agent.id + '"]');
@@ -1550,7 +1552,7 @@ test("every card displays exact approved explanations in order in both viewing m
         } else await expect(panel.locator(".description-content")).toHaveText("");
       }
     }
-    for (const impact of [...problem.operationalImpacts,...problem.financialImpacts]) await card.getByRole("checkbox",{name:impact.label,exact:true}).uncheck();
+    for (const impact of [...problem.operationalImpacts,...displayFinancialImpacts(problem)]) await card.getByRole("checkbox",{name:impact.label,exact:true}).uncheck();
     await expect(card.locator(".explanation")).toHaveCount(0);
     await card.getByRole("button", { name: /^Collapse/ }).click();
   }
@@ -1651,4 +1653,30 @@ test("new Discovery sales-stage choices display corresponding personalized outco
   await card.locator('input[data-quantity="op:fewer-closes:result"]').fill("7");
   await expect(card.locator(".op-result-row strong")).toHaveText("7");
   await expect(page.getByText("Impact on the sales process",{exact:true})).toHaveCount(0);
+});
+
+test("cost types use compact independent persistent pink popovers",async({page})=>{
+ await page.goto("/");
+ const card=page.locator('[data-problem="problem-28"]');
+ await card.locator(".problem-toggle").click();
+ const group=card.getByRole("checkbox",{name:"Higher operating costs",exact:true});
+ const trigger=card.getByRole("button",{name:"Higher operating costs types",exact:true});
+ const delivery=card.getByRole("button",{name:"Higher delivery costs per close types",exact:true});
+ await expect(card.getByRole("checkbox",{name:"Higher employee costs",exact:true})).toHaveCount(0);
+ await expect(card.getByRole("checkbox",{name:"Higher collection costs",exact:true})).toHaveCount(0);
+ await trigger.click();
+ const choice=card.getByRole("button",{name:"Employee costs",exact:true});
+ await expect(choice).toHaveCSS("color","rgb(166, 161, 170)");
+ await choice.click();await expect(choice).toHaveAttribute("aria-pressed","true");await expect(choice).toHaveCSS("color","rgb(255, 105, 180)");
+ await card.getByRole("button",{name:"Collection costs",exact:true}).click();
+ await expect(group).not.toBeChecked();
+ await trigger.click();await expect(choice).toHaveCount(0);
+ await delivery.click();await card.getByRole("button",{name:"Material costs",exact:true}).click();
+ await page.keyboard.press("Escape");await expect(delivery).toHaveAttribute("aria-expanded","false");
+ await trigger.click();await expect(choice).toHaveAttribute("aria-pressed","true");
+ await page.keyboard.press("Escape");
+ await group.check();
+ await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("link",{name:"Discovery"}).click();
+ await expect(group).toBeChecked();await trigger.click();await expect(choice).toHaveAttribute("aria-pressed","true");
+ await choice.click();await expect(choice).toHaveAttribute("aria-pressed","false");
 });

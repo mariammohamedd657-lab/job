@@ -1,6 +1,7 @@
 import type {Config} from "./config";
 import {normalizeField} from "./quantity-identity";
 import {problems} from "../discovery/data";
+import {supportsDeliveryCost} from "../discovery/cost-impacts";
 import {operationalPanels,operationalMethods} from "./operational-data";
 
 // Step 2 presentation metadata only. Existing solver IDs are reused explicitly.
@@ -18,6 +19,7 @@ const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [14,15,16])mapping[n]=[[4,7,8],[1,2,3,9]];
 Object.assign(mapping,{17:[[4],[1,2,3,7,8,9]],19:[[4],[3,9]],20:[[3,4,9],[1,2,7,8]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
+for(const n of [17,19,20,28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
  "Do not aggregate revenue loss and contribution profit loss for the same purchases.",
@@ -39,7 +41,7 @@ export function financialContent(config:Config):ContentOutcome[]{
  const base=(key:string,label?:string):ContentField=>{const field=Object.values(config.fields).flat().find(x=>x.key===key)!;return {...field,label:label??field.label,shared:"problem"};};
  const outcomes:Record<number,ContentOutcome>={};
  function add(i:number,primary:ContentField,fields:ContentField[],reference:string,routes:ContentRoute[],condition:string){
-  outcomes[i]={id:"F"+i,name:primary.label,kind:i<=6?"Confirmed":"Estimated",primary,fields:[...fields,primary],routes,reference,condition,applicability:mapping[n][0].includes(i)?"primary":"conditional"};
+  outcomes[i]={id:"F"+i,name:primary.label,kind:i<=6||i===11?"Confirmed":"Estimated",primary,fields:[...fields,primary],routes,reference,condition,applicability:mapping[n][0].includes(i)?"primary":"conditional"};
  }
  const purchases=f("confirmed-purchases","Confirmed purchases lost","Purchases"),avgPurchase=f("average-revenue-purchase","Average revenue per purchase","$/Purchase"),purchaseRevenue=f("purchase-revenue","Confirmed purchase revenue before the loss"),retained=f("retained-revenue","Retained purchase revenue"),rev=f("confirmed-revenue","Confirmed revenue loss"),avoided=f("avoided-variable","Avoided variable costs"),profit=signed("confirmed-profit","Confirmed contribution profit loss");
  const purchaseBasis=[f("purchase-total-revenue","Total revenue"),f("purchase-variable-costs","Total variable costs"),signed("purchase-total-profit","Total contribution profit")];
@@ -117,6 +119,10 @@ export function financialContent(config:Config):ContentOutcome[]{
  route("invoice-rate","Expected invoice loss rate",[f("pending-invoices","Pending invoices","Invoices"),pct("expected-invoice-rate","Expected invoice loss rate"),f("average-expected-unrecoverable","Average expected unrecoverable amount per lost invoice","$/Invoice")],"Estimated money lost = Pending invoices × Expected invoice loss rate ÷ 100 × Average expected unrecoverable amount per lost invoice."),
  route("recoverable","Expected recoverable amount",[f("expected-recoverable","Expected recoverable amount")],"Estimated money lost = Pending unpaid amount − Expected recoverable amount.")
  ],"Exclude confirmed unrecoverable balances from pending unpaid amounts.");
+ const deliveryActual=f("delivery-actual-per-close","Actual delivery cost per close","$/Close"),deliveryComparable=f("delivery-comparable-per-close","Comparable delivery cost per close without the problem","$/Close"),deliveryHigher=f("delivery-higher-per-close","Higher delivery costs per close","$/Close");
+ add(11,deliveryHigher,[deliveryActual,deliveryComparable],"Higher delivery costs per close = max(0, Actual delivery cost per close − Comparable delivery cost per close without the problem).",[
+  alt("delivery-difference",[signed("delivery-difference-per-close","Delivery cost difference per close","$/Close")],"Signed delivery cost difference = actual delivery cost per close − comparable delivery cost per close.")
+ ],"Compare the same delivery scope, close population, currency and period. Exclude lead acquisition and operating costs counted elsewhere. A reduction in operating expense alone does not establish a change in delivery cost per close.");
  return [...mapping[n][0],...mapping[n][1]].sort((a,b)=>a-b).map(i=>{const outcome=outcomes[i];return {...outcome,primary:normalizeField(config.id,outcome.primary),fields:outcome.fields.map(f=>normalizeField(config.id,f)),routes:normalizeRoutes(config.id,outcome.routes),additionalResults:outcome.additionalResults?.map(f=>normalizeField(config.id,f))};});
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useReducer, useState, type ReactNode } from "react";
+import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "react";
+import { displayFinancialImpacts, financialImpactSelectionIds } from "./cost-impacts";
 import { agents, problems, problemCategories, type Agent, type AgentIcon, type ImpactKind, type Outcome, type Problem } from "./data";
 import { initialState, matchedSolutions, problemReducer, relevantFunctions, visibleOutcomes, visibleOutcomeExplanations, type Mode, type ProblemState } from "./model";
 import { functionLibrary } from "./functions";
@@ -24,6 +25,29 @@ function Icon({ icon }: { icon: AgentIcon }) {
 }
 function CircleInput({ checked, onChange, label, className = "" }: { checked: boolean; onChange: () => void; label: string; className?: string }) {
   return <label className={`circle-label ${className}`}><input type="checkbox" className="circle-input" checked={checked} onChange={onChange}/><span>{label}</span></label>;
+}
+function CostTypesPopup({ label, types }: { label:string; types:readonly string[] }) {
+  const [open,setOpen]=useState(false);
+  const [selected,setSelected]=useState<string[]>([]);
+  const root=useRef<HTMLDivElement>(null);
+  const trigger=useRef<HTMLButtonElement>(null);
+  const id=useId();
+  useEffect(()=>{
+    if(!open)return;
+    const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};
+    const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);trigger.current?.focus();}};
+    document.addEventListener("pointerdown",outside);
+    document.addEventListener("keydown",escape);
+    return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);};
+  },[open]);
+  return <div className="cost-types" ref={root}>
+    <button ref={trigger} type="button" className="cost-types-trigger" aria-label={label+" types"} aria-expanded={open} aria-controls={id} data-has-selection={selected.length>0} onClick={()=>setOpen(v=>!v)}>
+      <svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.35"/><circle cx="9" cy="9" r="1.35"/><circle cx="14" cy="9" r="1.35"/></svg>
+    </button>
+    {open&&<div className="cost-types-popover" id={id} role="group" aria-label={label+" types"}>
+      {types.map(type=><button key={type} type="button" className="cost-type-choice" aria-pressed={selected.includes(type)} onClick={()=>setSelected(old=>old.includes(type)?old.filter(t=>t!==type):[...old,type])}><span className="cost-type-dot" aria-hidden="true"/><span>{type}</span></button>)}
+    </div>}
+  </div>;
 }
 function Description({ title, children, tone }: { title: string; children: ReactNode; tone?: ImpactKind }) {
   // Native independent disclosure state is preserved because the parent never unmounts.
@@ -81,9 +105,20 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
       <hr className="discovery-divider"/>
       <div className="two-columns impact-columns">
         {(["operational","financial"] as const).map(kind => {
-          const impacts = kind === "operational" ? problem.operationalImpacts : problem.financialImpacts;
+          const impacts = kind === "operational" ? problem.operationalImpacts.map(i=>({...i,costTypes:undefined})) : displayFinancialImpacts(problem);
           return <div key={kind}><h4 className="impact-heading"><span className={`impact-tone-${kind}`}>Confirmed {kind} impacts</span></h4>
-            {impacts.length ? <div className="impact-list">{impacts.map(impact => <CircleInput key={impact.id} checked={state.selected[kind].includes(impact.id)} onChange={() => { dispatch({type:"impact",kind,id:impact.id}); (kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,impact.id,!state.selected[kind].includes(impact.id)); }} label={impact.label}/>)}</div> : null}
+            {impacts.length ? <div className="impact-list">{impacts.map(impact => {
+              const checked=state.selected[kind].includes(impact.id);
+              const toggle=()=>{
+                const ids=kind==="financial"?financialImpactSelectionIds(problem,impact.id):[impact.id];
+                for(const id of ids)if(state.selected[kind].includes(id)!==!checked){
+                  dispatch({type:"impact",kind,id});
+                  (kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,id,!checked);
+                }
+              };
+              const input=<CircleInput checked={checked} onChange={toggle} label={impact.label}/>;
+              return impact.costTypes?<div className="cost-impact-row" key={impact.id}>{input}<CostTypesPopup label={impact.label} types={impact.costTypes}/></div>:<CircleInput key={impact.id} checked={checked} onChange={toggle} label={impact.label}/>;
+            })}</div> : null}
           </div>;
         })}
       </div>

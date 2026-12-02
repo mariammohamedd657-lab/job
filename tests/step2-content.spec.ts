@@ -3,11 +3,13 @@ import {configs} from "../app/quantification/config";
 import {financialContent,financialApplicability,routeFields,operationalAlternatives,shortfallRoute} from "../app/quantification/step2-content";
 import {operationalPanels} from "../app/quantification/operational-data";
 import {problems} from "../app/discovery/data";
+import {displayFinancialImpacts,displayedFinancialSelectionIds,supportsDeliveryCost} from "../app/discovery/cost-impacts";
 import {solve} from "../app/quantification/solver";
 import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
-const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Cash collected late","Cash lost","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices"];
+const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Cash collected late","Cash lost","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices","Higher delivery costs per close"];
 const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9,10]];
 const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
+for(let n=1;n<=28;n++)if(supportsDeliveryCost("problem-"+n))expectedConditional[n-1].push(11);
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
 test("Step 2 configuration matches all 26 active financial mappings and preserves the working solver",()=>{
  let total=0,primary=0,fields=0,routes=0,ops=0;
@@ -33,7 +35,7 @@ test("Step 2 configuration matches all 26 active financial mappings and preserve
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(181);expect(primary).toBe(53);expect(ops).toBe(82);expect(allNames.size).toBe(10);expect(shortfallRoute.fields.length).toBe(3);
+ expect(total).toBe(185);expect(primary).toBe(53);expect(ops).toBe(82);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
  console.log("STEP2_CONTENT "+JSON.stringify({problems:26,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
@@ -42,10 +44,10 @@ for(const c of configs)test("Step 2 selected financial content "+c.id,async({pag
  const p=problems.find(p=>p.id===c.id)!;
  const discovery=page.locator('[data-problem="'+c.id+'"]');
  await discovery.locator(".problem-toggle").click();
- for(const impact of p.financialImpacts)await discovery.getByRole("checkbox",{name:impact.label,exact:true}).check();
+ for(const impact of displayFinancialImpacts(p))await discovery.getByRole("checkbox",{name:impact.label,exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();await choose(page,c.id);
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
- const panel=page.locator(".fin-impact-content"),selected=selectedFinancialOutcomes(p.financialImpacts.map(i=>i.id)),outcomes=financialContent(c).filter(o=>selected.includes(o.id));
+ const panel=page.locator(".fin-impact-content"),selected=selectedFinancialOutcomes(displayedFinancialSelectionIds(p)),outcomes=financialContent(c).filter(o=>selected.includes(o.id));
  await expect(panel.locator(".fin-card")).toHaveCount(outcomes.length);
  for(const outcome of outcomes){
   const card=panel.locator('[data-financial-impact="'+outcome.id+'"]');

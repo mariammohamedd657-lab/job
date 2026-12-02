@@ -6705,6 +6705,98 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
     ],
     "evidence": "evidence-dependent"
   },
+  "actual_delivery_cost_per_close": {
+    "id": "actual_delivery_cost_per_close",
+    "name": "Actual delivery cost per close",
+    "definition": "Direct delivery cost per close in the affected scenario",
+    "unit": "Currency/Close",
+    "types": [
+      "AVG_MONEY"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "currency",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "comparable_delivery_cost_per_close": {
+    "id": "comparable_delivery_cost_per_close",
+    "name": "Comparable delivery cost per close without the problem",
+    "definition": "Direct delivery cost per close in a comparable unaffected scenario",
+    "unit": "Currency/Close",
+    "types": [
+      "AVG_MONEY"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "currency",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "higher_delivery_costs_per_close": {
+    "id": "higher_delivery_costs_per_close",
+    "name": "Higher delivery costs per close",
+    "definition": "Positive attributable increase in direct delivery cost per close",
+    "unit": "Currency/Close",
+    "types": [
+      "AVG_MONEY"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "currency",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "delivery_cost_difference_per_close": {
+    "id": "delivery_cost_difference_per_close",
+    "name": "Delivery cost difference per close",
+    "definition": "Signed difference between affected and comparable direct delivery cost per close",
+    "unit": "Currency/Close",
+    "types": [
+      "SIGNED_AVG"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "currency",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
   "payments_due": {
     "id": "payments_due",
     "name": "Cash due",

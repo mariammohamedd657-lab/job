@@ -2,6 +2,8 @@
 // Several Discovery impacts can select one existing financial outcome.
 export const discoveryFinancialOutcome:Readonly<Record<string,string>>={
  "negative-financial-lost-potential-revenue":"F7",
+ "negative-financial-higher-operating-costs":"F3",
+ "negative-financial-higher-delivery-costs-per-close":"F11",
  "negative-financial-wasted-marketing-spend":"F4",
  "negative-financial-wasted-staffing-costs":"F4",
  "negative-financial-higher-cost-per-customer":"F3",

@@ -80,3 +80,16 @@ body { background: #181818; color: #f4f4f4; }
 .problem-confirm{flex:1;padding:8px 0 8px 15px;min-height:54px;}
 .problem-toggle{height:auto;min-height:54px;flex:0 0 54px;}
 @media(max-width:480px){.problem-header{padding:0;}.problem-confirm{padding-left:10px;}}
+
+/* Compact floating cost classifications: no extra financial checkbox or layout expansion. */
+.cost-impact-row{display:flex;align-items:flex-start;gap:6px;min-width:0;}
+.cost-impact-row .circle-label{flex:0 1 auto;width:auto;min-width:0;}
+.cost-types{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;margin-top:0;}
+.cost-types-trigger{display:grid;place-items:center;width:25px;height:23px;padding:0;border:1px solid #554955;border-radius:7px;background:#28232a;color:#a9a2ab;cursor:pointer;}
+.cost-types-trigger:hover,.cost-types-trigger[aria-expanded=true]{background:#332833;border-color:#9c6684;}
+.cost-types-trigger[data-has-selection=true]{color:#ff69b4;border-color:#ff69b4;}
+.cost-types-popover{position:absolute;top:calc(100% + 6px);right:0;z-index:30;display:flex;flex-direction:column;gap:4px;width:max-content;max-width:min(258px,calc(100vw - 32px));box-sizing:border-box;padding:8px;background:#262127;border:1px solid #514451;border-radius:12px;box-shadow:0 10px 32px #0008;}
+.cost-type-choice{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.35;padding:5px 7px;border:0;border-radius:6px;color:#a6a1aa;background:transparent;cursor:pointer;}
+.cost-type-choice:hover{background:#342b35;}
+.cost-type-choice[aria-pressed=true]{color:#ff69b4;font-weight:500;}
+.cost-type-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;}
