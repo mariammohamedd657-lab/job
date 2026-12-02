@@ -22,6 +22,10 @@ const cases:[string,Figures,string,number][]=[
  ["F4",{"wasted-hours":"72","average-staff-hour":"25"},"wasted-staff",1800],
  ["F5",{"payments-due":"50000","timely-payments":"35000"},"delayed",15000],
  ["F5",{"delayed":"15000","average-late-invoice":"500"},"late-invoices",30],
+ ["F5",{"payments-due":"50000","timely-payments":"35000","unpaid-loss":"5000"},"cash-collected-late",10000],
+ ["F5",{"payments-due":"50000","timely-payments":"35000","cash-collected-late":"10000"},"unpaid-loss",5000],
+ ["F5",{"recovered-unpaid":"7000","pending-unpaid":"3000","unpaid-loss":"5000"},"delayed",15000],
+ ["F5",{"late-invoices":"30","average-late-invoice":"500","unrecoverable-invoices":"10","average-unrecoverable":"500"},"cash-collected-late",10000],
  ["F6",{"original-unpaid":"100000","recovered-unpaid":"70000","unpaid-loss":"10000"},"pending-unpaid",20000],
  ["F7",{"potential-buyers":"20","average-revenue-buyer":"500"},"potential-revenue",10000],
  ["F7",{"potential-revenue":"10000","average-revenue-buyer":"500"},"potential-buyers",20],
@@ -67,4 +71,22 @@ test("three-factor invoice routes retain nonzero results and do not infer unknow
   expect(reverse.errors).toEqual([]);
   expect(reverse.values["fin:average-expected-unrecoverable"]).toBeCloseTo(250);
  }
+});
+
+test("consolidated invoice card calculates forward, reverse and rejects contradictory amounts",()=>{
+ const c=configs.find(c=>c.id==="problem-28")!,e=financialEquations(c,{fields:[],relations:[]});
+ const raw={"fin:payments-due":"50000","fin:timely-payments":"35000","fin:unpaid-loss":"5000"};
+ const r=solve(c,raw,e,{includeBounds:true});expect(r.errors).toEqual([]);expect(r.values["fin:cash-collected-late"]).toBe(10000);expect(r.values["fin:delayed"]).toBe(15000);
+ const conflict=solve(c,{...raw,"fin:cash-collected-late":"16000"},e,{includeBounds:true});expect(conflict.errors.length).toBeGreaterThan(0);
+});
+test("both invoice impact selections produce one card with three results",async({page})=>{
+ await page.goto("/");const p=page.locator('[data-problem="problem-28"]');await p.locator(".problem-toggle").click();
+ await p.getByRole("checkbox",{name:"Delayed cash collection",exact:true}).check();await p.getByRole("checkbox",{name:"Money lost from unpaid invoices",exact:true}).check();
+ await page.getByRole("link",{name:"Quantification"}).click();await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="problem-28"]').click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ const card=page.locator('[data-financial-impact="F5"]');await expect(card).toHaveCount(1);await expect(page.locator('[data-financial-impact="F6"]')).toHaveCount(0);
+ await expect(card.locator(".op-impact-fields input")).toHaveCount(4);
+ await expect(card.locator(".op-result-row > span:first-child")).toHaveText(["Cash collected late","Cash lost","Cash collected late or lost"]);
+ await card.getByLabel("Cash due",{exact:true}).fill("50000");await card.getByLabel("Cash collected on time",{exact:true}).fill("35000");await card.getByLabel("Cash lost",{exact:true}).fill("5000");await expect(card.getByLabel("Cash collected late",{exact:true})).toHaveValue("10000");
+ await expect(card.locator(".op-result-row strong")).toHaveText(["10,000","5,000","15,000"]);
+ await card.getByRole("button",{name:"Alternative calculation methods",exact:true}).click();await expect(card.getByLabel("Outstanding cash",{exact:true})).toBeEditable();
 });

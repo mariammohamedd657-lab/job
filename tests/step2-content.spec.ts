@@ -5,7 +5,7 @@ import {operationalPanels} from "../app/quantification/operational-data";
 import {problems} from "../app/discovery/data";
 import {solve} from "../app/quantification/solver";
 import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
-const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Delayed cash collection","Money lost from unpaid invoices","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices"];
+const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Cash collected late","Cash lost","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices"];
 const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9,10]];
 const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};

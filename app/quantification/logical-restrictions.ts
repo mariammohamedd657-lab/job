@@ -52,7 +52,10 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
  subset(k("potential-revenue"),k("potential-profit"),"Potential contribution profit cannot exceed potential revenue loss");
  subset(k("buyer-scope-revenue"),k("buyer-total-profit"),"Contribution profit cannot exceed corresponding revenue");
  subset(k("average-revenue-buyer"),k("average-profit-buyer"),"Applicable average contribution profit cannot exceed average revenue");
- group(k("payments-due"),[k("timely-payments"),k("delayed")],"Timely and delayed payments cannot exceed due payments");
+ group(k("payments-due"),[k("timely-payments"),k("delayed")],"Cash collected on time and cash collected late or lost cannot exceed Cash due");
+ group(k("payments-due"),[k("timely-payments"),k("cash-collected-late"),k("unpaid-loss")],"Cash collected on time, Cash collected late and Cash lost cannot exceed Cash due");
+ group(k("delayed"),[k("cash-collected-late"),k("unpaid-loss")],"Cash collected late and Cash lost cannot exceed Cash collected late or lost");
+ group(k("cash-collected-late"),[k("recovered-unpaid"),k("pending-unpaid")],"Cash received late and Outstanding cash cannot exceed Cash collected late");
  group(k("original-unpaid"),[k("recovered-unpaid"),k("pending-unpaid"),k("unpaid-loss")],"Recovered, pending and unrecoverable amounts cannot exceed original unpaid amount");
  group(k("pending-unpaid"),[k("estimated-invoice-loss"),k("expected-recoverable")],"Estimated lost and recoverable amounts cannot exceed pending unpaid amount");
  subset(k("paid-acquired"),k("paid-lost"),"Paid lost leads cannot exceed the corresponding acquired paid leads");

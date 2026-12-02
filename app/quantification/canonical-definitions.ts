@@ -6707,7 +6707,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payments_due": {
     "id": "payments_due",
-    "name": "Payments due",
+    "name": "Cash due",
     "definition": "Relevant monetary amount due by the applicable date",
     "unit": "Currency",
     "types": [
@@ -6730,7 +6730,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "payments_received_on_time": {
     "id": "payments_received_on_time",
-    "name": "Payments received on time",
+    "name": "Cash collected on time",
     "definition": "Portion of that relevant amount received by the applicable date",
     "unit": "Currency",
     "types": [
@@ -6753,8 +6753,31 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "delayed_cash_collection": {
     "id": "delayed_cash_collection",
-    "name": "Delayed cash collection",
+    "name": "Cash collected late or lost",
     "definition": "Attributable monetary amount not received on time",
+    "unit": "Currency",
+    "types": [
+      "MONEY"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "currency",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent"
+  },
+  "cash_collected_late": {
+    "id": "cash_collected_late",
+    "name": "Cash collected late",
+    "definition": "Attributable overdue cash received late or still outstanding, excluding confirmed unrecoverable cash",
     "unit": "Currency",
     "types": [
       "MONEY"
@@ -6845,7 +6868,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "recovered_unpaid_amount": {
     "id": "recovered_unpaid_amount",
-    "name": "Recovered unpaid amount",
+    "name": "Cash received late",
     "definition": "Portion of the original balance subsequently recovered",
     "unit": "Currency",
     "types": [
@@ -6868,7 +6891,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "pending_unpaid_amount": {
     "id": "pending_unpaid_amount",
-    "name": "Pending unpaid amount",
+    "name": "Outstanding cash",
     "definition": "Portion still awaiting recovery or final classification",
     "unit": "Currency",
     "types": [
@@ -6891,7 +6914,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "unpaid_invoice_money_loss": {
     "id": "unpaid_invoice_money_loss",
-    "name": "Money lost from unpaid invoices",
+    "name": "Cash lost",
     "definition": "Portion confirmed unrecoverable",
     "unit": "Currency",
     "types": [

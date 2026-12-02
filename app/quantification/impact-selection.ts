@@ -9,7 +9,7 @@ export const discoveryFinancialOutcome:Readonly<Record<string,string>>={
  "negative-financial-higher-staffing-costs":"F3",
  "negative-financial-higher-collection-costs":"F3",
  "negative-financial-delayed-cash-collection":"F5",
- "negative-financial-money-lost-from-unpaid-invoices":"F6"
+ "negative-financial-money-lost-from-unpaid-invoices":"F5"
 };
 export function selectedFinancialOutcomes(impactIds:readonly string[]):string[]{
  return [...new Set(impactIds.map(id=>discoveryFinancialOutcome[id]).filter(Boolean))];

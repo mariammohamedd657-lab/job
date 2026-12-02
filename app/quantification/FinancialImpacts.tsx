@@ -53,7 +53,7 @@ export default function FinancialImpacts({problemId,outcomes,discoverySelections
    <div className="op-impact-body fin-card-body" hidden={!open}>
     <div className="op-impact-fields">{outcome.fields.map(field=><ContentRow key={field.key} field={field} primary={field.key===outcome.primary.key} {...props}/>)}</div>
     {props.show&&<div className="q-formula">{outcome.reference}<div>{outcome.condition}</div></div>}
-    <div className="op-result-wrap"><ContentResult field={outcome.primary} name={outcome.name} kind="financial" estimated={outcome.kind==="Estimated"} {...props}/></div>
+    <div className="op-result-wrap"><ContentResult field={outcome.primary} name={outcome.name} kind="financial" estimated={outcome.kind==="Estimated"} {...props}/>{outcome.additionalResults?.map(field=><ContentResult key={field.key} field={field} name={field.label} kind="financial" {...props}/>)}</div>
     <ContentRoutes routes={outcome.routes} exclude={outcome.fields.map(f=>f.key)} {...props}/>
    </div></section>;
  })}</div>

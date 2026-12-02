@@ -7,7 +7,7 @@ import {operationalPanels,operationalMethods} from "./operational-data";
 // New provisional IDs are problem-local and never matched by label.
 export type ContentField={key:string;label:string;unit:string;shared?:"problem"|"operational"|"financial";signed?:boolean;percentage?:boolean;estimated?:boolean};
 export type ContentRoute={id:string;title:string;fields:ContentField[];reference:string;condition?:string;children?:ContentRoute[]};
-export type ContentOutcome={id:string;name:string;kind:"Confirmed"|"Estimated";primary:ContentField;fields:ContentField[];routes:ContentRoute[];reference:string;condition:string;applicability:"primary"|"conditional"};
+export type ContentOutcome={id:string;name:string;kind:"Confirmed"|"Estimated";primary:ContentField;fields:ContentField[];routes:ContentRoute[];reference:string;condition:string;applicability:"primary"|"conditional";additionalResults?:ContentField[]};
 const f=(key:string,label:string,unit="$",options:Partial<ContentField>={}):ContentField=>({key:"fin:"+key,label,unit,...options});
 const pct=(key:string,label:string)=>f(key,label,"%",{percentage:true});
 const signed=(key:string,label:string,unit="$")=>f(key,label,unit,{signed:true});
@@ -81,10 +81,18 @@ export function financialContent(config:Config):ContentOutcome[]{
  ])],"Wasted costs are not automatically additional costs.");
  const invoiceSource=source("invoices");
  const invoiceContext=invoiceSource?[route("affected-invoice-context","Additional unpaid invoices",[invoiceSource],"The operational count provides context. An applicable unpaid monetary balance or average is separately required.","Additional unpaid invoices are not automatically confirmed unrecoverable invoices.")]:[];
- const due=f("payments-due","Payments due"),timely=f("timely-payments","Payments received on time"),delayed=f("delayed","Delayed cash collection");
- add(5,delayed,[due,timely],"Delayed cash collection = Payments due − Payments received on time.",[...invoiceContext,alt("invoice-timing",[f("late-invoices","Invoices not paid on time","Invoices"),f("average-late-invoice","Average amount not paid on time per invoice","$/Invoice")],"Delayed cash collection = Invoices not paid on time × Average amount not paid on time per invoice.")],"Use the same payment population; delayed cash is not permanent loss.");
- const original=f("original-unpaid","Original unpaid amount"),recovered=f("recovered-unpaid","Recovered unpaid amount"),pending=f("pending-unpaid","Pending unpaid amount"),unpaid=f("unpaid-loss","Money lost from unpaid invoices");
- add(6,unpaid,[original,recovered,pending],"Money lost from unpaid invoices = Original unpaid amount − Recovered unpaid amount − Pending unpaid amount.",[...invoiceContext,alt("invoice-loss",[f("unrecoverable-invoices","Confirmed unrecoverable invoices","Invoices"),f("average-unrecoverable","Average unrecoverable amount per invoice","$/Invoice")],"Money lost from unpaid invoices = Confirmed unrecoverable invoices × Average unrecoverable amount per invoice. Directly established unrecoverable amount is also supported.")],"Fully classify the original balance. Unexplained or pending amounts are not confirmed unrecoverable.");
+ const due=f("payments-due","Cash due"),timely=f("timely-payments","Cash collected on time"),delayed=f("delayed","Cash collected late or lost");
+ const original=f("original-unpaid","Original unpaid amount"),recovered=f("recovered-unpaid","Cash received late"),pending=f("pending-unpaid","Outstanding cash"),unpaid=f("unpaid-loss","Cash lost"),late=f("cash-collected-late","Cash collected late");
+ const timingFields=[f("late-invoices","Invoices not paid on time","Invoices"),f("average-late-invoice","Average amount not paid on time per invoice","$/Invoice")];
+ const lossFields=[f("unrecoverable-invoices","Confirmed unrecoverable invoices","Invoices"),f("average-unrecoverable","Average unrecoverable amount per invoice","$/Invoice")];
+ add(5,late,[due,timely,unpaid],"Cash collected late = Cash due − Cash collected on time − Cash lost; Cash collected late or lost = Cash collected late + Cash lost.",[...invoiceContext,route("invoice-methods","Alternative calculation methods",[delayed,recovered,pending],"Cash collected late = Cash received late + Outstanding cash. Cash collected late or lost = Cash collected late + Cash lost.","Use the same affected invoice population and reporting cutoff. Outstanding cash is not yet received or guaranteed recoverable.",[
+  route("invoice-timing","Invoices not paid on time",timingFields,"Cash collected late or lost = Invoices not paid on time × Average amount not paid on time per invoice."),
+  route("invoice-loss","Confirmed unrecoverable invoices",lossFields,"Cash lost = Confirmed unrecoverable invoices × Average unrecoverable amount per invoice.")
+ ])],"Use the same affected invoice population and reporting cutoff. Cash collected late includes cash received late and still-outstanding cash; exclude confirmed permanent loss.");
+ outcomes[5].additionalResults=[unpaid,delayed];
+ // Retain the legacy F6 solver/registry identity and inputs for compatibility.
+ // Discovery now routes either invoice impact to the consolidated F5 card.
+ add(6,unpaid,[original,recovered,pending],"Cash lost = Original unpaid amount − Cash received late − Outstanding cash.",[...invoiceContext,alt("invoice-loss",lossFields,"Cash lost = Confirmed unrecoverable invoices × Average unrecoverable amount per invoice. Directly established unrecoverable amount is also supported.")],"Fully classify the original balance. Unexplained or pending amounts are not confirmed unrecoverable.");
  const buyers=f("potential-buyers","Lost potential buyers","Buyers",{estimated:true}),avgBuyer=f("average-revenue-buyer","Average revenue per buyer","$/Buyer"),potential=f("potential-revenue","Lost potential revenue","$",{estimated:true});
  const conversions:ContentRoute[]=[];
  const historical:Record<string,[string,string,string]>={leads:["Eligible leads","Leads becoming buyers","Leads"],qualified:["Eligible qualified leads","Qualified leads becoming buyers","Leads"],reactivation:["Eligible reactivated leads","Reactivated leads becoming buyers","Leads"],booking:["Eligible bookings","Bookings resulting in purchases","Bookings"],attendance:["Eligible attended appointments","Attended appointments resulting in purchases","Appointments"]};
@@ -109,7 +117,7 @@ export function financialContent(config:Config):ContentOutcome[]{
  route("invoice-rate","Expected invoice loss rate",[f("pending-invoices","Pending invoices","Invoices"),pct("expected-invoice-rate","Expected invoice loss rate"),f("average-expected-unrecoverable","Average expected unrecoverable amount per lost invoice","$/Invoice")],"Estimated money lost = Pending invoices × Expected invoice loss rate ÷ 100 × Average expected unrecoverable amount per lost invoice."),
  route("recoverable","Expected recoverable amount",[f("expected-recoverable","Expected recoverable amount")],"Estimated money lost = Pending unpaid amount − Expected recoverable amount.")
  ],"Exclude confirmed unrecoverable balances from pending unpaid amounts.");
- return [...mapping[n][0],...mapping[n][1]].sort((a,b)=>a-b).map(i=>{const outcome=outcomes[i];return {...outcome,primary:normalizeField(config.id,outcome.primary),fields:outcome.fields.map(f=>normalizeField(config.id,f)),routes:normalizeRoutes(config.id,outcome.routes)};});
+ return [...mapping[n][0],...mapping[n][1]].sort((a,b)=>a-b).map(i=>{const outcome=outcomes[i];return {...outcome,primary:normalizeField(config.id,outcome.primary),fields:outcome.fields.map(f=>normalizeField(config.id,f)),routes:normalizeRoutes(config.id,outcome.routes),additionalResults:outcome.additionalResults?.map(f=>normalizeField(config.id,f))};});
 }
 
 // Supplemental operational routes are presentation-only; no additional equations
