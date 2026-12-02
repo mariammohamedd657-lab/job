@@ -146,3 +146,12 @@ test("browser: funnel-derived closes identify deal size and solution revenue wit
  await inv.getByLabel("Extra closes value",{exact:true}).fill("3");
  await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("3,000");
 });
+
+test("relocated invoice follow-up preserves forward and reverse invoice amount calculations",()=>{
+ const c=configs.find(c=>c.id==="problem-28")!, k=(suffix:string)=>"op:inconsistent-invoice-follow-ups:"+suffix;
+ const graph=calculationGraph(c,["negative-operational-inconsistent-invoice-follow-ups"],[]);
+ const r=solve(c,{[k("total")]:"100",[k("result")]:"20",[k("money-average")]:"50"},graph);
+ expect(r.errors).toEqual([]);expect(r.values[k("sent")]).toBe(80);expect(r.values[k("rate")]).toBe(20);expect(r.values[k("money-total")]).toBe(1000);
+ const reverse=solve(c,{[k("money-total")]:"1000",[k("money-average")]:"50"},graph);
+ expect(reverse.errors).toEqual([]);expect(reverse.values[k("result")]).toBe(20);expect(reverse.values.affected).toBeUndefined();
+});

@@ -18,10 +18,10 @@ const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =
   salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
 
 
-test("all 27 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
+test("all 26 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(27);
+  await expect(cards).toHaveCount(26);
   const missed = page.locator('[data-problem="problem-1"]');
   const slow = page.locator('[data-problem="problem-5"]');
   const confirmation = missed.getByRole("checkbox", { name: "Missed calls", exact: true });
@@ -96,7 +96,7 @@ test("requested pastel headings and compact agent headers across all problems", 
   test.setTimeout(120000);
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(27);
+  await expect(cards).toHaveCount(26);
   for (const card of await cards.all()) {
     await expect(card.locator(".problem-confirm > span")).toHaveCSS("color", "rgb(242, 173, 173)");
     await card.getByRole("button", { name: /^Expand/ }).click();
@@ -161,7 +161,7 @@ test("problem checkbox retains green outline and impact checkboxes use filled gr
   }
 });
 
-test("all seven category subtitles and all 28 problem cards are in the requested order", async ({ page }) => {
+test("all six category subtitles and all 26 problem cards are in the requested order", async ({ page }) => {
   await page.goto("/");
   const groups = page.locator(".problem-category");
   const expected = [
@@ -169,12 +169,11 @@ test("all seven category subtitles and all 28 problem cards are in the requested
     ["Appointments", [3,12,13,14,15,16]],
     ["Buyers", [4,18,21]],
     ["Employees", [17,19,20,28]],
-    ["Payments", [23]],
     ["Reviews", [24]],
     ["Business information", [25,26,27]],
   ] as const;
   await expect(groups).toHaveCount(expected.length);
-  await expect(page.locator(".problem-card")).toHaveCount(27);
+  await expect(page.locator(".problem-card")).toHaveCount(26);
   for (let i = 0; i < expected.length; i++) {
     const group = groups.nth(i);
     const [title, ids] = expected[i];
@@ -198,7 +197,7 @@ test("all seven category subtitles and all 28 problem cards are in the requested
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Many routine questions","Employees answering the same questions","Too much manual work","Employees overloaded","Invoices not followed up regularly","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Many routine questions","Employees answering the same questions","Too much manual work","Employees overloaded","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -443,17 +442,6 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ]
   },
   {
-    "id": "problem-23",
-    "operational": [
-      "More unpaid invoices"
-    ],
-    "financial": [
-      "Delayed cash collection",
-      "Money lost from unpaid invoices",
-      "Higher collection costs"
-    ]
-  },
-  {
     "id": "problem-24",
     "operational": [
       "Fewer buyer reviews",
@@ -502,11 +490,11 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
     ]
   }
 ];
-  await expect(page.locator(".problem-card")).toHaveCount(27);
+  await expect(page.locator(".problem-card")).toHaveCount(26);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
-    if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices");item.financial.push("Delayed cash collection","Money lost from unpaid invoices");}
+    if(item.id==="problem-28"){item.operational.push("Missed payment reminders","More unpaid invoices","Invoices not followed up regularly");item.financial.push("Delayed cash collection","Money lost from unpaid invoices","Higher collection costs");}
     const card = page.locator('[data-problem="' + item.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const [i, labels] of [item.operational, item.financial].entries()) {
@@ -994,22 +982,6 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
     ]
   },
   {
-    "id": "problem-23",
-    "ids": [
-      "payments"
-    ],
-    "names": [
-      "Payments & Collections Agent"
-    ],
-    "conditions": [
-      {
-        "solutionId": "payments",
-        "type": "direct",
-        "condition": "Direct match."
-      }
-    ]
-  },
-  {
     "id": "problem-24",
     "ids": [
       "reviews"
@@ -1135,7 +1107,7 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
   expect(Object.keys(agents)).toHaveLength(9);
   expect(Object.values(agents).filter(agent => agent.kind === "shared-feature").map(agent => agent.name)).toEqual(["Smart Dashboard", "CRM Integration"]);
   await page.goto("/");
-  await expect(page.locator(".problem-card")).toHaveCount(27);
+  await expect(page.locator(".problem-card")).toHaveCount(26);
   for (const item of expected) {
     const problem = problems.find(p => p.id === item.id)!;
     expect(problem.solutions.map(({ solutionId, type, condition }) => ({ solutionId, type, condition }))).toEqual(item.conditions);
@@ -1334,6 +1306,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   "payments": {
     "operational": [
       "Fewer missed payment reminders",
+      "More consistent invoice follow-ups",
       "Fewer unpaid invoices",
       "More employee time available for other work"
     ],
@@ -1366,7 +1339,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
     "financial": []
   }
 };
-  expect(Object.keys(positiveOutcomes)).toHaveLength(25);
+  expect(Object.keys(positiveOutcomes)).toHaveLength(26);
   await page.goto("/");
   for (const problem of problems) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
@@ -1392,11 +1365,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 146 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(146);
+test("all 144 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(144);
   expect(pendingPersonalizedRelationships).toHaveLength(8);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(146);
+  expect(new Set(keys).size).toBe(144);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];
@@ -1492,8 +1465,8 @@ test("all explanation records correspond to the existing approved relationships"
       expect(visibleOutcomeExplanations(problem, agent, kind, state).map(o => o.id)).toEqual(shown.filter(o => actual[o.id] || addedExplanation(problem.id,agent.id,o.id)).map(o => o.id));
     }
   }
-  expect(allCount).toBe(59);
-  expect(personalizedCount).toBe(146);
+  expect(allCount).toBe(60);
+  expect(personalizedCount).toBe(144);
 });
 
 test("every card displays exact approved explanations in order in both viewing modes", async ({ page }) => {
