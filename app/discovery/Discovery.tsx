@@ -99,16 +99,8 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
   const [state, dispatch] = useReducer(problemReducer, initialState);
   const activityOptions=activityScopes[problem.id];
   const activities=activitySelections[problem.id]??[];
-  const visibleProblem=activityOptions?scopedProblem(problem,activities):problem;
   const matching = matchedSolutions(problem, agents, activityOptions?activities:employeeCauses);
-  const changeActivities=(next:string[])=>{
-    const scoped=scopedProblem(problem,next);
-    for(const kind of ["operational","financial"] as const){
-      const available=new Set((kind==="operational"?scoped.operationalImpacts:displayFinancialImpacts(scoped)).map(i=>i.id));
-      for(const id of state.selected[kind])if(!available.has(id)){dispatch({type:"impact",kind,id});(kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,id,false);}
-    }
-    onActivityChange?.(problem.id,next);
-  };
+  const changeActivities=(next:string[])=>onActivityChange?.(problem.id,next);
   return <section className="problem-card" data-problem={problem.id}>
     <div className="problem-header">
       {(problem.id==="problem-28"||activityOptions)?<div className="employee-cause-header"><CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>{activityOptions?<CostTypesPopup label={problem.name} suffix="activities" types={activityOptions.map(a=>a.label)} selectedValues={activities} onSelectionChange={changeActivities}/>:<CostTypesPopup label={problem.name} suffix="causes" types={Object.keys(employeeOverloadCauses)} selectedValues={employeeCauses} onSelectionChange={onEmployeeCausesChange}/>}</div>:<CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>}
@@ -119,14 +111,14 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
       <hr className="discovery-divider"/>
       <div className="two-columns impact-columns">
         {(["operational","financial"] as const).map(kind => {
-          const impacts = kind === "operational" ? visibleProblem.operationalImpacts.map(i=>({...i,costTypes:undefined})) : displayFinancialImpacts(visibleProblem);
+          const impacts = kind === "operational" ? problem.operationalImpacts.map(i=>({...i,costTypes:undefined})) : displayFinancialImpacts(problem);
           return <div key={kind}><h4 className="impact-heading"><span className={`impact-tone-${kind}`}>Confirmed {kind} impacts</span></h4>
             {impacts.length ? <div className="impact-list">{impacts.map(impact => {
               const checked=state.selected[kind].includes(impact.id);
               const toggle=()=>{
                 // Checking an impact confirms its parent, without undoing other selections.
                 if(!checked&&!state.confirmed)onProblemConfirmation?.(problem.id,true);
-                const ids=kind==="financial"?financialImpactSelectionIds(visibleProblem,impact.id):[impact.id];
+                const ids=kind==="financial"?financialImpactSelectionIds(problem,impact.id):[impact.id];
                 for(const id of ids)if(state.selected[kind].includes(id)!==!checked){
                   dispatch({type:"impact",kind,id});
                   (kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,id,!checked);
@@ -140,7 +132,7 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
       </div>
       <hr/>
       <h2 className="matched-heading">Solution</h2>
-      {matching.length ? matching.map(agent => <SolutionCard key={agent.id} agent={agent} problem={activityOptions?scopedProblem(problem,activities,agent.id):problem} state={state}/>) : activityOptions?<Empty>Select the affected activities using the button beside the problem name.</Empty>:<SolutionCard agent={pendingAgent} problem={problem} state={state} pending/>}
+      {matching.length ? matching.map(agent => <SolutionCard key={agent.id} agent={agent} problem={activityOptions?scopedProblem(problem,activities,agent.id):problem} state={state}/>) : <SolutionCard agent={pendingAgent} problem={problem} state={state} pending/>}
     </div>
   </section>;
 }

@@ -21,9 +21,9 @@ export type ActivitySelections=Record<string,string[]>;
 export function selectedActivities(problemId:string,values:readonly string[]){return (activityScopes[problemId]??[]).filter(a=>values.includes(a.label));}
 export function scopedProblem(problem:Problem,values:readonly string[],agentId?:string):Problem{
  if(!activityScopes[problem.id])return problem;
- const activities=selectedActivities(problem.id,values).filter(a=>!agentId||a.agent===agentId);
+ // Match employee overload: no selection shows all candidate solutions.
+ const activities=(values.length?selectedActivities(problem.id,values):activityScopes[problem.id]).filter(a=>!agentId||a.agent===agentId);
  const ops=new Set(activities.flatMap(a=>a.operational.map(id=>"negative-operational-"+id)));
  const fin=new Set(activities.flatMap(a=>a.financial.map(id=>"negative-financial-"+id)));
  return {...problem,operationalImpacts:problem.operationalImpacts.filter(i=>ops.has(i.id)),financialImpacts:problem.financialImpacts.filter(i=>fin.has(i.id)),solutions:problem.solutions.filter(s=>activities.some(a=>a.agent===s.solutionId))};
 }
-export function scopedFigureKey(id:string,selections:ActivitySelections){return activityScopes[id]?id+":"+JSON.stringify([...(selections[id]??[])].sort()):id;}
