@@ -99,7 +99,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-4",
-    name: "Urgent calls not reaching employees",
+    name: "Failed call transfers",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
@@ -663,7 +663,8 @@ export const problemCategories = [
       "problem-9",
       "problem-8",
       "problem-11",
-      "problem-7"
+      "problem-7",
+      "problem-4"
     ]
   },
   {
@@ -677,7 +678,6 @@ export const problemCategories = [
   {
     "title": "Buyers",
     "problemIds": [
-      "problem-4",
       "problem-18",
       "problem-21"
     ]
