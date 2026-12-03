@@ -4,6 +4,8 @@
   --oh-muted:#bcb9b9;
   --oh-border:#4c4b4b;
   --oh-green:#04b84c;
+  --oh-banana:#FFF1A6;
+  --oh-indigo:#A5A6FF;
   --oh-panel:#363535;
   --oh-secondary:#414040;
   color:var(--oh-text);
@@ -91,5 +93,13 @@
 
 /* Differentiate the speaker and prospect without changing panel geometry. */
 .oh-script-quote{color:var(--oh-green);font-weight:700;}
-.oh-prospect-label,.oh-prospect-quote{color:#AACBF2;}
+.oh-prospect-label{color:var(--oh-banana);}
+.oh-prospect-quote{color:var(--oh-indigo);}
 .oh-prospect-quote{font-weight:700;}
+
+/* Approved pastel banana titles and controls; indigo selected responses. */
+.oh-card .oh-header h1,.oh-card .oh-step-title:not(.oh-revealed),.oh-card .oh-header .oh-ghost,.oh-card .oh-settings,.oh-card .oh-outline,.oh-card .oh-chevron{color:var(--oh-banana);}
+.oh-card .oh-outline{border-color:var(--oh-banana);}
+.oh-card .oh-choice:active,.oh-card .oh-choice-selected{border-color:var(--oh-indigo);}
+.oh-card .oh-choice:active .oh-chevron,.oh-card .oh-choice-selected .oh-chevron{color:var(--oh-indigo);}
+.oh-card .oh-choice:focus-visible{outline-color:var(--oh-indigo);}
