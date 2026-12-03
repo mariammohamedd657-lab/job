@@ -1495,10 +1495,13 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
 });
 
-test("all 27 additional sales-stage selections have valid problem-specific solution relationships",()=>{
+test("all 28 sales-stage selections have valid problem-specific solution relationships",()=>{
   const keys=new Set<string>();
-  expect(Object.values(addedLabelsByProblem).flat()).toHaveLength(27);
-  for(const [problemId,labels] of Object.entries(addedLabelsByProblem)){
+  // Lost leads already belongs to the base employee-overload problem, but
+  // the manual-work merger transferred additional solution mappings for it.
+  const auditedLabels={...addedLabelsByProblem,"problem-28":fiveSalesLabels};
+  expect(Object.values(auditedLabels).flat()).toHaveLength(28);
+  for(const [problemId,labels] of Object.entries(auditedLabels)){
     const problem=problems.find(p=>p.id===problemId)!;
     expect(labels.every(label=>problem.operationalImpacts.some(i=>i.label===label))).toBe(true);
     for(const label of labels){
@@ -1514,8 +1517,10 @@ test("all 27 additional sales-stage selections have valid problem-specific solut
         expect(mapping.outcomeId).toBe(negativeToPositive.operational[impact.id]);
         expect(mapping.functionIds.every(id=>agent.functionIds.includes(id))).toBe(true);
         expect(visibleOutcomes(problem,agent,"operational",state).map(o=>o.id)).toEqual([mapping.outcomeId]);
-        expect(visibleOutcomeExplanations(problem,agent,"operational",state)[0].description).toBe(mapping.description);
-        expect([...relevantFunctions(problem,agent,state)]).toEqual([...new Set(mapping.functionIds)]);
+        const approvedExplanation=personalizedExplanations[problemId]?.[agent.id]?.[mapping.outcomeId];
+        expect(visibleOutcomeExplanations(problem,agent,"operational",state)[0].description).toBe(approvedExplanation??mapping.description);
+        const approvedFunctions=personalizedFunctionRelationships.filter(r=>r.problemId===problemId&&r.solutionId===agent.id&&r.outcomeId===mapping.outcomeId).flatMap(r=>r.functionIds);
+        expect([...relevantFunctions(problem,agent,state)].sort()).toEqual([...new Set([...approvedFunctions,...mapping.functionIds])].sort());
         expect(visibleOutcomes(problem,agent,"operational",initialState)).toEqual([]);
         expect(visibleOutcomes(problem,agent,"operational",{...initialState,mode:"all"}).filter(o=>o.id===mapping.outcomeId)).toHaveLength(1);
       }
