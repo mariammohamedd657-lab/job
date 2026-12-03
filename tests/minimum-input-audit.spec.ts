@@ -302,6 +302,13 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
  }
  // Enter a coherent independent fixture through the existing inputs.
  for(const key of keys)await copies(key).first().fill(String(values[key]));
+ // For reminders and rescheduling, explicitly establish the separate appointment
+ // population before asserting attendance-rate reverse calculations in the UI.
+ if(c.id==="problem-12"||c.id==="problem-15"){
+  const attendance=page.locator('[data-impact="negative-operational-fewer-appointments-attended"]');
+  await attendance.getByRole("button",{name:"Alternative calculation methods",exact:true}).click();
+  await attendance.locator('input[data-quantity="step2:negative-operational-fewer-appointments-attended:unique-appointments"]').fill(String(values.affected));
+ }
  await input.last().blur();
  await expect(page.locator(".q-errors")).toHaveCount(0);
  for(let i=0;i<count;i++){

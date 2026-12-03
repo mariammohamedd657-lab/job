@@ -118,7 +118,7 @@ test("supplemental operational routes and staff shortfall appear in the actual a
  const required=shortfall.locator('input[data-quantity="hours"]'),available=shortfall.locator('input[data-quantity="target"]');
  await required.fill("120");await available.fill("100");
  await expect(page.locator('[data-section="Comparison"] input[data-quantity="hours"]')).toHaveValue("120");
- await expect(shortfall.locator(".op-result-row strong")).toHaveText("—");
+ await expect(shortfall.locator(".op-result-row strong")).toHaveText("20");
  await shortfall.locator('input[data-quantity="step2:staff-shortfall"]').fill("20");
  await expect(shortfall.locator(".op-result-row strong")).toHaveText("20");
  await choose(page,"problem-1");await choose(page,"problem-28");

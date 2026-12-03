@@ -135,7 +135,7 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
     const target=support("target","Target value",unit),difference=support("difference","Difference",unit),targetRate=support("target-rate","Percentage of target","%");
     const distinct=invoice?missed:support("distinct-payments","Payments without reminders","Payments",true),moneyTotal=support("money-total",invoice?"Total amount of affected invoices":"Total amount of payments without reminders","Currency"),moneyAverage=support("money-average",invoice?"Average amount per invoice":"Average payment amount","Currency/unit");
     const base=ratePanel(total,rate,missed,[sent],[],false,{[total.key]:"100",[missed.key]:"20"});
-    const migrated:OperationalPanel={...base,fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,...(invoice?[]:[distinct]),moneyTotal,moneyAverage],relations:[...base.relations,
+    const migrated:OperationalPanel={...base,example:{...base.example,[days.key]:"10",[target.key]:"25",...(invoice?{}:{[distinct.key]:"8"}),[moneyAverage.key]:"50"},fields:[...base.fields,sentRate,months,days,daily,target,difference,targetRate,...(invoice?[]:[distinct]),moneyTotal,moneyAverage],relations:[...base.relations,
      product(sent.key,total.key,sentRate.key,.01,sent.label+" = "+total.label+" × "+sentRate.label+" ÷ 100"),
      {keys:[rate.key,sentRate.key],label:rate.label+" + "+sentRate.label+" = 100%",terms:[{coefficient:1,keys:[rate.key]},{coefficient:1,keys:[sentRate.key]},{coefficient:-100,keys:[]}],derive:(v,k)=>100-v[k===rate.key?sentRate.key:rate.key],valid:v=>close(v[rate.key]+v[sentRate.key],100)},
      product(missed.key,days.key,daily.key,1,missed.label+" = measurement period × affected quantity per day"),

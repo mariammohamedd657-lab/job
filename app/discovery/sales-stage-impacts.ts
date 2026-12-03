@@ -60,7 +60,7 @@ export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
       ["revival", "calls-old-leads", "old lead follow-up"],
     ];
     for (const [agent, call, activity] of leadAgents) {
-      if (stage === "L") entries.push(relationship(n, agent, stage, [call], "Handles " + activity + " that would otherwise be delayed or missed when employees are busy. Applies where those delays cause lost leads."));
+      if (stage === "L") entries.push(relationship(n, agent, stage, [call, agent === "inbound" ? "handles-calls-outside-working-hours" : "follows-up-with-leads"], "Handles " + activity + " that would otherwise be delayed or missed when employees are busy. Applies where those delays cause lost leads."));
       else if (stage === "Q") entries.push(relationship(n, agent, stage, [call, "qualifies-leads"], "Handles " + activity + " and qualifies leads. Where the current workload prevents timely qualification or follow-up, this can help retain qualified leads."));
       else if (stage === "B") entries.push(relationship(n, agent, stage, [call, "checks-appointment-availability", "books-appointments"], "Handles " + activity + ", checks availability and books appointments. This can reduce missed bookings when employees cannot handle those tasks in time."));
       else entries.push(staff(n, agent, stage, [call], "Automating " + activity));

@@ -96,7 +96,8 @@ test("quantification panels, calculator state, and Discovery survive route navig
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
  await expect(problem.getByRole("checkbox",{name:"Lost leads",exact:true})).toBeChecked();
  await page.getByRole("link",{name:"Quantification"}).click();
- await expect(select).toHaveAttribute("data-value","problem-6");
+ await expect(select).toHaveAttribute("data-value","problem-1");
+ await chooseProblem(page,"problem-6");
  await expect(page.locator(".q-panel-header[aria-expanded=true]")).toHaveCount(2);
  await page.locator('[data-section="Quantity"] button').click();
  await expect(total).toHaveValue("100");
@@ -124,7 +125,7 @@ test("quantification status uses valid resolved figures and problem-specific min
  expect(quantificationStatus(count,{total:"100",affected:"0"},true)).toBe("complete");
  expect(quantificationStatus(count,{affected:"20",days:"30"},true)).toBe("complete");
  expect(quantificationStatus(count,{total:"100",affected:"110"},true)).toBe("incomplete");
- const timed=configs.find(c=>c.id==="problem-28")!;
+ const timed=configs.find(c=>c.id==="problem-19")!;
  expect(quantificationStatus(timed,{total:"100",affected:"20"},true)).toBe("incomplete");
  expect(quantificationStatus(timed,{total:"100",affected:"20",averageMinutes:"15"},true)).toBe("complete");
 
@@ -185,7 +186,7 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await trigger.click();
  await expect(menu).toBeVisible();
  await expect(menu.getByRole("option")).toHaveCount(24);
- await expect(menu.getByRole("group")).toHaveCount(7);
+ await expect(menu.getByRole("group")).toHaveCount(6);
  await expect(menu.getByRole("option",{name:"Missed calls",exact:true})).toHaveCSS("color","rgb(16, 184, 92)");
  await expect(menu.getByRole("option",{name:"New leads never called",exact:true})).toHaveCSS("color","rgb(242, 173, 173)");
  await expect(menu.getByRole("option",{name:"Calls outside working hours",exact:true})).toHaveCSS("color","rgb(244, 244, 244)");

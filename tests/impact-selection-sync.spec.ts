@@ -103,3 +103,34 @@ test("checking either impact type confirms its parent and opens the topmost conf
  await page.getByRole("link",{name:"Quantification"}).click();
  await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
 });
+
+test("merged employee problem is present once and transfers all 11 operational and five financial impacts",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator(".problem-card")).toHaveCount(24);
+ await expect(page.locator('[data-problem="problem-20"],[data-problem="problem-17"]')).toHaveCount(0);
+ const merged=page.locator('[data-problem="problem-28"]');
+ await merged.locator(".problem-toggle").click();
+ const op=merged.locator(".impact-columns > div").nth(0),fin=merged.locator(".impact-columns > div").nth(1);
+ await expect(op.getByRole("checkbox")).toHaveCount(11);
+ await expect(fin.getByRole("checkbox")).toHaveCount(5);
+ await op.getByRole("checkbox",{name:"Less employee time available for other work",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Higher operating costs",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Higher delivery costs per close",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Cash collected late",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Cash lost",exact:true}).check();
+ await expect(merged.locator(".problem-confirm input")).toBeChecked();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
+ await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+ const time=page.locator('[data-impact="negative-operational-less-staff-time-available-for-other-work"]');
+ await time.locator('input[data-quantity="hours"]').fill("120");
+ await time.locator('input[data-quantity="op:less-staff-time-available-for-other-work:avoidable-percentage"]').fill("25");
+ await expect(time.locator('input[data-quantity="op:less-staff-time-available-for-other-work:result"]')).toHaveValue("30");
+ await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ await expect(page.locator(".fin-card")).toHaveCount(4);
+ for(const id of ["F3","F11","F7","F5"])await expect(page.locator('[data-financial-impact="'+id+'"]')).toBeVisible();
+ await page.locator("#q-problem").click();
+ await expect(page.locator('#q-problem-options [role="option"]')).toHaveCount(24);
+ await expect(page.locator('#q-problem-options [data-value="problem-20"],#q-problem-options [data-value="problem-17"]')).toHaveCount(0);
+});

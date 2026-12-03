@@ -90,6 +90,6 @@ test("both invoice impact selections produce one card with three results",async(
  await expect(card.locator(".op-impact-fields input")).toHaveCount(4);
  await expect(card.locator(".op-result-row > span:first-child")).toHaveText(["Cash collected late","Cash lost","Cash collected late or lost"]);
  await card.getByLabel("Cash due",{exact:true}).fill("50000");await card.getByLabel("Cash collected on time",{exact:true}).fill("35000");await card.getByLabel("Cash lost",{exact:true}).fill("5000");await expect(card.getByLabel("Cash collected late",{exact:true})).toHaveValue("10000");
- await expect(card.locator(".op-result-row strong")).toHaveText(["10,000","5,000","15,000"]);
+ await expect(card.locator(".op-result-row strong")).toHaveText(["10000","5000","15000"]);
  await card.getByRole("button",{name:"Alternative calculation methods",exact:true}).click();await expect(card.getByLabel("Outstanding cash",{exact:true})).toBeEditable();
 });

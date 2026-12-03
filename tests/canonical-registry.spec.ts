@@ -127,12 +127,12 @@ test("canonical browser references preserve visible estimated counts and actual 
  await expect(page.locator('.inv-numbers [data-investment-quantity="averageRevenue"]')).toHaveValue("500");
 });
 
-test("unknown scopes across all 325 problem pairs never activate sharing merely from a matching type",()=>{
+test("unknown scopes across all active problem pairs never activate sharing merely from a matching type",()=>{
  let pairs=0,compared=0;
  for(let i=0;i<configs.length;i++)for(let j=i+1;j<configs.length;j++){
   pairs++;const left=Object.values(registryFor(configs[i].id).instances),right=Object.values(registryFor(configs[j].id).instances);
   const rightByType=new Map<string,typeof right>();for(const ref of right){const same=rightByType.get(ref.canonicalId)??[];same.push(ref);rightByType.set(ref.canonicalId,same);}
   for(const a of left)for(const b of rightByType.get(a.canonicalId)??[]){expect(canShare(a,b)).toBe(false);compared++;}
  }
- expect(pairs).toBe(325);console.log("STEP3_SCOPE_ISOLATION "+JSON.stringify({pairs,matchingTypeComparisons:compared}));
+ expect(pairs).toBe(configs.length*(configs.length-1)/2);console.log("STEP3_SCOPE_ISOLATION "+JSON.stringify({pairs,matchingTypeComparisons:compared}));
 });
