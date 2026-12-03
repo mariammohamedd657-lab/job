@@ -1,4 +1,4 @@
-import {configs,sectionOrder,type Config} from "../app/quantification/config";
+import {calculationConfigs,discoveryProblemId,sectionOrder,type Config} from "../app/quantification/config";
 import {problems} from "../app/discovery/data";
 import {registryFor} from "../app/quantification/quantity-registry";
 import {operationalPanels,operationalEquations} from "../app/quantification/operational-data";
@@ -46,7 +46,7 @@ export function problemBank(c:Config):Bank{
  if(c.fields.Frequency.length)add(product("base:frequency","Affected = measurement days × affected quantity per day","affected",["days","daily"]));
  if(c.actualKey)add(linear("base:difference","Actual = target + difference",{[c.actualKey]:1,target:-1,difference:-1}),product("base:target-rate","Actual = target × percentage of target ÷ 100",c.actualKey,["target","targetPct"],.01),equation("base:combined-target","Difference = target × (percentage of target ÷ 100 − 1)",[term(1,"difference"),term(1,"target"),term(-.01,"target","targetPct")]));
  if(c.moneyPopulation)add(product("base:money","Total amount = applicable affected quantity × average amount","moneyTotal",[c.moneyPopulation,"moneyAverage"],1,"registered",c.id==="problem-22"?"Legacy route requires one matching distinct payment per affected unit; reminder events alone do not establish payment counts.":sharedCondition));
- const p=problems.find(p=>p.id===c.id)!;
+ const p=problems.find(p=>p.id===discoveryProblemId(c.id))!;
  const ops=operationalPanels(c,p.operationalImpacts.map(i=>i.id));
  const op=operationalEquations(ops);
  op.relations.forEach((r,i)=>add(fromRelation("op:"+i,r)));
@@ -214,7 +214,7 @@ export function* minimumInputSets(rs:Route[],candidates:string[],outputs:string[
  }
  for(let size=0;size<=Math.min(maxSize,pool.length);size++)yield* visit(0,size,[]);
 }
-export function allBanks(){return [...configs.map(problemBank),investmentBank()];}
+export function allBanks(){return [...calculationConfigs.map(problemBank),investmentBank()];}
 
 export function isolate(e:Equation,key:string,known:Record<string,number>):number|undefined{
  if(!e.terms||e.readOnlyInputs?.includes(key)||!e.keys.includes(key)||e.terms.some(t=>t.keys.filter(k=>k===key).length>1))return undefined;

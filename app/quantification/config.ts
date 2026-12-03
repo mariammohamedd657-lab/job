@@ -19,7 +19,8 @@ const specs: Record<string, Spec> = {
   "problem-8": {total:"Warm leads requiring contact",affected:"Warm leads not contacted",unaffected:"Warm leads contacted",rate:"Uncontacted warm lead rate"},
   "problem-9": {total:"Old leads requiring calls",affected:"Old leads not called",unaffected:"Old leads called",rate:"Uncalled old lead rate"},
   "problem-11": {total:"Warm old leads requiring further contact",affected:"Warm old leads not contacted again",unaffected:"Warm old leads contacted again",rate:"Uncontacted warm old lead rate"},
-  "problem-12": {total:"Appointments requiring reminders or confirmation",affected:"Appointments missing reminders or confirmation",unaffected:"Appointments with all required reminders and confirmation",rate:"Affected appointment rate"},
+  "problem-12": {total:"Appointments requiring reminders",affected:"Missed appointment reminders",unaffected:"Appointment reminders sent",rate:"Missed reminder rate"},
+  "problem-13": {total:"Appointments requiring confirmation",affected:"Unconfirmed appointments",unaffected:"Confirmed appointments",rate:"Unconfirmed appointment rate"},
   "problem-14": {total:"Scheduled appointments",affected:"Appointment no-shows",unaffected:"Appointments attended",rate:"No-show rate",reference:"prior-discussion"},
   "problem-15": {total:"Appointments requiring rescheduling",affected:"Time-consuming appointment rescheduling",unaffected:"Appointments rescheduled promptly",rate:"Time-consuming rescheduling rate",time:"affected",actual:"Average time per unit",actualKey:"averageMinutes",compareUnit:"min"},
   "problem-16": {total:"Canceled appointment slots",affected:"Empty slots after cancellations",unaffected:"Canceled slots filled",rate:"Unused slot rate"},
@@ -32,10 +33,12 @@ const specs: Record<string, Spec> = {
   "problem-27": {total:"Agent activities requiring visibility",affected:"Agent activities not visible",unaffected:"Agent activities visible",rate:"Missing activity rate"},
   "problem-28": {total:"Total tasks",affected:"Tasks affected by employee overload",unaffected:"Tasks not affected by employee overload",rate:"Affected task rate",time:"staff",actual:"Required staff hours",actualKey:"hours",compareUnit:"hrs",target:"Available staff hours"},
 };
-const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Contacted warm lead rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Unaffected appointment rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Handled request rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate"];
+const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Contacted warm lead rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Sent reminder rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Handled request rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate"];
 const field=(key:string,label:string,unit:string,general=false):Field=>({key,label,unit,general});
-export const configs: Config[] = problemCategories.flatMap(category => category.problemIds.map(id=>{
-  const problem=problems.find(p=>p.id===id)!;
+// One Discovery problem can retain multiple independent historical measurement scopes.
+export const discoveryProblemId=(id:string)=>id==="problem-13"?"problem-12":id;
+export const calculationConfigs: Config[] = problemCategories.flatMap(category => category.problemIds.flatMap(id=>id==="problem-12"?[id,"problem-13"]:[id]).map(id=>{
+  const problem=problems.find(p=>p.id===discoveryProblemId(id))!;
   const s=specs[id]; if(!s)throw new Error("Missing quantification config: "+id);
   const unit=s.unit??"Units";
   const available=new Set<Section>(s.sections??["Quantity","Time","Frequency","Comparison",...(s.money?["Money" as const]:[])]);
@@ -58,5 +61,8 @@ export const configs: Config[] = problemCategories.flatMap(category => category.
   if(timePopulation){if(timePopulation==="recordedUnits")example.recordedUnits="10";example.averageMinutes="15";}
   if(actualKey)example.target=actualKey==="hours"?"8":actualKey==="averageMinutes"?"10":"10";
   if(fields.Money.length)example.moneyAverage="50";
-  return {id,name:problem.name,category:category.title,fields,timePopulation,actualKey,moneyPopulation:fields.Money.length?"affected":undefined,example,reference:s.reference??"reconstructed"};
+  return {id,name:id==="problem-13"?"Unconfirmed appointments":problem.name,category:category.title,fields,timePopulation,actualKey,moneyPopulation:fields.Money.length?"affected":undefined,example,reference:s.reference??"reconstructed"};
 }));
+
+// Only Discovery problems appear in the main problem selector.
+export const configs=calculationConfigs.filter(c=>c.id!=="problem-13");

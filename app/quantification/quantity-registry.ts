@@ -1,4 +1,4 @@
-import {configs,sectionOrder} from "./config";
+import {calculationConfigs,discoveryProblemId,sectionOrder} from "./config";
 import {problems} from "../discovery/data";
 import {operationalPanels} from "./operational-data";
 import {baseSupplementalRoutes,financialContent,operationalAlternatives,shortfallRoute,type ContentRoute} from "./step2-content";
@@ -11,8 +11,8 @@ export type ProblemRegistry={problemId:string;fields:RegistryFieldOccurrence[];i
 const cache=new Map<string,ProblemRegistry>();
 export function registryFor(problemId:string):ProblemRegistry{
  const cached=cache.get(problemId);if(cached)return cached;
- const c=configs.find(c=>c.id===problemId);if(!c)throw Error("Unknown problem "+problemId);
- const p=problems.find(p=>p.id===problemId)!;
+ const c=calculationConfigs.find(c=>c.id===problemId);if(!c)throw Error("Unknown problem "+problemId);
+ const p=problems.find(p=>p.id===discoveryProblemId(problemId))!;
  const fields:RegistryFieldOccurrence[]=[],instances:Record<string,FieldReference>={},routes:RegistryRoute[]=[];
  const put=(field:Parameters<typeof fieldReference>[1],panel:RegistryFieldOccurrence["panel"],path:string,outcome?:string,route?:string)=>{
   const ref=fieldReference(problemId,field);
@@ -84,7 +84,7 @@ export function registryFor(problemId:string):ProblemRegistry{
  const conditionalIdentities:{left:string;right:string;condition:string;active:false}[]=[];
  const conditional=(left:string,right:string,condition:string)=>{if(instances[left]&&instances[right])conditionalIdentities.push({left:key(left),right:key(right),condition,active:false});};
  if(problemId==="problem-3")conditional("affected","op:fewer-appointments-booked:intended-bookings","Same individual booking opportunities, not call events.");
- if(problemId==="problem-15")conditional("affected","step2:negative-operational-fewer-appointments-attended:unique-appointments","Same unique appointment occurrences, not multiple reminder or rescheduling events.");
+ if(problemId==="problem-12"||problemId==="problem-15")conditional("affected","step2:negative-operational-fewer-appointments-attended:unique-appointments","Same unique appointment occurrences, not multiple reminder or rescheduling events.");
  if(problemId==="problem-28"){
   conditional("op:missed-payment-reminders:result","op:missed-payment-reminders:distinct-payments","Same distinct affected payments, not reminder events.");
   conditional("op:inconsistent-invoice-follow-ups:result","op:more-unpaid-invoices:affected-invoices","Same affected invoice population only; reminder and follow-up failures may overlap.");

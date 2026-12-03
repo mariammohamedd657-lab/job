@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {configs} from "../app/quantification/config";
+import {configs,calculationConfigs,discoveryProblemId} from "../app/quantification/config";
 import {problems} from "../app/discovery/data";
 import {operationalPanels,operationalEquations} from "../app/quantification/operational-data";
 import {operationalAlternatives} from "../app/quantification/step2-content";
@@ -9,8 +9,8 @@ import {solveDealProfit,solveCurrentSales,resolved} from "../app/quantification/
 
 test("existing operational alternative fields are executable in the live solver",()=>{
  let exercised=0;
- for(const c of configs){
-  const problem=problems.find(p=>p.id===c.id)!;
+ for(const c of calculationConfigs){
+  const problem=problems.find(p=>p.id===discoveryProblemId(c.id))!;
   for(const panel of operationalPanels(c,problem.operationalImpacts.map(p=>p.id))){
    const graph=logicalRestrictions(c,operationalEquations([panel]),[panel.id]);
    for(const route of operationalAlternatives(c,panel.id)){
@@ -104,12 +104,12 @@ test("payment amount uses distinct payments rather than missed reminder events i
 test("attendance loss can be computed from the existing distinct appointment count",()=>{
  const c=configs.find(c=>c.id==="problem-12")!;
  const graph=calculationGraph(c,["negative-operational-fewer-appointments-attended"],[]);
- const raw={affected:"10","op:fewer-appointments-attended:attendance-loss-rate":"20"};
+ const raw={affected:"30","step2:negative-operational-fewer-appointments-attended:unique-appointments":"10","op:fewer-appointments-attended:attendance-loss-rate":"20"};
  const r=solve(c,raw,graph);
  expect(r.errors).toEqual([]);
  expect(r.values["op:fewer-appointments-attended:result"]).toBe(2);
  const reverse=solve(c,{"op:fewer-appointments-attended:result":"2","op:fewer-appointments-attended:attendance-loss-rate":"20"},graph);
- expect(reverse.values.affected).toBe(10);
+ expect(reverse.values["step2:negative-operational-fewer-appointments-attended:unique-appointments"]).toBe(10);
 });
 test("aggregate margin and per-deal profit are calculated without a deal count",()=>{
  const r=solveDealProfit({dealTotalRevenue:"10000",dealMargin:"35"});
@@ -155,3 +155,10 @@ test("relocated invoice follow-up preserves forward and reverse invoice amount c
  const reverse=solve(c,{[k("money-total")]:"1000",[k("money-average")]:"50"},graph);
  expect(reverse.errors).toEqual([]);expect(reverse.values[k("result")]).toBe(20);expect(reverse.values.affected).toBeUndefined();
 });
+
+ test("confirmation scope retains the original attendance calculation independently of reminder events",()=>{
+ const c=calculationConfigs.find(c=>c.id==="problem-13")!;
+ const graph=calculationGraph(c,["negative-operational-fewer-appointments-attended"],[]);
+ const r=solve(c,{affected:"20","op:fewer-appointments-attended:attendance-loss-rate":"25"},graph);
+ expect(r.errors).toEqual([]);expect(r.values["op:fewer-appointments-attended:result"]).toBe(5);
+ });

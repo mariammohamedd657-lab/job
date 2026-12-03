@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {configs} from "../app/quantification/config";
+import {configs,calculationConfigs} from "../app/quantification/config";
 import {quantityDefinitions,numericalTypes,validNumericalValue,definition} from "../app/quantification/canonical-definitions";
 import {fieldReference,canShare,instanceState} from "../app/quantification/quantity-identity";
 import {registryFor,registeredPopulationRelationships} from "../app/quantification/quantity-registry";
@@ -18,7 +18,7 @@ test("canonical registry resolves every visible and hidden field and every regis
   expect(d.types.every(t=>t in numericalTypes)).toBe(true);expect(d.scopeRequirements).toContain("populationId");expect(d.scopeRequirements).toContain("measurementPeriod");
  }
  const all=new Set<string>();
- for(const c of configs){
+ for(const c of calculationConfigs){
   const registry=registryFor(c.id);
   for(const f of registry.fields){
    expect(definition(f.reference.canonicalId)).toBe(f.reference.definition);
@@ -37,9 +37,9 @@ test("canonical registry resolves every visible and hidden field and every regis
   for(const rel of registry.conditionalIdentities){expect(ids.has(rel.left)&&ids.has(rel.right)).toBe(true);expect(rel.active).toBe(false);}
   fields+=registry.fields.length;instances+=ids.size;routes+=registry.routes.length;conditional+=registry.conditionalIdentities.length;
  }
- expect(problemPairRelationships.length).toBe(19);expect(crossPanelIdentitySpecification.length).toBe(29);expect(populationRelationshipSpecification.length).toBe(66);
- const population=registeredPopulationRelationships();expect(population.length).toBe(66);for(const relation of population){expect(definition(relation.reference.canonicalId)).toBeDefined();expect(definition(relation.related.canonicalId)).toBeDefined();expect(relation.active).toBe(false);expect(relation.kinds.length).toBeGreaterThan(0);}
- console.log("STEP3_REGISTRY_AUDIT "+JSON.stringify({definitions:Object.keys(quantityDefinitions).length,problems:22,fields,instances,routes,conditional,pairs:19}));
+ expect(problemPairRelationships.length).toBe(22);expect(crossPanelIdentitySpecification.length).toBe(30);expect(populationRelationshipSpecification.length).toBe(70);
+ const population=registeredPopulationRelationships();expect(population.length).toBe(70);for(const relation of population){expect(definition(relation.reference.canonicalId)).toBeDefined();expect(definition(relation.related.canonicalId)).toBeDefined();expect(relation.active).toBe(false);expect(relation.kinds.length).toBeGreaterThan(0);}
+ console.log("STEP3_REGISTRY_AUDIT "+JSON.stringify({definitions:Object.keys(quantityDefinitions).length,problems:22,measurementScopes:calculationConfigs.length,fields,instances,routes,conditional,pairs:22}));
 });
 test("type restrictions distinguish actual counts, estimates, signed values, rates and ratios",()=>{
  for(const [type,value,valid] of [["COUNT",12.5,false],["EST_COUNT",15.544,true],["PCT",123,false],["TARGET_PCT",123,true],["SIGNED_MONEY",-4500,true],["MINUTES",2.75,true],["DIFF",-30,true],["COUNT",1.5,false],["FTE",1.5,true],["INTEREST",125,true],["RATIO",2,true],["MARGIN",-20,true],["MONEY",-1,false]] as const)expect(validNumericalValue(type,value),type+" "+value).toBe(valid);

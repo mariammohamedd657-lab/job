@@ -1,7 +1,7 @@
 "use client";
 import {useState,type ReactNode} from "react";
 import type {OperationalPanel} from "./operational-data";
-import {configs} from "./config";
+import {calculationConfigs} from "./config";
 import {ContentRoutes,ContentResult,ContentRow} from "./FinancialImpacts";
 import {operationalAlternatives,shortfallField,shortfallRoute,routeFields} from "./step2-content";
 import {format,type Figures,type Result} from "./solver";
@@ -17,7 +17,7 @@ type Props={shortfall:boolean;setShortfall:(value:boolean)=>void;problemId:strin
 export default function OperationalImpacts({problemId,panels,raw,result,show,setShow,update,setRaw,shortfall,setShortfall}:Props){
  const [collapsed,setCollapsed]=useState<Record<string,boolean>>({});
  const [shortfallOpen,setShortfallOpen]=useState(true);
- const config=configs.find(c=>c.id===problemId)!;
+ const config=calculationConfigs.find(c=>c.id===problemId)!;
  if(!panels.length&&problemId!=="problem-28")return <div className="op-empty">No confirmed operational impacts.</div>;
  const resolved=(key:string)=>resolveQuantity(key,raw,result);
  const example=Object.assign({},...panels.map(p=>p.example??{})) as Figures;

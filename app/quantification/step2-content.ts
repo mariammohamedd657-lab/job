@@ -31,7 +31,7 @@ export const scopeRestrictions=[
 ];
 export function financialContent(config:Config):ContentOutcome[]{
  const n=Number(config.id.split("-")[1]);
- const p=problems.find(p=>p.id===config.id)!;
+ const p=problems.find(p=>p.id===(config.id==="problem-13"?"problem-12":config.id))!;
  const op=operationalPanels(config,p.operationalImpacts.map(i=>i.id));
  const source=(method:string):ContentField|undefined=>{
   const panel=op.find(x=>operationalMethods[config.id][x.id.replace("negative-operational-","")]===method);
@@ -141,7 +141,7 @@ function rawOperationalAlternatives(config:Config,impactId:string):ContentRoute[
  switch(method){
  case "reactivation":return [alt("historical-reactivation",[{key:"step3:historical:reactivation:eligible",label:"Eligible old leads",unit:"Leads"},{key:"step3:historical:reactivation:converted",label:"Reactivated leads",unit:"Leads"}],"Reactivation rate = Reactivated leads ÷ Eligible old leads × 100.","Use a compatible historical measurement population rather than automatically using affected old leads.")];
  case "reviews":return [alt("historical-reviews",[{key:"step3:historical:reviews:eligible",label:"Eligible buyers",unit:"Buyers"},{key:"step3:historical:reviews:converted",label:"Additional attributable reviews",unit:"Reviews"}],"Additional review rate = Additional attributable reviews ÷ Eligible buyers × 100.","This is incremental attributable review behaviour. Confirm compatible counting units; use a ratio when multiple reviews per buyer are possible.")];
- case "attendance":return n===15?[alt("appointment-population",[p("unique-appointments","Affected appointments","Appointments")],"Lost attendance = Affected appointments × Attendance loss rate ÷ 100.","Use the unique appointment population where affected reminder or rescheduling events are not identical. The existing legacy calculation requires a matching population; the new population is provisional.")]:[];
+ case "attendance":return n===12||n===15?[alt("appointment-population",[p("unique-appointments","Affected appointments","Appointments")],"Lost attendance = Affected appointments × Attendance loss rate ÷ 100.","Use the unique appointment population where affected reminder or rescheduling events are not identical. The existing legacy calculation requires a matching population; the new population is provisional.")]:[];
  case "slots":return [alt("slots",[p("available","Available affected slots","Slots"),p("filled","Filled affected slots","Slots")],"Unused appointment slots = Available affected slots − Filled affected slots.","Use matching populations and periods.")];
  case "unserved":return [alt("buyers",[p("affected","Affected buyers","Buyers"),p("served","Buyers subsequently served","Buyers")],"Unserved buyers = Affected buyers − Buyers subsequently served.","Only when every remaining affected buyer is classified as unserved.")];
  case "existing-buyers":return [alt("rate",[p("affected","Affected existing buyers","Buyers"),p("rate","Attributable existing buyer loss rate","%",true)],"Lost existing buyers = Affected existing buyers × Attributable existing buyer loss rate ÷ 100.","Distinguish confirmed losses from estimates.")];
@@ -167,7 +167,7 @@ export const baseScopeNotes:Record<string,string>={
  "problem-4":"Urgent calls, unique buyers and lost existing buyers are distinct populations.",
  "problem-5":"Recorded-duration units are not necessarily affected leads.",
  "problem-7":"Not every late qualification would have become a qualified lead.",
- "problem-12":"Count each distinct appointment once if it lacks any required reminder or confirmation. An appointment missing both must not be counted twice. The attendance loss rate applies to these distinct appointments.",
+ "problem-12":"Reminder events may differ from unique affected appointments. The existing attendance route requires matching populations.",
  "problem-14":"Restrict the population to completed appointments; exclude or account for canceled, rescheduled and future appointments.",
  "problem-15":"Rescheduling events and affected appointments must refer to compatible populations.",
  "problem-16":"An empty slot does not necessarily establish an unserved buyer.",
