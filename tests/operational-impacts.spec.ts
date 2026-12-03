@@ -125,14 +125,14 @@ test("screenshot lead panel shares editable and calculated values with Problem q
  await expect(input(lost)).toHaveValue("9");
 });
 
-test("all 64 approved and supplemental assignments are configured, with exact shared base IDs and no unapproved relationships",()=>{
+test("all 60 approved and supplemental assignments are configured, with exact shared base IDs and no unapproved relationships",()=>{
  const expected:Record<string,string[]>={
- "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":["fewer-customers-served","lost-existing-customers"],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-14":["unused-appointment-slots","fewer-customers-served"],"problem-15":["fewer-appointments-attended","less-staff-time-available-for-other-work"],"problem-16":["fewer-customers-served"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-19":["less-staff-time-available-for-other-work","fewer-tasks-completed"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews","fewer-new-customers"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-27":["missing-business-information"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
+ "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":["fewer-customers-served","lost-existing-customers"],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-15":["fewer-appointments-attended"],"problem-16":["fewer-customers-served"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-19":["less-staff-time-available-for-other-work","fewer-tasks-completed"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews","fewer-new-customers"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-27":["missing-business-information"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
  const stages=["lost-leads","lost-qualified-leads","fewer-appointments-booked","fewer-appointments-attended","fewer-closes"];
- const additions:Record<string,string[]>={"problem-4":[stages[4]],"problem-9":[stages[0]],"problem-14":[stages[3]],"problem-16":[stages[2],stages[3]],"problem-18":[stages[4]],"problem-19":stages,"problem-21":[stages[4]],"problem-24":[stages[0]],"problem-25":stages,"problem-27":stages,"problem-28":stages.slice(1)};
+ const additions:Record<string,string[]>={"problem-4":[stages[4]],"problem-9":[stages[0]],"problem-16":[stages[2],stages[3]],"problem-18":[stages[4]],"problem-19":stages,"problem-21":[stages[4]],"problem-24":[stages[0]],"problem-25":stages,"problem-27":stages,"problem-28":stages.slice(1)};
  for(const [id,keys] of Object.entries(additions))expected[id].push(...keys);
  expected["problem-28"].push("missed-payment-reminders","more-unpaid-invoices","inconsistent-invoice-follow-ups");
- expect(Object.values(additions).flat()).toHaveLength(27);
+ expect(Object.values(additions).flat()).toHaveLength(26);
  expect(Object.keys(operationalMethods)).toHaveLength(22);
  let count=0;
  for(const c of configs){
@@ -156,7 +156,7 @@ test("all 64 approved and supplemental assignments are configured, with exact sh
    for(const rel of panel.relations)for(const key of rel.keys)expect(panel.fields.some(f=>f.key===key)).toBe(true);
   }
  }
- expect(count).toBe(64);
+ expect(count).toBe(60);
 });
 
 test("every configured equation solves every single-unknown position and combined routes",()=>{
@@ -218,7 +218,7 @@ test("confirmed counts reject fractions; potential outcomes allow decimals; dire
  const overload=panelFor("problem-28","fewer-tasks-completed");
  expect(overload.p.primaryKey).not.toBe("affected");
  expect(solve(overload.c,{affected:"50"},operationalEquations([overload.p])).values[overload.p.primaryKey]).toBeUndefined();
- const slots=panelFor("problem-14","unused-appointment-slots");
+ const slots=panelFor("problem-12","unused-appointment-slots");
  expect(solve(slots.c,{affected:"50"},operationalEquations([slots.p])).values[slots.p.primaryKey]).toBeUndefined();
 });
 

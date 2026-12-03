@@ -106,7 +106,7 @@ test("checking either impact type confirms its parent and opens the topmost conf
 
 test("merged employee problem is present once and transfers all 11 operational and five financial impacts",async({page})=>{
  await page.goto("/");
- await expect(page.locator(".problem-card")).toHaveCount(22);
+ await expect(page.locator(".problem-card")).toHaveCount(21);
  await expect(page.locator('[data-problem="problem-20"],[data-problem="problem-17"],[data-problem="problem-10"]')).toHaveCount(0);
  const merged=page.locator('[data-problem="problem-28"]');
  await merged.locator(".problem-toggle").click();
@@ -131,7 +131,7 @@ test("merged employee problem is present once and transfers all 11 operational a
  await expect(page.locator(".fin-card")).toHaveCount(4);
  for(const id of ["F3","F11","F7","F5"])await expect(page.locator('[data-financial-impact="'+id+'"]')).toBeVisible();
  await page.locator("#q-problem").click();
- await expect(page.locator('#q-problem-options [role="option"]')).toHaveCount(22);
+ await expect(page.locator('#q-problem-options [role="option"]')).toHaveCount(21);
  await expect(page.locator('#q-problem-options [data-value="problem-20"],#q-problem-options [data-value="problem-17"],#q-problem-options [data-value="problem-10"]')).toHaveCount(0);
 });
 

@@ -87,7 +87,7 @@ export const crossPanelIdentitySpecification=[
   ],
   [
     "15",
-    "Time-consuming appointment rescheduling",
+    "Inefficient appointment rescheduling",
     "Affected appointments",
     "Conditional identity when measured as the same appointment occurrences"
   ],
@@ -399,7 +399,7 @@ export const populationRelationshipSpecification=[
   },
   {
     "section": 69,
-    "reference": "Time-consuming appointment rescheduling",
+    "reference": "Inefficient appointment rescheduling",
     "related": "Lost attendance",
     "condition": "Attribution"
   },

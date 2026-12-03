@@ -182,20 +182,9 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-14",
-    name: "Appointment no-shows",
-    operationalImpacts: [negativeOperationalImpacts["unused-appointment-slots"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["fewer-appointments-attended"]],
-    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-staffing-costs"]],
-    solutions: [
-      relationship("problem-14", "guardian", "direct", "Addresses no-shows through reminders, confirmations and rescheduling."),
-    ],
-    links: [],
-    previewOutcomes: [{"kind":"operational","agentId":"guardian","outcomeId":"operational-1"},{"kind":"operational","agentId":"guardian","outcomeId":"operational-2"},{"kind":"operational","agentId":"guardian","outcomeId":"operational-3"},{"kind":"financial","agentId":"guardian","outcomeId":"financial-1"},{"kind":"financial","agentId":"guardian","outcomeId":"financial-2"}],
-  },
-  {
     id: "problem-15",
-    name: "Time-consuming appointment rescheduling",
-    operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["less-staff-time-available-for-other-work"]],
+    name: "Inefficient appointment rescheduling",
+    operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-staffing-costs"]],
     solutions: [
       relationship("problem-15", "guardian", "direct", "Direct match."),
@@ -692,7 +681,6 @@ export const problemCategories = [
     "problemIds": [
       "problem-3",
       "problem-12",
-      "problem-14",
       "problem-15",
       "problem-16"
     ]

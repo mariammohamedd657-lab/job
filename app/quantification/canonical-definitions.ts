@@ -1696,8 +1696,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_rescheduling.affected": {
     "id": "appointment_rescheduling.affected",
-    "name": "Time-consuming appointment rescheduling",
-    "definition": "Affected members of the defined appointment rescheduling population: Time-consuming appointment rescheduling.",
+    "name": "Inefficient appointment rescheduling",
+    "definition": "Affected members of the defined appointment rescheduling population: Inefficient appointment rescheduling.",
     "unit": "Appointments",
     "types": [
       "COUNT"
@@ -1742,8 +1742,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_rescheduling.affected_rate": {
     "id": "appointment_rescheduling.affected_rate",
-    "name": "Time-consuming rescheduling rate",
-    "definition": "Percentage of the compatible total population represented by Time-consuming appointment rescheduling.",
+    "name": "Inefficient rescheduling rate",
+    "definition": "Percentage of the compatible total population represented by Inefficient appointment rescheduling.",
     "unit": "%",
     "types": [
       "PCT"
@@ -8297,9 +8297,9 @@ export const problemQuantityDefinitions = [
     "prefix": "appointment_rescheduling",
     "labels": [
       "Appointments requiring rescheduling",
-      "Time-consuming appointment rescheduling",
+      "Inefficient appointment rescheduling",
       "Appointments rescheduled promptly",
-      "Time-consuming rescheduling rate",
+      "Inefficient rescheduling rate",
       "Prompt rescheduling rate"
     ],
     "unit": "Appointments"
