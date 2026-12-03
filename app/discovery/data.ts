@@ -203,17 +203,6 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-19",
-    name: "Employees answering the same questions",
-    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"], negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"]],
-    solutions: [
-      relationship("problem-19", "support", "conditional", "Depends on where and how staff receive those questions. Answering routine customer questions and handling supported requests."),
-      relationship("problem-19", "inbound", "conditional", "Depends on where and how staff receive those questions. Answering incoming calls."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-21",
     name: "Slow or unhandled requests",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
@@ -675,7 +664,6 @@ export const problemCategories = [
   {
     "title": "Employees",
     "problemIds": [
-      "problem-19",
       "problem-28"
     ]
   },

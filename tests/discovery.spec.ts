@@ -10,7 +10,7 @@ import { salesStageImpactRelationships } from "../app/discovery/sales-stage-impa
 const fiveSalesLabels = ["Lost leads","Lost qualified leads","Lost bookings","Lost attendance","Lost closes"];
 const addedLabelsByProblem: Record<string,string[]> = {
   "problem-4":["Lost leads","Lost closes"],
-  "problem-18":["Lost closes"], "problem-19":fiveSalesLabels,
+  "problem-18":["Lost closes"],
   "problem-21":["Lost closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
   "problem-28":fiveSalesLabels.slice(1),
 };
@@ -18,10 +18,10 @@ const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =
   salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
 
 
-test("all 19 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
+test("all 18 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(18);
   const missed = page.locator('[data-problem="problem-1"]');
   const slow = page.locator('[data-problem="problem-5"]');
   const confirmation = missed.getByRole("checkbox", { name: "Missed calls", exact: true });
@@ -96,7 +96,7 @@ test("requested pastel headings and compact agent headers across all problems", 
   test.setTimeout(120000);
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(18);
   for (const card of await cards.all()) {
     await expect(card.locator(".problem-confirm > span")).toHaveCSS("color", "rgb(242, 173, 173)");
     await card.getByRole("button", { name: /^Expand/ }).click();
@@ -161,19 +161,19 @@ test("problem checkbox retains green outline and impact checkboxes use filled gr
   }
 });
 
-test("all six category subtitles and all 19 problem cards are in the requested order", async ({ page }) => {
+test("all six category subtitles and all 18 problem cards are in the requested order", async ({ page }) => {
   await page.goto("/");
   const groups = page.locator(".problem-category");
   const expected = [
     ["Leads", [1,2,5,6,9,8,11,7,4]],
     ["Appointments", [3,12,15]],
     ["Buyers", [18,21]],
-    ["Employees", [19,28]],
+    ["Employees", [28]],
     ["Reviews", [24]],
     ["Business information", [25,26]],
   ] as const;
   await expect(groups).toHaveCount(expected.length);
-  await expect(page.locator(".problem-card")).toHaveCount(19);
+  await expect(page.locator(".problem-card")).toHaveCount(18);
   for (let i = 0; i < expected.length; i++) {
     const group = groups.nth(i);
     const [title, ids] = expected[i];
@@ -197,7 +197,7 @@ test("all six category subtitles and all 19 problem cards are in the requested o
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late / inefficient qualification","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late / inefficient qualification","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -350,18 +350,6 @@ test("all approved negative impacts appear in order, default unchecked, and conf
     ]
   },
   {
-    "id": "problem-19",
-    "operational": [
-      "Less employee time available for other work",
-      "Fewer tasks completed"
-    ],
-    "financial": [
-      "Wasted employee costs",
-      "Higher employee costs",
-      "Lost revenue"
-    ]
-  },
-  {
     "id": "problem-21",
     "operational": [
       "Fewer buyers served",
@@ -415,7 +403,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
     ]
   }
 ];
-  await expect(page.locator(".problem-card")).toHaveCount(19);
+  await expect(page.locator(".problem-card")).toHaveCount(18);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
@@ -719,29 +707,6 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
     ]
   },
   {
-    "id": "problem-19",
-    "ids": [
-      "support",
-      "inbound"
-    ],
-    "names": [
-      "Customer Support Agent",
-      "Inbound Agent"
-    ],
-    "conditions": [
-      {
-        "solutionId": "support",
-        "type": "conditional",
-        "condition": "Depends on where and how staff receive those questions. Answering routine customer questions and handling supported requests."
-      },
-      {
-        "solutionId": "inbound",
-        "type": "conditional",
-        "condition": "Depends on where and how staff receive those questions. Answering incoming calls."
-      }
-    ]
-  },
-  {
     "id": "problem-21",
     "ids": [
       "support"
@@ -874,7 +839,7 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
   expect(Object.keys(agents)).toHaveLength(9);
   expect(Object.values(agents).filter(agent => agent.kind === "shared-feature").map(agent => agent.name)).toEqual(["Smart Dashboard", "CRM Integration"]);
   await page.goto("/");
-  await expect(page.locator(".problem-card")).toHaveCount(19);
+  await expect(page.locator(".problem-card")).toHaveCount(18);
   for (const item of expected) {
     const problem = problems.find(p => p.id === item.id)!;
     expect(problem.solutions.map(({ solutionId, type, condition }) => ({ solutionId, type, condition }))).toEqual(item.conditions);
@@ -1132,11 +1097,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 105 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(105);
+test("all 96 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(96);
   expect(pendingPersonalizedRelationships).toHaveLength(6);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(105);
+  expect(new Set(keys).size).toBe(96);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];
@@ -1360,12 +1325,12 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
 });
 
-test("all 20 sales-stage selections have valid problem-specific solution relationships",()=>{
+test("all 15 sales-stage selections have valid problem-specific solution relationships",()=>{
   const keys=new Set<string>();
   // Lost leads already belongs to the base employee-overload problem, but
   // the manual-work merger transferred additional solution mappings for it.
   const auditedLabels={...addedLabelsByProblem,"problem-28":fiveSalesLabels};
-  expect(Object.values(auditedLabels).flat()).toHaveLength(20);
+  expect(Object.values(auditedLabels).flat()).toHaveLength(15);
   for(const [problemId,labels] of Object.entries(auditedLabels)){
     const problem=problems.find(p=>p.id===problemId)!;
     expect(labels.every(label=>problem.operationalImpacts.some(i=>i.label===label))).toBe(true);
@@ -1454,4 +1419,36 @@ test("cost types use compact independent persistent pink popovers",async({page})
  await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("link",{name:"Discovery"}).click();
  await expect(group).toBeChecked();await trigger.click();await expect(choice).toHaveAttribute("aria-pressed","true");
  await choice.click();await expect(choice).toHaveAttribute("aria-pressed","false");
+});
+
+
+test("employee overload causes reuse the pink multi-select and filter solutions without adding duplicate problems",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator('[data-problem="problem-19"]')).toHaveCount(0);
+ const card=page.locator('[data-problem="problem-28"]');
+ const trigger=card.getByRole("button",{name:"Employees overloaded / inefficient causes",exact:true});
+ await trigger.click();
+ const questions=card.getByRole("button",{name:"Repetitive questions",exact:true});
+ await questions.click();
+ await expect(questions).toHaveAttribute("aria-pressed","true");
+ await expect(trigger).toHaveAttribute("data-has-selection","true");
+ await page.keyboard.press("Escape");
+ await card.locator(".problem-toggle").click();
+ await expect(card.locator(".solution-entry")).toHaveCount(2);
+ await expect(card.locator('[data-solution="inbound"]')).toBeVisible();
+ await expect(card.locator('[data-solution="support"]')).toBeVisible();
+ await trigger.click();
+ await card.getByRole("button",{name:"Manual appointment management",exact:true}).click();
+ await page.keyboard.press("Escape");
+ await expect(card.locator(".solution-entry")).toHaveCount(3);
+ await expect(card.locator('[data-solution="guardian"]')).toBeVisible();
+ await card.locator(".problem-confirm input").check();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
+ await page.locator("#q-problem").click();
+ await expect(page.locator('#q-problem-options [data-value="problem-19"]')).toHaveCount(0);
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await trigger.click();
+ await expect(questions).toHaveAttribute("aria-pressed","true");
+ await expect(card.getByRole("button",{name:"Manual appointment management",exact:true})).toHaveAttribute("aria-pressed","true");
 });

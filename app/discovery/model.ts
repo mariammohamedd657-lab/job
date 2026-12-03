@@ -5,8 +5,23 @@ import { personalizedFunctionRelationships } from "./personalized-functions";
 import { allBenefitExplanations, personalizedExplanations } from "./explanations";
 
 // One entry per solution ID, preserving relationship order and supporting any array length.
-export function matchedSolutions(problem: Problem, library: Record<string, Agent>): Agent[] {
-  return [...new Set(problem.solutions.map(item => item.solutionId))].map(id => library[id]).filter(Boolean);
+export const employeeOverloadCauses = {
+  "Repetitive questions": ["inbound", "support"],
+  "Repetitive requests": ["support"],
+  "Manual incoming call handling": ["inbound"],
+  "Manual lead handling": ["inbound", "speed", "revival"],
+  "Manual appointment management": ["guardian"],
+  "Manual payment follow-ups": ["payments"],
+  "Manual review requests": ["reviews"],
+  "Manual CRM updates": ["crm"],
+  "Other repetitive tasks": [],
+} as const;
+export function matchedSolutions(problem: Problem, library: Record<string, Agent>, causes: readonly string[] = []): Agent[] {
+  const ids = [...new Set(problem.solutions.map(item => item.solutionId))];
+  const selected = causes.filter(cause => Object.prototype.hasOwnProperty.call(employeeOverloadCauses,cause));
+  if (problem.id !== "problem-28" || !selected.length || selected.includes("Other repetitive tasks")) return ids.map(id => library[id]).filter(Boolean);
+  const relevant = new Set<string>(selected.flatMap(cause => [...employeeOverloadCauses[cause as keyof typeof employeeOverloadCauses]]));
+  return ids.filter(id => relevant.has(id)).map(id => library[id]).filter(Boolean);
 }
 
 export type Mode = "personalized" | "all";

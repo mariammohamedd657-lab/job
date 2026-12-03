@@ -205,21 +205,6 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-financial-increased-revenue-potential": "Buyers who previously might have canceled purchases or stopped buying because their requests were not handled can now receive help. The business is more likely to keep receiving revenue from those buyers."
     }
   },
-  "problem-19": {
-    "support": {
-      "positive-operational-more-employee-time-available-for-other-work": "Employees no longer need to give the same answers to every buyer who asks the same questions. They have more time to handle other requests and complete other tasks.",
-      "positive-operational-more-tasks-completed": "Tasks that previously remained unfinished because employees were busy answering routine questions can now receive their attention. Employees can complete more of their work within their existing working hours.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours answering repeated questions. If the business needs fewer paid hours or additional employees for that work, employee costs decrease.",
-      "positive-financial-less-wasted-employee-costs": "Instead of paying employees to repeatedly provide the same information, the business can use those paid hours for work that requires employee help.",
-      "positive-financial-increased-revenue-potential": "Employees have more time to speak with interested leads, serve paying buyers and complete paid services. If they use that time for work that generates revenue, the business can earn more money."
-    },
-    "inbound": {
-      "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time answering incoming calls containing the same questions. They have more time to handle other calls, serve buyers and complete other tasks.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours answering repeated telephone questions. If the business can reduce paid overtime or the number of employees needed to answer those calls, employee costs decrease.",
-      "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent repeating the same information over the phone can be used for other useful work.",
-      "positive-financial-increased-revenue-potential": "Employees who previously spent much of their time answering routine calls can spend more time speaking with interested leads and serving paying buyers. If those additional activities result in sales, revenue increases."
-    }
-  },
   "problem-28": {
     "inbound": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time answering calls, collecting lead details, qualifying leads, booking appointments and updating records. They have more time to complete other tasks.",

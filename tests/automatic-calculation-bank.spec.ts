@@ -18,7 +18,7 @@ test("every existing problem registry occurrence and every registered equation i
   const r=registryFor(b.id);
   for(const [key,ref] of Object.entries(r.instances)){const q=b.quantities.find(q=>q.key===key);expect(q?.canonicalId).toBe(ref.canonicalId);expect(q?.visible).toBe(true);expect(q?.occurrences?.length).toBe(r.fields.filter(x=>x.reference.legacyKey===key).length);}
  }
- console.log("BANK_COUNTS "+JSON.stringify({problems:19,measurementScopes:configs.length,banks:banks.length,quantities,equations,reverseRoutes,displayOnly:missing}));
+ console.log("BANK_COUNTS "+JSON.stringify({problems:18,measurementScopes:configs.length,banks:banks.length,quantities,equations,reverseRoutes,displayOnly:missing}));
 });
 test("all nine minimal bases of a complete binary population, all 21 measurement scopes",()=>{
  const keys=["total","affected","unaffected","affectedPct","unaffectedPct"],expected={total:100,affected:30,unaffected:70,affectedPct:30,unaffectedPct:70};

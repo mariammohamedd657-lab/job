@@ -3,7 +3,7 @@
 import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "react";
 import { displayFinancialImpacts, financialImpactSelectionIds } from "./cost-impacts";
 import { agents, problems, problemCategories, type Agent, type AgentIcon, type ImpactKind, type Outcome, type Problem } from "./data";
-import { initialState, matchedSolutions, problemReducer, relevantFunctions, visibleOutcomes, visibleOutcomeExplanations, type Mode, type ProblemState } from "./model";
+import { employeeOverloadCauses, initialState, matchedSolutions, problemReducer, relevantFunctions, visibleOutcomes, visibleOutcomeExplanations, type Mode, type ProblemState } from "./model";
 import { functionLibrary } from "./functions";
 import "./discovery.css";
 import CaseStudyButton from "./CaseStudyButton";
@@ -26,9 +26,11 @@ function Icon({ icon }: { icon: AgentIcon }) {
 function CircleInput({ checked, onChange, label, className = "" }: { checked: boolean; onChange: () => void; label: string; className?: string }) {
   return <label className={`circle-label ${className}`}><input type="checkbox" className="circle-input" checked={checked} onChange={onChange}/><span>{label}</span></label>;
 }
-function CostTypesPopup({ label, types }: { label:string; types:readonly string[] }) {
+function CostTypesPopup({ label, types, selectedValues, onSelectionChange, suffix="types" }: { label:string; types:readonly string[]; selectedValues?:readonly string[]; onSelectionChange?:(values:string[])=>void; suffix?:string }) {
   const [open,setOpen]=useState(false);
-  const [selected,setSelected]=useState<string[]>([]);
+  const [localSelected,setLocalSelected]=useState<string[]>([]);
+  const selected=selectedValues??localSelected;
+  const toggle=(type:string)=>{const next=selected.includes(type)?selected.filter(t=>t!==type):[...selected,type];if(onSelectionChange)onSelectionChange(next);else setLocalSelected(next);};
   const root=useRef<HTMLDivElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
   const id=useId();
@@ -41,11 +43,11 @@ function CostTypesPopup({ label, types }: { label:string; types:readonly string[
     return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);};
   },[open]);
   return <div className="cost-types" ref={root}>
-    <button ref={trigger} type="button" className="cost-types-trigger" aria-label={label+" types"} aria-expanded={open} aria-controls={id} data-has-selection={selected.length>0} onClick={()=>setOpen(v=>!v)}>
+    <button ref={trigger} type="button" className="cost-types-trigger" aria-label={label+" "+suffix} aria-expanded={open} aria-controls={id} data-has-selection={selected.length>0} onClick={()=>setOpen(v=>!v)}>
       <svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1.35"/><circle cx="9" cy="9" r="1.35"/><circle cx="14" cy="9" r="1.35"/></svg>
     </button>
-    {open&&<div className="cost-types-popover" id={id} role="group" aria-label={label+" types"}>
-      {types.map(type=><button key={type} type="button" className="cost-type-choice" aria-pressed={selected.includes(type)} onClick={()=>setSelected(old=>old.includes(type)?old.filter(t=>t!==type):[...old,type])}><span className="cost-type-dot" aria-hidden="true"/><span>{type}</span></button>)}
+    {open&&<div className="cost-types-popover" id={id} role="group" aria-label={label+" "+suffix}>
+      {types.map(type=><button key={type} type="button" className="cost-type-choice" aria-pressed={selected.includes(type)} onClick={()=>toggle(type)}><span className="cost-type-dot" aria-hidden="true"/><span>{type}</span></button>)}
     </div>}
   </div>;
 }
@@ -92,12 +94,12 @@ function SolutionCard({ problem, agent, state: problemState, pending = false }: 
     </div>
   </div>;
 }
-export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelection, onFinancialSelection }: { problem: Problem; onProblemConfirmation?: (id: string, confirmed: boolean) => void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void }) {
+export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange }: { problem: Problem; onProblemConfirmation?: (id: string, confirmed: boolean) => void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void }) {
   const [state, dispatch] = useReducer(problemReducer, initialState);
-  const matching = matchedSolutions(problem, agents);
+  const matching = matchedSolutions(problem, agents, employeeCauses);
   return <section className="problem-card" data-problem={problem.id}>
     <div className="problem-header">
-      <CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>
+      {problem.id==="problem-28"?<div className="employee-cause-header"><CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/><CostTypesPopup label={problem.name} suffix="causes" types={Object.keys(employeeOverloadCauses)} selectedValues={employeeCauses} onSelectionChange={onEmployeeCausesChange}/></div>:<CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>}
       <CaseStudyButton problemId={problem.id}/>
       <button type="button" className="problem-toggle" aria-expanded={state.expanded} aria-controls={`${problem.id}-content`} aria-label={`${state.expanded ? "Collapse" : "Expand"} ${problem.name}`} onClick={() => dispatch({type:"expand"})}><Chevron open={state.expanded}/></button>
     </div>
@@ -132,6 +134,6 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
 }
 const problemsById: Record<string, Problem> = Object.fromEntries(problems.map(problem => [problem.id, problem]));
 
-export default function Discovery({ onProblemConfirmation, onOperationalSelection, onFinancialSelection }: { onProblemConfirmation?: (id:string,confirmed:boolean)=>void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void } = {}) {
-  return <main className="discovery-page"><section className="discovery-shell" aria-labelledby="discovery-heading"><h1 id="discovery-heading">Discovery</h1><div className="problem-list">{problemCategories.map(category => <section className="problem-category" key={category.title}><h2 className="problem-category-title">{category.title}</h2><div className="problem-list">{category.problemIds.map(id => <ProblemCard key={id} problem={problemsById[id]} onProblemConfirmation={onProblemConfirmation} onOperationalSelection={onOperationalSelection} onFinancialSelection={onFinancialSelection}/>)}</div></section>)}</div><div className="cs-reference"><span>Email and SMS — WorldStar</span><CaseStudyButton problemId="" referenceOnly/></div></section></main>;
+export default function Discovery({ onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange }: { onProblemConfirmation?: (id:string,confirmed:boolean)=>void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void } = {}) {
+  return <main className="discovery-page"><section className="discovery-shell" aria-labelledby="discovery-heading"><h1 id="discovery-heading">Discovery</h1><div className="problem-list">{problemCategories.map(category => <section className="problem-category" key={category.title}><h2 className="problem-category-title">{category.title}</h2><div className="problem-list">{category.problemIds.map(id => <ProblemCard key={id} problem={problemsById[id]} onProblemConfirmation={onProblemConfirmation} onOperationalSelection={onOperationalSelection} onFinancialSelection={onFinancialSelection} employeeCauses={employeeCauses} onEmployeeCausesChange={onEmployeeCausesChange}/>)}</div></section>)}</div><div className="cs-reference"><span>Email and SMS — WorldStar</span><CaseStudyButton problemId="" referenceOnly/></div></section></main>;
 }
