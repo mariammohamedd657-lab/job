@@ -9,9 +9,10 @@ import {selectedFinancialOutcomes} from "../app/quantification/impact-selection"
 const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher operating costs","Wasted costs","Cash collected late","Cash lost","Lost revenue","Lost potential contribution profit","Estimated higher operating costs","Estimated money lost from unpaid invoices","Higher delivery costs per close"];
 const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9,10]];
 const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
+expectedConditional[18]=[1,2,3,7,8,9];
 for(let n=1;n<=28;n++)if(supportsDeliveryCost("problem-"+n))expectedConditional[n-1].push(11);
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
-test("Step 2 configuration matches all 26 active financial mappings and preserves the working solver",()=>{
+test("Step 2 configuration matches all 25 active financial mappings and preserves the working solver",()=>{
  let total=0,primary=0,fields=0,routes=0,ops=0;
  const allNames=new Set<string>();
  for(const c of configs){
@@ -35,8 +36,8 @@ test("Step 2 configuration matches all 26 active financial mappings and preserve
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(185);expect(primary).toBe(53);expect(ops).toBe(82);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
- console.log("STEP2_CONTENT "+JSON.stringify({problems:26,total,primary,conditional:total-primary,ops,fields,routes}));
+ expect(total).toBe(181);expect(primary).toBe(52);expect(ops).toBe(76);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
+ console.log("STEP2_CONTENT "+JSON.stringify({problems:25,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
  test.setTimeout(90000);

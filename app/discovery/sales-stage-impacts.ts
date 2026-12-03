@@ -46,7 +46,7 @@ export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
   relationship(18, "support", "C", ["answers-questions", "handles-customer-requests"], "Answers supported questions and handles supported requests promptly. If the unanswered question was preventing a purchase, resolving it may help the sale proceed."),
   relationship(21, "support", "C", ["handles-customer-requests", "answers-questions"], "Handles supported buyer requests and answers questions. If an unhandled request would otherwise prevent a purchase, resolving it may allow the sale to proceed."),
   relationship(24, "reviews", "L", ["requests-customer-reviews"], "Asks buyers to leave reviews. If more buyers actually leave reviews and those reviews influence potential leads to enquire, fewer lead-generation opportunities may be lost."),
-  ...[17, 19].flatMap(n => stages.flatMap(stage => [
+  ...[19].flatMap(n => stages.flatMap(stage => [
     staff(n, "support", stage, ["answers-questions", "handles-customer-requests"], "Handling routine customer questions"),
     staff(n, "inbound", stage, ["answers-incoming-calls", "answers-questions"], "Handling routine incoming questions"),
   ])),

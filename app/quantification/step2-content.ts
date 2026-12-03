@@ -18,8 +18,8 @@ const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>
 const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [14,15,16])mapping[n]=[[4,7,8],[1,2,3,9]];
-Object.assign(mapping,{17:[[4],[1,2,3,7,8,9]],19:[[4],[3,9]],20:[[3,4,9],[1,2,7,8]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
-for(const n of [17,19,20,28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
+Object.assign(mapping,{19:[[4],[1,2,3,7,8,9]],20:[[3,4,9],[1,2,7,8]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
+for(const n of [19,20,28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
  "Do not aggregate revenue loss and contribution profit loss for the same purchases.",
@@ -172,7 +172,7 @@ export const baseScopeNotes:Record<string,string>={
  "problem-14":"Restrict the population to completed appointments; exclude or account for canceled, rescheduled and future appointments.",
  "problem-15":"Rescheduling events and affected appointments must refer to compatible populations.",
  "problem-16":"An empty slot does not necessarily establish an unserved buyer.",
- "problem-17":"Not every routine question represents avoidable time.",
+ "problem-19":"Not every repeated question represents avoidable time.",
  "problem-18":"Recorded response durations may represent a different population.",
  "problem-20":"Manual tasks are not necessarily incomplete tasks.",
  "problem-21":"Multiple requests may belong to one buyer.",

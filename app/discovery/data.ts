@@ -233,17 +233,6 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-17",
-    name: "Many routine questions",
-    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"], negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"]],
-    solutions: [
-      relationship("problem-17", "support", "conditional", "Customer Support handles routine customer questions."),
-      relationship("problem-17", "inbound", "conditional", "Inbound handles routine questions received during incoming calls."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-18",
     name: "Slow answers to simple questions",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
@@ -257,8 +246,8 @@ export const problems: Problem[] = [
   {
     id: "problem-19",
     name: "Employees answering the same questions",
-    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["higher-staffing-costs"]],
+    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"], negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
+    financialImpacts: [negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-19", "support", "conditional", "Depends on where and how staff receive those questions. Answering routine customer questions and handling supported requests."),
       relationship("problem-19", "inbound", "conditional", "Depends on where and how staff receive those questions. Answering incoming calls."),
@@ -757,7 +746,6 @@ export const problemCategories = [
   {
     "title": "Employees",
     "problemIds": [
-      "problem-17",
       "problem-19",
       "problem-20",
       "problem-28"

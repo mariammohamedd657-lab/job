@@ -25,7 +25,6 @@ const specs: Record<string, Spec> = {
   "problem-14": {total:"Scheduled appointments",affected:"Appointment no-shows",unaffected:"Appointments attended",rate:"No-show rate",reference:"prior-discussion"},
   "problem-15": {total:"Appointments requiring rescheduling",affected:"Time-consuming appointment rescheduling",unaffected:"Appointments rescheduled promptly",rate:"Time-consuming rescheduling rate",time:"affected",actual:"Average time per unit",actualKey:"averageMinutes",compareUnit:"min"},
   "problem-16": {total:"Canceled appointment slots",affected:"Empty slots after cancellations",unaffected:"Canceled slots filled",rate:"Unused slot rate"},
-  "problem-17": {total:"Questions received",affected:"Routine questions",unaffected:"Other questions",rate:"Routine question rate",time:"affected",actual:"Total employee time",actualKey:"hours",compareUnit:"hrs"},
   "problem-18": {total:"Simple questions received",affected:"Simple questions answered slowly",unaffected:"Simple questions answered promptly",rate:"Slow answer rate",time:"recorded",actual:"Average response time",actualKey:"averageMinutes",compareUnit:"min"},
   "problem-19": {total:"Questions answered by employees",affected:"Repeated questions answered by employees",unaffected:"Other questions answered by employees",rate:"Repeated question rate",time:"affected",actual:"Total employee time",actualKey:"hours",compareUnit:"hrs"},
   "problem-20": {total:"Total tasks",affected:"Tasks completed manually",unaffected:"Tasks not completed manually",rate:"Manual task rate",time:"affected",actual:"Total staff time",actualKey:"hours",compareUnit:"hrs",reference:"screenshot"},
@@ -49,7 +48,7 @@ export const configs: Config[] = problemCategories.flatMap(category => category.
   fields.Time=[field("months","How long has this been happening for?","months",true)];
   const timePopulation=s.time==="recorded"?"recordedUnits":s.time?"affected":undefined;
   if(s.time==="recorded") fields.Time.push(field("recordedUnits","Units with recorded duration",unit,true),field("hours","Total recorded duration","hrs",true),field("averageMinutes",s.actual??"Average time per unit","min"));
-  if(s.time==="affected") fields.Time.push(field("hours","Total time for affected quantity","hrs",true),field("averageMinutes",({"problem-15":"Average rescheduling time","problem-17":"Average time per routine question","problem-19":"Average time per repeated question","problem-20":"Average time per manual task"} as Record<string,string>)[id]??"Average time per unit","min"));
+  if(s.time==="affected") fields.Time.push(field("hours","Total time for affected quantity","hrs",true),field("averageMinutes",({"problem-15":"Average rescheduling time","problem-19":"Average time per repeated question","problem-20":"Average time per manual task"} as Record<string,string>)[id]??"Average time per unit","min"));
   if(s.time==="staff") fields.Time.push(field("hours","Required staff hours","hrs",true),field("averageMinutes","Average time per unit","min"),field("target","Available staff hours","hrs"));
   if(available.has("Frequency")) fields.Frequency=[field("affected",s.affected,unit,true),field("days","Measurement period","Days"),field("daily","Affected quantity per day","/day")];
   const actualKey=available.has("Comparison")?(s.actualKey??"affected"):undefined;
