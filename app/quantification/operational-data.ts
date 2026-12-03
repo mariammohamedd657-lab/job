@@ -23,7 +23,6 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-12":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
  "problem-13":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
  "problem-15":{"fewer-appointments-attended":"attendance"},
- "problem-16":{"fewer-customers-served":"unserved","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance"},
  "problem-18":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
  "problem-19":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-21":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},

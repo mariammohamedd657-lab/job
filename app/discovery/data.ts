@@ -192,16 +192,6 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-16",
-    name: "Empty slots after cancellations",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"]],
-    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-staffing-costs"]],
-    solutions: [
-      relationship("problem-16", "guardian", "conditional", "Conditional match. Earlier cancellations and rescheduling may give staff more time to fill available slots. Do not assume that the agent automatically finds replacement customers."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-18",
     name: "Slow answers to simple questions",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
@@ -681,8 +671,7 @@ export const problemCategories = [
     "problemIds": [
       "problem-3",
       "problem-12",
-      "problem-15",
-      "problem-16"
+      "problem-15"
     ]
   },
   {

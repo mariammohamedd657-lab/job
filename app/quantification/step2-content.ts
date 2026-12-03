@@ -17,7 +17,7 @@ const route=(id:string,title:string,fields:ContentField[],reference:string,condi
 const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>route(id,"Alternative calculation methods",fields,reference,condition);
 const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)mapping[n]=[[7,8],[1,2,3,4,9]];
-for(const n of [15,16])mapping[n]=[[4,7,8],[1,2,3,9]];
+for(const n of [15])mapping[n]=[[4,7,8],[1,2,3,9]];
 Object.assign(mapping,{19:[[4],[1,2,3,7,8,9]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
 for(const n of [19,28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
@@ -169,7 +169,6 @@ export const baseScopeNotes:Record<string,string>={
  "problem-7":"Not every late qualification would have become a qualified lead.",
  "problem-12":"Reminder events may differ from unique affected appointments. The existing attendance route requires matching populations.",
  "problem-15":"Rescheduling events and affected appointments must refer to compatible populations.",
- "problem-16":"An empty slot does not necessarily establish an unserved buyer.",
  "problem-19":"Not every repeated question represents avoidable time.",
  "problem-18":"Recorded response durations may represent a different population.",
  "problem-21":"Multiple requests may belong to one buyer.",

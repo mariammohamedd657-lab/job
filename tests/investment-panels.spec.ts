@@ -157,7 +157,7 @@ test("package defaults follow distinct Discovery agents and manual scope remains
  await expect(choice("Growth")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("2–3");
  await expect(inv.getByLabel("Package payments",{exact:true})).toHaveValue("33000");
  await expect(inv.getByLabel("Subscription payments",{exact:true})).toHaveValue("9750");
- await nav.getByRole("link",{name:"Discovery"}).click();await confirm(14).check();
+ await nav.getByRole("link",{name:"Discovery"}).click();await confirm(12).check();
  await nav.getByRole("link",{name:"Quantification"}).click();
  await expect(choice("Enterprise")).toHaveAttribute("aria-pressed","true");await expect(count).toHaveValue("4");
  await count.fill("6");await expect(count).toHaveValue("6");

@@ -53,12 +53,8 @@ export const personalizedFunctionRelationships: PersonalizedFunctionRelationship
   {"problemId":"problem-12","solutionId":"guardian","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-sends-appointment-reminders","function-confirms-appointments","function-checks-appointment-availability","function-reschedules-appointments"]},
   {"problemId":"problem-12","solutionId":"guardian","outcomeId":"positive-financial-less-wasted-employee-costs","functionIds":["function-sends-appointment-reminders","function-confirms-appointments","function-reschedules-appointments"]},
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-operational-more-appointments-attended","functionIds":["function-checks-appointment-availability","function-reschedules-appointments"]},
-  {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-operational-more-employee-time-available-for-other-work","functionIds":["function-checks-appointment-availability","function-reschedules-appointments","function-sends-appointment-messages"]},
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-checks-appointment-availability","function-reschedules-appointments"]},
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-financial-lower-employee-costs","functionIds":["function-checks-appointment-availability","function-reschedules-appointments","function-sends-appointment-messages"]},
-  {"problemId":"problem-16","solutionId":"guardian","outcomeId":"positive-operational-more-buyers-served","functionIds":["function-confirms-appointments","function-reschedules-appointments"]},
-  {"problemId":"problem-16","solutionId":"guardian","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-confirms-appointments","function-reschedules-appointments"]},
-  {"problemId":"problem-16","solutionId":"guardian","outcomeId":"positive-financial-less-wasted-employee-costs","functionIds":["function-confirms-appointments","function-reschedules-appointments"]},
   {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-operational-more-buyers-served","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
   {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-operational-fewer-lost-existing-buyers","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
   {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
@@ -165,14 +161,6 @@ export const pendingPersonalizedRelationships = [
     "outcomeId": "positive-operational-fewer-lost-leads",
     "topic": "Fewer lost leads",
     "reason": "Potential outcome is not assigned to this solution; do not add it."
-  },
-  {
-    "problemId": "problem-16",
-    "solutionId": "guardian",
-    "outcomeId": null,
-    "topic": "Relationships relying on automatically contacting waitlisted buyers",
-    "reason": "Proposed waitlist function requires confirmation.",
-    "proposedFunctionId": "function-contacts-waitlisted-customers-after-cancellations"
   }
 ];
 

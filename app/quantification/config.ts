@@ -22,7 +22,6 @@ const specs: Record<string, Spec> = {
   "problem-12": {total:"Appointments requiring reminders",affected:"Missed appointment reminders",unaffected:"Appointment reminders sent",rate:"Missed reminder rate"},
   "problem-13": {total:"Appointments requiring confirmation",affected:"Unconfirmed appointments",unaffected:"Confirmed appointments",rate:"Unconfirmed appointment rate"},
   "problem-15": {total:"Appointments requiring rescheduling",affected:"Inefficient appointment rescheduling",unaffected:"Appointments rescheduled promptly",rate:"Inefficient rescheduling rate",time:"affected",actual:"Average time per unit",actualKey:"averageMinutes",compareUnit:"min"},
-  "problem-16": {total:"Canceled appointment slots",affected:"Empty slots after cancellations",unaffected:"Canceled slots filled",rate:"Unused slot rate"},
   "problem-18": {total:"Simple questions received",affected:"Simple questions answered slowly",unaffected:"Simple questions answered promptly",rate:"Slow answer rate",time:"recorded",actual:"Average response time",actualKey:"averageMinutes",compareUnit:"min"},
   "problem-19": {total:"Questions answered by employees",affected:"Repeated questions answered by employees",unaffected:"Other questions answered by employees",rate:"Repeated question rate",time:"affected",actual:"Total employee time",actualKey:"hours",compareUnit:"hrs"},
   "problem-21": {total:"Basic buyer requests",affected:"Basic buyer requests not handled",unaffected:"Basic buyer requests handled",rate:"Unhandled request rate"},

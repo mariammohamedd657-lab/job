@@ -177,16 +177,8 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
   "problem-15": {
     "guardian": {
       "positive-operational-more-appointments-attended": "Buyers who cannot attend their original appointments can choose another available time without waiting for employees to arrange every change. Fewer buyers abandon their appointments because changing them takes too long.",
-      "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time contacting buyers, checking available appointment times and changing bookings. They have more time to serve buyers and complete other tasks.",
       "positive-financial-increased-revenue-potential": "Buyers who previously might have abandoned their appointments because changing them was difficult can now attend at another time. More of those appointments can generate revenue.",
       "positive-financial-lower-employee-costs": "Employees spend fewer hours changing appointment times. If the business can reduce paid overtime or the number of employees needed to manage bookings, employee costs decrease."
-    }
-  },
-  "problem-16": {
-    "guardian": {
-      "positive-operational-more-buyers-served": "Employees can find out sooner when buyers cancel or change their appointments. They have more time to offer the available slots to other buyers. If those slots are filled, more buyers can receive services.",
-      "positive-financial-increased-revenue-potential": "Canceled appointment slots previously remained empty and generated no revenue. If employees fill those slots with other paying buyers, the same appointment time can generate revenue.",
-      "positive-financial-less-wasted-employee-costs": "The business already pays employees to be available during the canceled appointments. If employees serve other buyers during those times, less paid employee time goes unused."
     }
   },
   "problem-4": {
