@@ -245,7 +245,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-26",
-    name: "Missing / incorrect / outdated contact details, deal stages, call outcomes and next steps in CRM",
+    name: "Inaccurate contact details / deal stages / call outcomes / next steps in CRM",
     operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
