@@ -193,7 +193,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-18",
-    name: "Slow answers to simple questions",
+    name: "Slow or unanswered questions",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
@@ -215,7 +215,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-21",
-    name: "Basic buyer requests not handled",
+    name: "Slow or unhandled requests",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [

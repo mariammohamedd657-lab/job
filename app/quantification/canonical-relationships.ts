@@ -93,7 +93,7 @@ export const crossPanelIdentitySpecification=[
   ],
   [
     "18",
-    "Simple questions answered slowly",
+    "Slow or unanswered questions",
     "Unserved buyers",
     "Separate counting populations"
   ],
@@ -111,7 +111,7 @@ export const crossPanelIdentitySpecification=[
   ],
   [
     "21",
-    "Basic buyer requests not handled",
+    "Slow or unhandled requests",
     "Unserved buyers",
     "Separate quantities"
   ],
@@ -418,7 +418,7 @@ export const populationRelationshipSpecification=[
   {
     "section": 70,
     "reference": "Questions received",
-    "related": "Simple questions received",
+    "related": "Questions received",
     "condition": "Conditional subset"
   },
   {
@@ -483,13 +483,13 @@ export const populationRelationshipSpecification=[
   },
   {
     "section": 70,
-    "reference": "Basic buyer requests",
-    "related": "Basic buyer requests not handled",
+    "reference": "Requests received",
+    "related": "Slow or unhandled requests",
     "condition": "Subset"
   },
   {
     "section": 70,
-    "reference": "Basic buyer requests not handled",
+    "reference": "Slow or unhandled requests",
     "related": "Unserved buyers",
     "condition": "Attribution"
   },

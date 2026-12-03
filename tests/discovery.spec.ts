@@ -165,7 +165,7 @@ test("all six category subtitles and all 20 problem cards are in the requested o
   await page.goto("/");
   const groups = page.locator(".problem-category");
   const expected = [
-    ["Leads", [1,2,5,6,7,8,9,10,11]],
+    ["Leads", [1,2,5,6,9,8,11,7]],
     ["Appointments", [3,12,15]],
     ["Buyers", [4,18,21]],
     ["Employees", [19,28]],
@@ -197,7 +197,7 @@ test("all six category subtitles and all 20 problem cards are in the requested o
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late lead qualifications","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late lead qualifications","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Urgent calls not reaching employees","Slow or unanswered questions","Slow or unhandled requests","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();

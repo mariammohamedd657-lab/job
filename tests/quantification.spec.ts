@@ -307,3 +307,20 @@ test("repeated fields update dependent calculations from either section without 
  await expect(input("Time","hours")).toHaveValue("15");
  await expect(input("Quantity","affected")).toHaveValue("60");
 });
+
+
+test("question and request labels cover delayed and unhandled items without changing the solver",()=>{
+ for(const [id,name,total,unaffected,rate] of [
+  ["problem-18","Slow or unanswered questions","Questions received","Questions answered promptly","Slow or unanswered question rate"],
+  ["problem-21","Slow or unhandled requests","Requests received","Requests handled promptly","Slow or unhandled request rate"]
+ ]){
+  const c=configs.find(x=>x.id===id)!;
+  expect(c.name).toBe(name);
+  const labels=Object.fromEntries(c.fields.Quantity.map(f=>[f.key,f.label]));
+  expect(labels).toMatchObject({total,affected:name,unaffected,affectedPct:rate});
+  const result=solve(c,{total:"100",affected:"25"});
+  expect(result.values.unaffected).toBe(75);
+  expect(result.values.affectedPct).toBe(25);
+  if(id==="problem-18")expect(c.timePopulation).toBe("recordedUnits");
+ }
+});

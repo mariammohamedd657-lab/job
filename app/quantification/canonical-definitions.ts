@@ -2018,8 +2018,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "simple_question_responses.total": {
     "id": "simple_question_responses.total",
-    "name": "Simple questions received",
-    "definition": "Entire defined population: Simple questions received.",
+    "name": "Questions received",
+    "definition": "Entire defined population: Questions received.",
     "unit": "Questions",
     "types": [
       "COUNT"
@@ -2041,8 +2041,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "simple_question_responses.affected": {
     "id": "simple_question_responses.affected",
-    "name": "Simple questions answered slowly",
-    "definition": "Affected members of the defined simple question responses population: Simple questions answered slowly.",
+    "name": "Slow or unanswered questions",
+    "definition": "Affected members of the defined question responses population: Slow or unanswered questions.",
     "unit": "Questions",
     "types": [
       "COUNT"
@@ -2064,8 +2064,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "simple_question_responses.unaffected": {
     "id": "simple_question_responses.unaffected",
-    "name": "Simple questions answered promptly",
-    "definition": "Unaffected members of the same population: Simple questions answered promptly.",
+    "name": "Questions answered promptly",
+    "definition": "Unaffected members of the same population: Questions answered promptly.",
     "unit": "Questions",
     "types": [
       "COUNT"
@@ -2087,8 +2087,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "simple_question_responses.affected_rate": {
     "id": "simple_question_responses.affected_rate",
-    "name": "Slow answer rate",
-    "definition": "Percentage of the compatible total population represented by Simple questions answered slowly.",
+    "name": "Slow or unanswered question rate",
+    "definition": "Percentage of the compatible total population represented by Slow or unanswered questions.",
     "unit": "%",
     "types": [
       "PCT"
@@ -2111,7 +2111,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   "simple_question_responses.unaffected_rate": {
     "id": "simple_question_responses.unaffected_rate",
     "name": "Prompt answer rate",
-    "definition": "Percentage of the compatible total population represented by Simple questions answered promptly.",
+    "definition": "Percentage of the compatible total population represented by Questions answered promptly.",
     "unit": "%",
     "types": [
       "PCT"
@@ -2363,8 +2363,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "buyer_requests.total": {
     "id": "buyer_requests.total",
-    "name": "Basic buyer requests",
-    "definition": "Entire defined population: Basic buyer requests.",
+    "name": "Requests received",
+    "definition": "Entire defined population: Requests received.",
     "unit": "Requests",
     "types": [
       "COUNT"
@@ -2387,8 +2387,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "buyer_requests.affected": {
     "id": "buyer_requests.affected",
-    "name": "Basic buyer requests not handled",
-    "definition": "Affected members of the defined buyer requests population: Basic buyer requests not handled.",
+    "name": "Slow or unhandled requests",
+    "definition": "Affected members of the defined buyer requests population: Slow or unhandled requests.",
     "unit": "Requests",
     "types": [
       "COUNT"
@@ -2411,8 +2411,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "buyer_requests.unaffected": {
     "id": "buyer_requests.unaffected",
-    "name": "Basic buyer requests handled",
-    "definition": "Unaffected members of the same population: Basic buyer requests handled.",
+    "name": "Requests handled promptly",
+    "definition": "Unaffected members of the same population: Requests handled promptly.",
     "unit": "Requests",
     "types": [
       "COUNT"
@@ -2435,8 +2435,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "buyer_requests.affected_rate": {
     "id": "buyer_requests.affected_rate",
-    "name": "Unhandled request rate",
-    "definition": "Percentage of the compatible total population represented by Basic buyer requests not handled.",
+    "name": "Slow or unhandled request rate",
+    "definition": "Percentage of the compatible total population represented by Slow or unhandled requests.",
     "unit": "%",
     "types": [
       "PCT"
@@ -2459,8 +2459,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "buyer_requests.unaffected_rate": {
     "id": "buyer_requests.unaffected_rate",
-    "name": "Handled request rate",
-    "definition": "Percentage of the compatible total population represented by Basic buyer requests handled.",
+    "name": "Prompt request handling rate",
+    "definition": "Percentage of the compatible total population represented by Requests handled promptly.",
     "unit": "%",
     "types": [
       "PCT"
@@ -8332,10 +8332,10 @@ export const problemQuantityDefinitions = [
     "problemId": "problem-18",
     "prefix": "simple_question_responses",
     "labels": [
-      "Simple questions received",
-      "Simple questions answered slowly",
-      "Simple questions answered promptly",
-      "Slow answer rate",
+      "Questions received",
+      "Slow or unanswered questions",
+      "Questions answered promptly",
+      "Slow or unanswered question rate",
       "Prompt answer rate"
     ],
     "unit": "Questions"
@@ -8368,11 +8368,11 @@ export const problemQuantityDefinitions = [
     "problemId": "problem-21",
     "prefix": "buyer_requests",
     "labels": [
-      "Basic buyer requests",
-      "Basic buyer requests not handled",
-      "Basic buyer requests handled",
-      "Unhandled request rate",
-      "Handled request rate"
+      "Requests received",
+      "Slow or unhandled requests",
+      "Requests handled promptly",
+      "Slow or unhandled request rate",
+      "Prompt request handling rate"
     ],
     "unit": "Requests"
   },

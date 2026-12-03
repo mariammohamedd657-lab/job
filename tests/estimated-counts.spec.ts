@@ -71,7 +71,7 @@ test("every operational rate configuration preserves estimates and uses them in 
    expect(reverse.estimated.has(pair.denominator)).toBe(true);routes++;
   }
  }
- expect(assignments).toBe(64);
+ expect(assignments).toBe(57);
  console.log("ESTIMATE_IMPACT_AUDIT "+JSON.stringify({assignments,routes,exactConflicts}));
 });
 

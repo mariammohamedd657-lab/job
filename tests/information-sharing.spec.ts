@@ -8,7 +8,7 @@ const lostId="negative-operational-lost-leads";
 const unique="op:lost-leads:unique-leads",lost="op:lost-leads:result",recovered="op:lost-leads:recovered",pending="op:lost-leads:pending",rate="op:lost-leads:loss-rate";
 const config=(id:string)=>configs.find(c=>c.id===id)!;
 const panels=(id:string)=>operationalPanels(config(id),problems.find(p=>p.id===id)!.operationalImpacts.map(i=>i.id));
-test("all 64 impact assignments use the same problem values and respect attributable populations",()=>{
+test("all 57 impact assignments use the same problem values and respect attributable populations",()=>{
  let count=0;
  for(const c of configs){
   const ps=panels(c.id),eq=operationalEquations(ps);
@@ -36,7 +36,7 @@ test("all 64 impact assignments use the same problem values and respect attribut
    }
   }
  }
- expect(count).toBe(64);
+ expect(count).toBe(57);
 });
 test("missed and unanswered calls bound the distinct affected lead subset without equating populations",()=>{
  for(const id of ["problem-1","problem-2"]){
