@@ -39,14 +39,14 @@ unresolved:{title:"Objection unresolved",kind:"Suggested wording",script:"Unders
 type Entry={id:string;concern:string};
 function Icon({name,size=16,className=""}:{name:string;size?:number;className?:string}){
  const paths:Record<string,ReactNode>={
- branch:<><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6m12-6c0 6-12 3-12 6"/></>,
+ branch:<><path d="M6 3v12m0 0a9 9 0 0 0 9-9"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/></>,
  reset:<><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V4m0 8h8"/></>,
  left:<path d="m12 19-7-7 7-7M5 12h14"/>,
  right:<path d="m12 5 7 7-7 7M19 12H5"/>,
  down:<path d="M12 5v14m-7-7 7 7 7-7"/>,
  chevron:<path d="m9 18 6-6-6-6"/>,
  settings:<><path d="M4 7h3m4 0h9M4 12h10m4 0h2M4 17h3m4 0h9"/><circle cx="9" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></>,
- message:<path d="M20 11.5a2 2 0 0 1-2 2H9l-5 5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>,
+ message:<path d="M7.9 20A9 9 0 1 0 4 16.1L3 21z"/>,
  copy:<><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
  check:<><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></>,
  help:<><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.4 1.6c-1.4.9-1.9 1.4-1.9 2.4m0 3h.01"/></>,
