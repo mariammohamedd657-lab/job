@@ -1,3 +1,4 @@
+import {chooseAllActivities} from "./activity-test-helper";
 import { test, expect } from "@playwright/test";
 import { configs, type Config } from "../app/quantification/config";
 import { problems } from "../app/discovery/data";
@@ -218,7 +219,7 @@ test("bounded rates and counts can determine a result without entering an interm
  check(!unique.errors.length&&unique.values.affected===10&&unique.values["op:lost-leads:result"]===3&&unique.values["op:lost-leads:pending"]===2,"Integer count and rate ranges identify the only feasible count");
 });
 
-test("all 22 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
+test("all 20 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
  let cases=0;
  for(const c of configs){
   const zero=solve(c,{total:"0"});
@@ -247,7 +248,7 @@ test("all 22 problems preserve zero quantities and undefined percentages at base
   check(contradiction.errors.length&&contradiction.values.months===3,c.id+" invalid zero denominator");
   cases++;
  }
- console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:22,cases}));
+ console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:20,cases}));
 });
 test("redundant display-rounded figures do not create false contradictions",()=>{
  const c=configs.find(x=>x.id==="problem-6")!;
@@ -268,6 +269,7 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
  const derivable=new Set(blocks.flatMap(b=>b.keys));
  await page.goto("/");
  const discovery=page.locator('[data-problem="'+c.id+'"]');
+ await chooseAllActivities(discovery);
  await discovery.getByRole("button",{name:/^Expand/}).click();
  for(const impact of problem.operationalImpacts)await discovery.getByRole("checkbox",{name:impact.label,exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();

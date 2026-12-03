@@ -1,4 +1,5 @@
 import type { Agent, ImpactKind, Problem } from "./data";
+import {activityScopes,scopedProblem} from "./problem-scopes";
 import { negativeToPositive, positiveOutcomes } from "./outcomes";
 import { salesStageImpactRelationships } from "./sales-stage-impacts";
 import { personalizedFunctionRelationships } from "./personalized-functions";
@@ -17,7 +18,7 @@ export const employeeOverloadCauses = {
   "Other repetitive tasks": [],
 } as const;
 export function matchedSolutions(problem: Problem, library: Record<string, Agent>, causes: readonly string[] = []): Agent[] {
-  const ids = [...new Set(problem.solutions.map(item => item.solutionId))];
+  const ids = [...new Set((activityScopes[problem.id]?scopedProblem(problem,causes):problem).solutions.map(item => item.solutionId))];
   const selected = causes.filter(cause => Object.prototype.hasOwnProperty.call(employeeOverloadCauses,cause));
   if (problem.id !== "problem-28" || !selected.length || selected.includes("Other repetitive tasks")) return ids.map(id => library[id]).filter(Boolean);
   const relevant = new Set<string>(selected.flatMap(cause => [...employeeOverloadCauses[cause as keyof typeof employeeOverloadCauses]]));
@@ -50,6 +51,12 @@ export function problemReducer(state: ProblemState, action: Action): ProblemStat
 
 export function visibleOutcomes(problem: Problem, agent: Agent, kind: ImpactKind, state: ProblemState) {
   const outcomes = kind === "operational" ? agent.operationalOutcomes : agent.financialOutcomes;
+  if(activityScopes[problem.id]){
+    const impacts=kind==="operational"?problem.operationalImpacts:problem.financialImpacts;
+    const ids=[...new Set(impacts.filter(i=>state.mode==="all"||state.selected[kind].includes(i.id)).map(i=>negativeToPositive[kind][i.id]))];
+    const scoped=ids.map(id=>positiveOutcomes[id]).filter(Boolean);
+    return state.mode==="all"?[...outcomes,...scoped.filter(o=>!outcomes.some(existing=>existing.id===o.id))]:scoped;
+  }
   // Keep the complete existing library and append only applicable problem-specific sales outcomes.
   const added = kind === "operational" ? salesStageImpactRelationships.filter(rel => rel.problemId === problem.id) : [];
   const agentAdded = added.filter(rel => rel.solutionId === agent.id);
@@ -68,6 +75,7 @@ export function relevantFunctions(problem: Problem, agent: Agent, state: Problem
   if (state.mode === "all") return new Set(agent.functionIds);
   if (!problem.solutions.some(item => item.solutionId === agent.id)) return new Set<string>();
   const displayed = new Set([...visibleOutcomes(problem, agent, "operational", state), ...visibleOutcomes(problem, agent, "financial", state)].map(outcome => outcome.id));
+  if(activityScopes[problem.id])return new Set(displayed.size?[problem.id==="problem-29"?"function-handles-objections":"function-speaks-multiple-languages"].filter(id=>agent.functionIds.includes(id)):[]);
   const linked = [...personalizedFunctionRelationships, ...salesStageImpactRelationships]
     .filter(rel => rel.problemId === problem.id && rel.solutionId === agent.id && displayed.has(rel.outcomeId))
     .flatMap(rel => rel.functionIds);
@@ -81,6 +89,10 @@ export function visibleOutcomeExplanations(problem: Problem, agent: Agent, kind:
     ? allBenefitExplanations[agent.id]
     : personalizedExplanations[problem.id]?.[agent.id];
   return visibleOutcomes(problem, agent, kind, state).flatMap(outcome => {
+    if(activityScopes[problem.id]&&(state.mode==="personalized"||!descriptions?.[outcome.id])){
+      const action=problem.id==="problem-29"?"Responds to concerns using the business’s approved objection-handling responses.":"Communicates in the customer’s preferred supported language during the selected activity.";
+      return [{...outcome,description:action+" This may contribute to "+outcome.title.toLowerCase()+" when the communication issue directly causes that impact. Results depend on the customer response and configured process."}];
+    }
     const description = descriptions?.[outcome.id] ?? salesStageImpactRelationships.find(rel => rel.problemId === problem.id && rel.solutionId === agent.id && rel.outcomeId === outcome.id)?.description;
     return description ? [{ ...outcome, description }] : [];
   });

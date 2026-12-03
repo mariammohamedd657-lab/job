@@ -18,7 +18,7 @@ const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>
 const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)if(n!==27)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [15])mapping[n]=[[4,7,8],[1,2,3,9]];
-Object.assign(mapping,{25:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
+Object.assign(mapping,{29:[[7,8],[1,2]],30:[[5,7,8],[1,2,6,10]],25:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
 for(const n of [28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
@@ -86,7 +86,7 @@ export function financialContent(config:Config):ContentOutcome[]{
  if(p.financialImpacts.some(i=>i.id==="negative-financial-wasted-marketing-spend"||i.id==="negative-financial-wasted-staffing-costs")){
   outcomes[3].routes.push(route("wasted-cost-context","Wasted costs (optional)",[wasted],outcomes[4].reference,"Wasted expenditure is not automatically additional expenditure. Do not add it to higher operating costs or treat it as guaranteed savings.",outcomes[4].routes));
  }
- const invoiceSource=source("invoices");
+ const invoiceSource=source("invoices")??source("direct-invoices");
  const invoiceContext=invoiceSource?[route("affected-invoice-context","Additional unpaid invoices",[invoiceSource],"The operational count provides context. An applicable unpaid monetary balance or average is separately required.","Additional unpaid invoices are not automatically confirmed unrecoverable invoices.")]:[];
  const due=f("payments-due","Cash due"),timely=f("timely-payments","Cash collected on time"),delayed=f("delayed","Cash collected late or lost");
  const original=f("original-unpaid","Original unpaid amount"),recovered=f("recovered-unpaid","Cash received late"),pending=f("pending-unpaid","Outstanding cash"),unpaid=f("unpaid-loss","Cash lost"),late=f("cash-collected-late","Cash collected late");
@@ -104,9 +104,10 @@ export function financialContent(config:Config):ContentOutcome[]{
  const conversions:ContentRoute[]=[];
  const historical:Record<string,[string,string,string]>={leads:["Eligible leads","Leads becoming buyers","Leads"],qualified:["Eligible qualified leads","Qualified leads becoming buyers","Leads"],reactivation:["Eligible reactivated leads","Reactivated leads becoming buyers","Leads"],booking:["Eligible bookings","Bookings resulting in purchases","Bookings"],attendance:["Eligible attended appointments","Attended appointments resulting in purchases","Appointments"]};
  for(const [method,id,rateName] of [["calls","leads","Lead-to-buyer conversion rate"],["leads","leads","Lead-to-buyer conversion rate"],["direct-leads","leads","Lead-to-buyer conversion rate"],["qualified","qualified","Qualified lead-to-buyer conversion rate"],["reactivation","reactivation","Reactivation-to-buyer conversion rate"],["booking","booking","Booking-to-buyer conversion rate"],["attendance","attendance","Attendance-to-buyer conversion rate"],["unserved","unserved","Attributable purchase loss rate"]]){
-  const src=source(method),basis=historical[id];if(src)conversions.push(route(id,src.label,[src,pct("conversion:"+id,rateName)],"Lost potential buyers = "+src.label+" × "+rateName+" ÷ 100.","The starting population and rate must match; alternatives are not additive.",basis?[route("historical-rate","Calculate "+rateName,[f("historical:"+id+":eligible",basis[0],basis[2]),f("historical:"+id+":converted",basis[1],basis[2])],rateName+" = "+basis[1]+" ÷ "+basis[0]+" × 100.","Use a compatible historical conversion population, not the lost population.")]:undefined));
+  const src=source(method)??(n===30&&method==="attendance"?source("direct-sales-attendance"):undefined),basis=historical[id];if(src)conversions.push(route(id,src.label,[src,pct("conversion:"+id,rateName)],"Lost potential buyers = "+src.label+" × "+rateName+" ÷ 100.","The starting population and rate must match; alternatives are not additive.",basis?[route("historical-rate","Calculate "+rateName,[f("historical:"+id+":eligible",basis[0],basis[2]),f("historical:"+id+":converted",basis[1],basis[2])],rateName+" = "+basis[1]+" ÷ "+basis[0]+" × 100.","Use a compatible historical conversion population, not the lost population.")]:undefined));
  }
  if(slots)conversions.push(route("slots","Unused appointment slots",[slots,f("buyers-per-slot","Potential buyers per unused slot","Buyers/Slot")],"Lost potential buyers = Unused appointment slots × Potential buyers per unused slot."));
+ if(n===29||n===30){const closes=source("direct-sales-closes");if(closes)conversions.push(route("direct-closes","Lost closes",[closes,avgPurchase],"Lost revenue = Lost closes × Average revenue per purchase.","Use revenue for the same close population and do not add to another route for the same losses."));}
  const newBuyers=source("new-buyers");if(newBuyers)conversions.push(route("new-buyers","Potential new buyers lost",[newBuyers],"Reuse only if the financial population consists exclusively of those same new buyers.","Do not automatically equate the populations."));
  const existing=source("existing-buyers");if(existing)conversions.push(route("existing","Lost existing buyers",[existing,f("future-revenue-existing","Expected future revenue per lost existing buyer","$/Buyer"),f("future-period","Relevant future measurement period","months")],"Use expected future lost revenue over the defined period.","Do not assume unrestricted lifetime revenue or new-buyer value."));
  const buyerRoutes=[...(conversions.length?[route("conversions","Alternative calculation methods",[],"Alternative conversions estimate the same outcome where applicable.","Do not add overlapping opportunities.",conversions)]:[]),route("average-buyer","Average revenue per buyer",[f("buyer-scope-revenue","Total revenue"),f("total-buyers","Total buyers","Buyers")],"Average revenue per buyer = Total revenue ÷ Total buyers.","Buyer and purchase averages are separate.")];
@@ -128,7 +129,7 @@ export function financialContent(config:Config):ContentOutcome[]{
  add(11,deliveryHigher,[deliveryActual,deliveryComparable],"Higher delivery costs per close = max(0, Actual delivery cost per close − Comparable delivery cost per close without the problem).",[
   alt("delivery-difference",[signed("delivery-difference-per-close","Delivery cost difference per close","$/Close")],"Signed delivery cost difference = actual delivery cost per close − comparable delivery cost per close.")
  ],"Compare the same delivery scope, close population, currency and period. Exclude lead acquisition and operating costs counted elsewhere. A reduction in operating expense alone does not establish a change in delivery cost per close.");
- return [...mapping[n][0],...mapping[n][1]].sort((a,b)=>a-b).map(i=>{const outcome=outcomes[i];return {...outcome,primary:normalizeField(config.id,outcome.primary),fields:outcome.fields.map(f=>normalizeField(config.id,f)),routes:normalizeRoutes(config.id,outcome.routes),additionalResults:outcome.additionalResults?.map(f=>normalizeField(config.id,f))};});
+ return [...mapping[n][0],...mapping[n][1]].filter(i=>!config.allowedFinancialIds||config.allowedFinancialIds.includes("F"+i)).sort((a,b)=>a-b).map(i=>{const outcome=outcomes[i];return {...outcome,primary:normalizeField(config.id,outcome.primary),fields:outcome.fields.map(f=>normalizeField(config.id,f)),routes:normalizeRoutes(config.id,outcome.routes),additionalResults:outcome.additionalResults?.map(f=>normalizeField(config.id,f))};});
 }
 
 // Supplemental operational routes are presentation-only; no additional equations
@@ -161,6 +162,8 @@ export function baseSupplementalRoutes(config:Config,section:string):ContentRout
 // Existing equations remain intact. Record differences from the new specification
 // explicitly, rather than silently changing a previously working population.
 export const baseScopeNotes:Record<string,string>={
+ "problem-29":"Use distinct conversations in the selected activity scope. Count lost opportunities at their directly affected stage; do not add overlapping losses.",
+ "problem-30":"Use distinct conversations across the selected activities, not a sum of overlapping contacts. Confirm the required language is supported. Count attributable losses separately and do not double count.",
  "problem-1":"Missed calls do not equal unique affected leads.",
  "problem-2":"Calls outside working hours are not necessarily unanswered.",
  "problem-3":"Use compatible call and booking units; one call may involve multiple bookings.",

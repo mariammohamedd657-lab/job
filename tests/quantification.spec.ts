@@ -12,8 +12,8 @@ async function chooseProblem(page:Page,id:string){
  await expect(trigger).toHaveAttribute("data-value",id);
 }
 
-test("all 18 problems use stable configurations and valid examples",()=>{
- expect(configs).toHaveLength(18);
+test("all 20 problems use stable configurations and valid examples",()=>{
+ expect(configs).toHaveLength(20);
  expect(configs.map(c=>c.id).sort()).toEqual(problems.map(p=>p.id).sort());
  for(const c of configs){
   expect(c.fields.Time[0].key).toBe("months");
@@ -69,7 +69,7 @@ test("quantification panels, calculator state, and Discovery survive route navig
  await expect(page.locator(".q-panel-header[aria-expanded=true]")).toHaveCount(1);
  const select=page.locator("#q-problem");
  await select.click();
- await expect(page.locator("#q-problem-options").getByRole("option")).toHaveCount(18);
+ await expect(page.locator("#q-problem-options").getByRole("option")).toHaveCount(20);
  await chooseProblem(page,"problem-6");
  await expect(page.locator(".q-meta").first()).toHaveText("Leads4 of 5 sections available");
  await expect(page.locator('[data-section="Money"] button')).toBeDisabled();
@@ -185,10 +185,10 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await page.locator('[data-section="Quantity"] input[data-quantity="affected"]').fill("20");
  await trigger.click();
  await expect(menu).toBeVisible();
- await expect(menu.getByRole("option")).toHaveCount(18);
+ await expect(menu.getByRole("option")).toHaveCount(20);
  await expect(menu.getByRole("group")).toHaveCount(6);
  await expect(menu.getByRole("option",{name:"Missed calls",exact:true})).toHaveCSS("color","rgb(16, 184, 92)");
- await expect(menu.getByRole("option",{name:"No outbound calls to new leads",exact:true})).toHaveCSS("color","rgb(242, 173, 173)");
+ await expect(menu.getByRole("option",{name:"No calls to new leads",exact:true})).toHaveCSS("color","rgb(242, 173, 173)");
  await expect(menu.getByRole("option",{name:"Calls outside working hours",exact:true})).toHaveCSS("color","rgb(244, 244, 244)");
  await expect(trigger).toHaveCSS("color","rgb(16, 184, 92)");
  await trigger.press("ArrowDown");
@@ -208,13 +208,15 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await trigger.press("Enter");
  await trigger.press("Home");
  await trigger.press("Enter");
+ await expect(trigger).toHaveAttribute("data-value","problem-29");
+ await trigger.click();await menu.getByRole("option",{name:"Missed calls",exact:true}).click();
  await expect(trigger).toHaveAttribute("data-value","problem-1");
  await expect(page.locator('[data-section="Quantity"] input[data-quantity="total"]')).toHaveValue("100");
  await expect(page.locator('[data-section="Quantity"] input[data-quantity="affected"]')).toHaveValue("20");
  await expect(trigger).toHaveCSS("color","rgb(16, 184, 92)");
 });
 
-test("every repeated quantity in all 18 problems synchronizes actual input values in both directions",async({page})=>{
+test("every repeated quantity in all 20 problems synchronizes actual input values in both directions",async({page})=>{
  test.setTimeout(180000);
  await page.goto("/quantification");
  for(const config of configs){

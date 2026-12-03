@@ -65,6 +65,22 @@ export const negativeFinancialImpacts = {
 // Approved negative impacts; positive mappings are pending. Preview outcomes preserve the previous All benefits samples without an impact ID.
 export const problems: Problem[] = [
   {
+    id: "problem-29",
+    name: "Unhandled objections",
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-closes"]],
+    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
+    solutions: [relationship("problem-29", "inbound", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured."), relationship("problem-29", "speed", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured."), relationship("problem-29", "revival", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured.")],
+    links: [],
+  },
+  {
+    id: "problem-30",
+    name: "Language barriers",
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["more-unpaid-invoices"], negativeOperationalImpacts["fewer-customer-reviews"]],
+    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"]],
+    solutions: [relationship("problem-30", "inbound", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "speed", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "revival", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "guardian", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "support", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "payments", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "reviews", "conditional", "Applies to the selected activity only when the required language is supported.")],
+    links: [],
+  },
+  {
     id: "problem-1",
     name: "Missed calls",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
@@ -635,6 +651,8 @@ export const problemCategories = [
   {
     "title": "Leads",
     "problemIds": [
+      "problem-29",
+      "problem-30",
       "problem-1",
       "problem-2",
       "problem-5",

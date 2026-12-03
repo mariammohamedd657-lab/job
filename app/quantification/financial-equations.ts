@@ -71,6 +71,7 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
   walk(outcomes.find(o=>o.id==="F7")!.routes,route=>{
    const src=route.fields.find(f=>f.shared==="operational"||f.shared==="problem"),rate=route.fields.find(f=>f.key.startsWith("fin:conversion:"));
    if(src&&rate){prod(buyers,src.key,rate.key,.01,"Potential buyers = relevant lost opportunities × conversion rate");const h=rate.key.replace("fin:conversion:","fin:historical:");prod(h+":converted",h+":eligible",rate.key,.01,"Applicable conversion rate from eligible reference population");}
+   if(src&&route.id==="direct-closes")prod(rev,src.key,k("average-revenue-purchase"),1,"Lost revenue = lost closes × applicable average revenue per purchase");
    if(src&&route.id==="slots")prod(buyers,src.key,k("buyers-per-slot"),1,"Potential buyers = unused slots × buyers per slot");
    if(src&&route.id==="existing")prod(rev,src.key,k("future-revenue-existing"),1,"Future revenue loss = lost existing buyers × applicable future revenue");
    // A new-buyer context field is not an unconditional identity with all potential buyers.

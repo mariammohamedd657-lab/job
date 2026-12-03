@@ -4,6 +4,7 @@ import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "
 import { displayFinancialImpacts, financialImpactSelectionIds } from "./cost-impacts";
 import { agents, problems, problemCategories, type Agent, type AgentIcon, type ImpactKind, type Outcome, type Problem } from "./data";
 import { employeeOverloadCauses, initialState, matchedSolutions, problemReducer, relevantFunctions, visibleOutcomes, visibleOutcomeExplanations, type Mode, type ProblemState } from "./model";
+import { activityScopes, scopedProblem, type ActivitySelections } from "./problem-scopes";
 import { functionLibrary } from "./functions";
 import "./discovery.css";
 import CaseStudyButton from "./CaseStudyButton";
@@ -94,12 +95,23 @@ function SolutionCard({ problem, agent, state: problemState, pending = false }: 
     </div>
   </div>;
 }
-export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange }: { problem: Problem; onProblemConfirmation?: (id: string, confirmed: boolean) => void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void }) {
+export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange, activitySelections={}, onActivityChange }: { problem: Problem; onProblemConfirmation?: (id: string, confirmed: boolean) => void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void; activitySelections?:ActivitySelections; onActivityChange?:(id:string,values:string[])=>void }) {
   const [state, dispatch] = useReducer(problemReducer, initialState);
-  const matching = matchedSolutions(problem, agents, employeeCauses);
+  const activityOptions=activityScopes[problem.id];
+  const activities=activitySelections[problem.id]??[];
+  const visibleProblem=activityOptions?scopedProblem(problem,activities):problem;
+  const matching = matchedSolutions(problem, agents, activityOptions?activities:employeeCauses);
+  const changeActivities=(next:string[])=>{
+    const scoped=scopedProblem(problem,next);
+    for(const kind of ["operational","financial"] as const){
+      const available=new Set((kind==="operational"?scoped.operationalImpacts:displayFinancialImpacts(scoped)).map(i=>i.id));
+      for(const id of state.selected[kind])if(!available.has(id)){dispatch({type:"impact",kind,id});(kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,id,false);}
+    }
+    onActivityChange?.(problem.id,next);
+  };
   return <section className="problem-card" data-problem={problem.id}>
     <div className="problem-header">
-      {problem.id==="problem-28"?<div className="employee-cause-header"><CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/><CostTypesPopup label={problem.name} suffix="causes" types={Object.keys(employeeOverloadCauses)} selectedValues={employeeCauses} onSelectionChange={onEmployeeCausesChange}/></div>:<CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>}
+      {(problem.id==="problem-28"||activityOptions)?<div className="employee-cause-header"><CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>{activityOptions?<CostTypesPopup label={problem.name} suffix="activities" types={activityOptions.map(a=>a.label)} selectedValues={activities} onSelectionChange={changeActivities}/>:<CostTypesPopup label={problem.name} suffix="causes" types={Object.keys(employeeOverloadCauses)} selectedValues={employeeCauses} onSelectionChange={onEmployeeCausesChange}/>}</div>:<CircleInput className="problem-confirm" checked={state.confirmed} onChange={() => { dispatch({type:"confirm"}); onProblemConfirmation?.(problem.id,!state.confirmed); }} label={problem.name}/>}
       <CaseStudyButton problemId={problem.id}/>
       <button type="button" className="problem-toggle" aria-expanded={state.expanded} aria-controls={`${problem.id}-content`} aria-label={`${state.expanded ? "Collapse" : "Expand"} ${problem.name}`} onClick={() => dispatch({type:"expand"})}><Chevron open={state.expanded}/></button>
     </div>
@@ -107,14 +119,14 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
       <hr className="discovery-divider"/>
       <div className="two-columns impact-columns">
         {(["operational","financial"] as const).map(kind => {
-          const impacts = kind === "operational" ? problem.operationalImpacts.map(i=>({...i,costTypes:undefined})) : displayFinancialImpacts(problem);
+          const impacts = kind === "operational" ? visibleProblem.operationalImpacts.map(i=>({...i,costTypes:undefined})) : displayFinancialImpacts(visibleProblem);
           return <div key={kind}><h4 className="impact-heading"><span className={`impact-tone-${kind}`}>Confirmed {kind} impacts</span></h4>
             {impacts.length ? <div className="impact-list">{impacts.map(impact => {
               const checked=state.selected[kind].includes(impact.id);
               const toggle=()=>{
                 // Checking an impact confirms its parent, without undoing other selections.
                 if(!checked&&!state.confirmed)onProblemConfirmation?.(problem.id,true);
-                const ids=kind==="financial"?financialImpactSelectionIds(problem,impact.id):[impact.id];
+                const ids=kind==="financial"?financialImpactSelectionIds(visibleProblem,impact.id):[impact.id];
                 for(const id of ids)if(state.selected[kind].includes(id)!==!checked){
                   dispatch({type:"impact",kind,id});
                   (kind==="operational"?onOperationalSelection:onFinancialSelection)?.(problem.id,id,!checked);
@@ -128,12 +140,12 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
       </div>
       <hr/>
       <h2 className="matched-heading">Solution</h2>
-      {matching.length ? matching.map(agent => <SolutionCard key={agent.id} agent={agent} problem={problem} state={state}/>) : <SolutionCard agent={pendingAgent} problem={problem} state={state} pending/>}
+      {matching.length ? matching.map(agent => <SolutionCard key={agent.id} agent={agent} problem={activityOptions?scopedProblem(problem,activities,agent.id):problem} state={state}/>) : activityOptions?<Empty>Select the affected activities using the button beside the problem name.</Empty>:<SolutionCard agent={pendingAgent} problem={problem} state={state} pending/>}
     </div>
   </section>;
 }
 const problemsById: Record<string, Problem> = Object.fromEntries(problems.map(problem => [problem.id, problem]));
 
-export default function Discovery({ onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange }: { onProblemConfirmation?: (id:string,confirmed:boolean)=>void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void } = {}) {
-  return <main className="discovery-page"><section className="discovery-shell" aria-labelledby="discovery-heading"><h1 id="discovery-heading">Discovery</h1><div className="problem-list">{problemCategories.map(category => <section className="problem-category" key={category.title}><h2 className="problem-category-title">{category.title}</h2><div className="problem-list">{category.problemIds.map(id => <ProblemCard key={id} problem={problemsById[id]} onProblemConfirmation={onProblemConfirmation} onOperationalSelection={onOperationalSelection} onFinancialSelection={onFinancialSelection} employeeCauses={employeeCauses} onEmployeeCausesChange={onEmployeeCausesChange}/>)}</div></section>)}</div><div className="cs-reference"><span>Email and SMS — WorldStar</span><CaseStudyButton problemId="" referenceOnly/></div></section></main>;
+export default function Discovery({ onProblemConfirmation, onOperationalSelection, onFinancialSelection, employeeCauses=[], onEmployeeCausesChange, activitySelections={}, onActivityChange }: { onProblemConfirmation?: (id:string,confirmed:boolean)=>void; onOperationalSelection?: (problemId:string,impactId:string,checked:boolean)=>void; onFinancialSelection?: (problemId:string,impactId:string,checked:boolean)=>void; employeeCauses?:readonly string[]; onEmployeeCausesChange?:(values:string[])=>void; activitySelections?:ActivitySelections; onActivityChange?:(id:string,values:string[])=>void } = {}) {
+  return <main className="discovery-page"><section className="discovery-shell" aria-labelledby="discovery-heading"><h1 id="discovery-heading">Discovery</h1><div className="problem-list">{problemCategories.map(category => <section className="problem-category" key={category.title}><h2 className="problem-category-title">{category.title}</h2><div className="problem-list">{category.problemIds.map(id => <ProblemCard key={id} problem={problemsById[id]} onProblemConfirmation={onProblemConfirmation} onOperationalSelection={onOperationalSelection} onFinancialSelection={onFinancialSelection} employeeCauses={employeeCauses} onEmployeeCausesChange={onEmployeeCausesChange} activitySelections={activitySelections} onActivityChange={onActivityChange}/>)}</div></section>)}</div><div className="cs-reference"><span>Email and SMS — WorldStar</span><CaseStudyButton problemId="" referenceOnly/></div></section></main>;
 }

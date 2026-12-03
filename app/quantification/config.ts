@@ -4,11 +4,13 @@ import {normalizeField} from "./quantity-identity";
 export const sectionOrder = ["Quantity", "Time", "Frequency", "Comparison", "Money"] as const;
 export type Section = typeof sectionOrder[number];
 export type Field = { key: string; label: string; unit: string; general?: boolean };
-export type Config = { id: string; name: string; category: string; fields: Record<Section, Field[]>; timePopulation?: string; actualKey?: string; moneyPopulation?: string; example: Record<string,string>; reference: "screenshot" | "prior-discussion" | "reconstructed" };
+export type Config = { id: string; name: string; category: string; fields: Record<Section, Field[]>; timePopulation?: string; actualKey?: string; moneyPopulation?: string; example: Record<string,string>; reference: "screenshot" | "prior-discussion" | "reconstructed"; allowedOperationalIds?:readonly string[]; allowedFinancialIds?:readonly string[] };
 type Spec = { total: string; affected: string; unaffected: string; rate: string; sections?: Section[]; time?: "affected" | "recorded" | "staff"; actual?: string; actualKey?: string; compareUnit?: string; target?: string; money?: [string,string]; reference?: Config["reference"]; unit?: string };
 // Labels and applicability not visible in the recovered reference are provisional reconstructions.
 // Time always includes the separate duration in months.
 const specs: Record<string, Spec> = {
+  "problem-29": {total:"Conversations involving objections",affected:"Conversations with unhandled objections",unaffected:"Conversations with handled objections",rate:"Unhandled objection rate",unit:"Conversations"},
+  "problem-30": {total:"Conversations in selected activities",affected:"Conversations affected by language barriers",unaffected:"Conversations without language barriers",rate:"Language barrier rate",unit:"Conversations"},
   "problem-1": {total:"Total incoming calls",affected:"Missed calls",unaffected:"Answered calls",rate:"Missed call rate",reference:"prior-discussion"},
   "problem-2": {total:"Calls outside working hours",affected:"Unanswered calls outside working hours",unaffected:"Answered calls outside working hours",rate:"Unanswered call rate"},
   "problem-3": {total:"Calls requiring appointments",affected:"Missed bookings during calls",unaffected:"Bookings completed during calls",rate:"Missed booking rate"},
@@ -30,7 +32,7 @@ const specs: Record<string, Spec> = {
   "problem-26": {total:"Lead records requiring CRM updates",affected:"Lead details not updated in CRM",unaffected:"Lead details updated in CRM",rate:"Missing update rate"},
   "problem-28": {total:"Total tasks",affected:"Tasks affected by employee overload",unaffected:"Tasks not affected by employee overload",rate:"Affected task rate",time:"staff",actual:"Required staff hours",actualKey:"hours",compareUnit:"hrs",target:"Available staff hours"},
 };
-const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Contacted warm lead rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Sent reminder rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Prompt request handling rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate"];
+const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Contacted warm lead rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Sent reminder rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Prompt request handling rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate","Handled objection rate","No language barrier rate"];
 const field=(key:string,label:string,unit:string,general=false):Field=>({key,label,unit,general});
 // One Discovery problem can retain multiple independent historical measurement scopes.
 export const discoveryProblemId=(id:string)=>id==="problem-13"?"problem-12":id;

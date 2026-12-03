@@ -1,3 +1,4 @@
+import {chooseAllActivities} from "./activity-test-helper";
 import {test,expect,type Page} from "@playwright/test";
 import {configs} from "../app/quantification/config";
 import {financialContent,financialApplicability,routeFields,operationalAlternatives,shortfallRoute} from "../app/quantification/step2-content";
@@ -9,10 +10,12 @@ import {selectedFinancialOutcomes} from "../app/quantification/impact-selection"
 const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher operating costs","Wasted costs","Cash collected late","Cash lost","Lost revenue","Lost potential contribution profit","Estimated higher operating costs","Estimated money lost from unpaid invoices","Higher delivery costs per close"];
 const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9,10]];
 const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
+expectedPrimary.push([7,8],[5,7,8]);
+expectedConditional.push([1,2],[1,2,6,10]);
 expectedConditional[18]=[1,2,3,7,8,9];
 for(let n=1;n<=28;n++)if(supportsDeliveryCost("problem-"+n))expectedConditional[n-1].push(11);
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
-test("Step 2 configuration matches all 18 active financial mappings and preserves the working solver",()=>{
+test("Step 2 configuration matches all 20 active financial mappings and preserves the working solver",()=>{
  let total=0,primary=0,fields=0,routes=0,ops=0;
  const allNames=new Set<string>();
  for(const c of configs){
@@ -36,14 +39,15 @@ test("Step 2 configuration matches all 18 active financial mappings and preserve
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(130);expect(primary).toBe(38);expect(ops).toBe(42);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
- console.log("STEP2_CONTENT "+JSON.stringify({problems:18,total,primary,conditional:total-primary,ops,fields,routes}));
+ expect(total).toBe(141);expect(primary).toBe(43);expect(ops).toBe(50);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
+ console.log("STEP2_CONTENT "+JSON.stringify({problems:20,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
  test.setTimeout(90000);
  await page.goto("/");
  const p=problems.find(p=>p.id===c.id)!;
  const discovery=page.locator('[data-problem="'+c.id+'"]');
+ await chooseAllActivities(discovery);
  await discovery.locator(".problem-toggle").click();
  for(const impact of displayFinancialImpacts(p))await discovery.getByRole("checkbox",{name:impact.label,exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();await choose(page,c.id);
@@ -83,6 +87,7 @@ test("supplemental operational routes and staff shortfall appear in the actual a
   const extra=operationalPanels(c,problem.operationalImpacts.map(i=>i.id)).filter(p=>operationalAlternatives(c,p.id).length);
   if(!extra.length)continue;
   const discovery=page.locator('[data-problem="'+c.id+'"]');
+  await chooseAllActivities(discovery);
   await discovery.getByRole("button",{name:/^Expand/}).click();
   for(const op of extra)await discovery.getByRole("checkbox",{name:op.name,exact:true}).check();
   await discovery.getByRole("button",{name:/^Collapse/}).click();

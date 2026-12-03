@@ -61,6 +61,237 @@ export const numericalTypes = {
 export type NumericalType = keyof typeof numericalTypes;
 export type QuantityDefinition={id:string;name:string;definition:string;unit:string;types:readonly NumericalType[];scopeRequirements:readonly string[];evidence:string;populationCondition?:string};
 export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
+  "objection_conversations.total": {
+    "id": "objection_conversations.total",
+    "name": "Conversations involving objections",
+    "definition": "Conversations involving objections within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "objection_conversations.affected": {
+    "id": "objection_conversations.affected",
+    "name": "Conversations with unhandled objections",
+    "definition": "Conversations with unhandled objections within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "objection_conversations.unaffected": {
+    "id": "objection_conversations.unaffected",
+    "name": "Conversations with handled objections",
+    "definition": "Conversations with handled objections within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "objection_conversations.affected_rate": {
+    "id": "objection_conversations.affected_rate",
+    "name": "Unhandled objection rate",
+    "definition": "Percentage of the matching total conversation population represented by Unhandled objection rate.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "objection_conversations.unaffected_rate": {
+    "id": "objection_conversations.unaffected_rate",
+    "name": "Handled objection rate",
+    "definition": "Percentage of the matching total conversation population represented by Handled objection rate.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "language_conversations.total": {
+    "id": "language_conversations.total",
+    "name": "Conversations in selected activities",
+    "definition": "Conversations in selected activities within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "language_conversations.affected": {
+    "id": "language_conversations.affected",
+    "name": "Conversations affected by language barriers",
+    "definition": "Conversations affected by language barriers within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "language_conversations.unaffected": {
+    "id": "language_conversations.unaffected",
+    "name": "Conversations without language barriers",
+    "definition": "Conversations without language barriers within the selected activities and measurement period.",
+    "unit": "Conversations",
+    "types": [
+      "COUNT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "language_conversations.affected_rate": {
+    "id": "language_conversations.affected_rate",
+    "name": "Language barrier rate",
+    "definition": "Percentage of the matching total conversation population represented by Language barrier rate.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+  "language_conversations.unaffected_rate": {
+    "id": "language_conversations.unaffected_rate",
+    "name": "No language barrier rate",
+    "definition": "Percentage of the matching total conversation population represented by No language barrier rate.",
+    "unit": "%",
+    "types": [
+      "PCT"
+    ],
+    "scopeRequirements": [
+      "businessId",
+      "populationId",
+      "populationDefinition",
+      "countingUnit",
+      "measurementPeriod",
+      "reportingCutoff",
+      "measurementBasis",
+      "scenario",
+      "attribution",
+      "evidenceClassification"
+    ],
+    "evidence": "evidence-dependent",
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+  },
+
   "incoming_calls.total": {
     "id": "incoming_calls.total",
     "name": "Total incoming calls",
@@ -8136,6 +8367,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   }
 };
 export const problemQuantityDefinitions = [
+  {"problemId":"problem-29","prefix":"objection_conversations","labels":["Conversations involving objections","Conversations with unhandled objections","Conversations with handled objections","Unhandled objection rate","Handled objection rate"],"unit":"Conversations"},
+  {"problemId":"problem-30","prefix":"language_conversations","labels":["Conversations in selected activities","Conversations affected by language barriers","Conversations without language barriers","Language barrier rate","No language barrier rate"],"unit":"Conversations"},
   {
     "problemId": "problem-1",
     "prefix": "incoming_calls",

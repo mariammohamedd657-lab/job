@@ -18,10 +18,10 @@ const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =
   salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
 
 
-test("all 18 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
+test("all 20 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(18);
+  await expect(cards).toHaveCount(20);
   const missed = page.locator('[data-problem="problem-1"]');
   const slow = page.locator('[data-problem="problem-5"]');
   const confirmation = missed.getByRole("checkbox", { name: "Missed calls", exact: true });
@@ -96,7 +96,7 @@ test("requested pastel headings and compact agent headers across all problems", 
   test.setTimeout(120000);
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(18);
+  await expect(cards).toHaveCount(20);
   for (const card of await cards.all()) {
     await expect(card.locator(".problem-confirm > span")).toHaveCSS("color", "rgb(242, 173, 173)");
     await card.getByRole("button", { name: /^Expand/ }).click();
@@ -161,11 +161,11 @@ test("problem checkbox retains green outline and impact checkboxes use filled gr
   }
 });
 
-test("all six category subtitles and all 18 problem cards are in the requested order", async ({ page }) => {
+test("all six category subtitles and all 20 problem cards are in the requested order", async ({ page }) => {
   await page.goto("/");
   const groups = page.locator(".problem-category");
   const expected = [
-    ["Leads", [1,2,5,6,9,8,11,7,4]],
+    ["Leads", [29,30,1,2,5,6,9,8,11,7,4]],
     ["Appointments", [3,12,15]],
     ["Buyers", [18,21]],
     ["Employees", [28]],
@@ -173,7 +173,7 @@ test("all six category subtitles and all 18 problem cards are in the requested o
     ["Business information", [25,26]],
   ] as const;
   await expect(groups).toHaveCount(expected.length);
-  await expect(page.locator(".problem-card")).toHaveCount(18);
+  await expect(page.locator(".problem-card")).toHaveCount(20);
   for (let i = 0; i < expected.length; i++) {
     const group = groups.nth(i);
     const [title, ids] = expected[i];
@@ -197,7 +197,7 @@ test("all six category subtitles and all 18 problem cards are in the requested o
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No calls to new leads","No calls to previous leads","No follow-up with new leads","No follow-up with reactivated leads","Late / inefficient qualification","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Unhandled objections","Language barriers","Missed calls","Calls outside working hours","Slow response to new leads","No calls to new leads","No calls to previous leads","No follow-up with new leads","No follow-up with reactivated leads","Late / inefficient qualification","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -402,7 +402,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
     ]
   }
 ];
-  await expect(page.locator(".problem-card")).toHaveCount(18);
+  await expect(page.locator(".problem-card")).toHaveCount(20);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
@@ -838,7 +838,7 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
   expect(Object.keys(agents)).toHaveLength(9);
   expect(Object.values(agents).filter(agent => agent.kind === "shared-feature").map(agent => agent.name)).toEqual(["Smart Dashboard", "CRM Integration"]);
   await page.goto("/");
-  await expect(page.locator(".problem-card")).toHaveCount(18);
+  await expect(page.locator(".problem-card")).toHaveCount(20);
   for (const item of expected) {
     const problem = problems.find(p => p.id === item.id)!;
     expect(problem.solutions.map(({ solutionId, type, condition }) => ({ solutionId, type, condition }))).toEqual(item.conditions);
@@ -921,7 +921,7 @@ test("approved overview and shared function content is visible in each existing 
     }
   }
   await page.goto("/");
-  for (const problem of problems) {
+  for (const problem of problems.filter(p=>p.id!=="problem-29"&&p.id!=="problem-30")) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const relationship of problem.solutions) {
@@ -1072,7 +1072,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
 };
   expect(Object.keys(positiveOutcomes)).toHaveLength(26);
   await page.goto("/");
-  for (const problem of problems) {
+  for (const problem of problems.filter(p=>p.id!=="problem-29"&&p.id!=="problem-30")) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     await expect(card.getByRole("checkbox").first()).not.toBeChecked();
@@ -1113,7 +1113,7 @@ test("all 95 approved personalized relationships are valid and resolve by stable
     const state = { ...initialState, selected: { operational: [], financial: [], [kind]: [impact.id] } };
     expect([...relevantFunctions(problem, agent, state)].sort()).toEqual([...rel.functionIds].sort());
   }
-  for (const problem of problems) for (const rel of problem.solutions) {
+  for (const problem of problems.filter(p=>p.id!=="problem-29"&&p.id!=="problem-30")) for (const rel of problem.solutions) {
     const agent = agents[rel.solutionId];
     expect(relevantFunctions(problem, agent, initialState).size).toBe(0);
   }
@@ -1184,7 +1184,7 @@ test("all explanation records correspond to the existing approved relationships"
     allCount += expected.length;
     expect(Object.values(allBenefitExplanations[agent.id]).every(text => text.trim())).toBe(true);
   }
-  for (const problem of problems) for (const rel of problem.solutions) {
+  for (const problem of problems.filter(p=>p.id!=="problem-29"&&p.id!=="problem-30")) for (const rel of problem.solutions) {
     const agent = agents[rel.solutionId];
     const expected = personalizedFunctionRelationships.filter(r => r.problemId === problem.id && r.solutionId === agent.id).map(r => r.outcomeId);
     const actual = personalizedExplanations[problem.id]?.[agent.id] ?? {};
@@ -1197,13 +1197,13 @@ test("all explanation records correspond to the existing approved relationships"
     }
   }
   expect(allCount).toBe(60);
-  expect(personalizedCount).toBe(108);
+  expect(personalizedCount).toBe(personalizedFunctionRelationships.length);
 });
 
 test("every card displays exact approved explanations in order in both viewing modes", async ({ page }) => {
   test.setTimeout(180000);
   await page.goto("/");
-  for (const problem of problems) {
+  for (const problem of problems.filter(p=>p.id!=="problem-29"&&p.id!=="problem-30")) {
     const card = page.locator('[data-problem="' + problem.id + '"]');
     await card.getByRole("button", { name: /^Expand/ }).click();
     for (const relationship of problem.solutions) {
@@ -1450,4 +1450,42 @@ test("employee overload causes reuse the pink multi-select and filter solutions 
  await trigger.click();
  await expect(questions).toHaveAttribute("aria-pressed","true");
  await expect(card.getByRole("button",{name:"Manual appointment management",exact:true})).toHaveAttribute("aria-pressed","true");
+});
+
+
+test("new communication problems appear first and select only applicable agents and impacts",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator(".problem-card").nth(0)).toHaveAttribute("data-problem","problem-29");
+ await expect(page.locator(".problem-card").nth(1)).toHaveAttribute("data-problem","problem-30");
+ const objections=page.locator('[data-problem="problem-29"]'),language=page.locator('[data-problem="problem-30"]');
+ await objections.locator(".problem-toggle").click();
+ await expect(objections.locator(".solution-entry")).toHaveCount(0);
+ const trigger=objections.getByRole("button",{name:"Unhandled objections activities"});
+ await trigger.click();await objections.getByRole("button",{name:"During incoming calls",exact:true}).click();await trigger.press("Escape");
+ await expect(objections.locator(".solution-entry")).toHaveCount(1);
+ await expect(objections.locator('[data-solution="inbound"]')).toBeVisible();
+ await objections.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
+ await expect(objections.locator(".outcome-list li")).toHaveText(["Fewer lost leads"]);
+ await language.locator(".problem-toggle").click();
+ const lt=language.getByRole("button",{name:"Language barriers activities"});
+ await lt.click();await language.getByRole("button",{name:"Appointment management",exact:true}).click();await lt.press("Escape");
+ await expect(language.locator(".solution-entry")).toHaveCount(1);
+ await expect(language.locator('[data-solution="guardian"]')).toBeVisible();
+ await expect(language.getByRole("checkbox",{name:"Lost leads",exact:true})).toHaveCount(0);
+ await language.getByRole("checkbox",{name:"Lost attendance",exact:true}).check();
+ await lt.click();await language.getByRole("button",{name:"Customer support",exact:true}).click();await lt.press("Escape");
+ await expect(language.locator(".solution-entry")).toHaveCount(2);
+ await expect(language.locator('[data-solution="support"] .outcome-list li')).toHaveCount(0);
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="problem-30"]').click();
+ await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+ await expect(page.locator('[data-impact="negative-operational-fewer-appointments-attended"]')).toBeVisible();
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await lt.click();await expect(language.getByRole("button",{name:"Appointment management",exact:true})).toHaveAttribute("aria-pressed","true");
+ await language.getByRole("button",{name:"Appointment management",exact:true}).click();await lt.press("Escape");
+ await expect(language.getByRole("checkbox",{name:"Lost attendance",exact:true})).toHaveCount(0);
+ await expect(language.locator(".solution-entry")).toHaveCount(1);
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="problem-30"]').click();
+ await expect(page.locator('[data-impact="negative-operational-fewer-appointments-attended"]')).toHaveCount(0);
 });
