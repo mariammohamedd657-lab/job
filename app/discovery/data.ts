@@ -334,7 +334,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-28",
-    name: "Employees overloaded",
+    name: "Employees overloaded / inefficient",
     operationalImpacts: [negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["missed-payment-reminders"], negativeOperationalImpacts["more-unpaid-invoices"], negativeOperationalImpacts["inconsistent-invoice-follow-ups"]],
     financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
