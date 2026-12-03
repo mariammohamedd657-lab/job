@@ -131,7 +131,7 @@ test("browser: simplified average profit panel shares profit with sales",async({
  expect(Number((await field("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
  await expect(panel.getByRole("button",{name:"Cost per deal",exact:true})).toHaveCount(0);
  await expect(numbers.getByLabel("Average delivery cost per deal value",{exact:true})).toHaveValue("6,000");
- const closes=numbers.locator('[data-investment-quantity="target:Buyers:current"]:visible').first(),currentProfit=numbers.getByLabel("Current profit from sales value",{exact:true});
+ const closes=numbers.locator('[data-investment-quantity="target:Buyers:current"]:visible').first(),currentProfit=numbers.getByLabel("Current profit from closes only value",{exact:true});
  await closes.fill("50");
  await expect(currentProfit).toHaveValue("200,000");
  await expect(field("dealTotalProfit")).toHaveCount(0);
@@ -196,7 +196,7 @@ test("browser: revenue panel position, direct entry, shared current revenue and 
  await pfield("dealMargin").fill("40");
  expect(Number((await pfield("averageProfit").inputValue()).replaceAll(",",""))).toBe(4000);
  await expect(pfield("dealCloses")).toHaveCount(0);await expect(pfield("dealTotalProfit")).toHaveCount(0);
- await expect(numbers.getByLabel("Current profit from sales value",{exact:true})).toHaveValue("200,000");
+ await expect(numbers.getByLabel("Current profit from closes only value",{exact:true})).toHaveValue("200,000");
  await field("dealLow").fill("5000");await field("dealHigh").fill("15000");
  await expect(field("averageRevenue")).toHaveAttribute("data-quantity-source","calculated");
  expect(Number((await field("averageRevenue").inputValue()).replaceAll(",",""))).toBe(10000);
@@ -516,7 +516,7 @@ test("browser: all six primary targets, periods, currency and independent soluti
  await fill(now,"target:Monthly costs:current","50000");
  await fill(inv,"otherUpfront","16500");await fill(inv,"running","15000");await fill(inv,"period","12");
  await fill(inv,"solutionCloses","25");await fill(inv,"businessCostsAfter","40000");
- for(const name of ["Revenue","Profit from sales","Operating costs","Closes","Target payback period","Target ROI"])await target.getByRole("checkbox",{name,exact:true}).check();
+ for(const name of ["Revenue","Profit from closes only","Operating costs","Closes","Target payback period","Target ROI"])await target.getByRole("checkbox",{name,exact:true}).check();
  const select=async(scope:typeof now,label:string,option:string)=>{await scope.getByRole("combobox",{name:label,exact:true}).click();await scope.getByRole("option",{name:option,exact:true}).click();};
  await select(target,"Revenue period","Yearly");
  await fill(target,"target:Revenue:target","4200000");await fill(target,"target:Profit from sales:target","160000");
@@ -577,7 +577,7 @@ test("browser: supporting comparisons calculate historical rates from the curren
 test("browser: Numbers now headers are visibly editable without opening and contradictions use red only",async({page})=>{
  await page.goto("/quantification");
  const now=page.locator(".inv-numbers");
- const labels=["Average deal size","Average profit per deal","Average delivery cost per deal","Current revenue","Current profit from sales","Total current operating costs"];
+ const labels=["Average deal size","Average profit per deal","Average delivery cost per deal","Current revenue","Current profit from closes only","Total current operating costs"];
  for(const label of labels){
   const button=now.getByRole("button",{name:label,exact:true});
   const input=now.getByLabel(label+" value",{exact:true});
@@ -618,10 +618,10 @@ test("browser: current sales calculations remain bidirectional after removing du
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  const rev=now.locator("[data-deal-revenue-panel]"),profit=now.locator("[data-deal-profit-panel]"),cost=now.locator("[data-deal-cost-panel]");
  const funnel=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first();
- const revenue=now.getByLabel("Current revenue value",{exact:true}),currentProfit=now.getByLabel("Current profit from sales value",{exact:true});
+ const revenue=now.getByLabel("Current revenue value",{exact:true}),currentProfit=now.getByLabel("Current profit from closes only value",{exact:true});
  for(const panel of [rev,profit,cost])await expect(panel.getByLabel("Current closes",{exact:true})).toHaveCount(0);
  await expect(rev.getByLabel("Total revenue from sales",{exact:true})).toHaveCount(0);
- await expect(profit.getByLabel("Total profit from sales",{exact:true})).toHaveCount(0);
+ await expect(profit.getByLabel("Total profit from closes only",{exact:true})).toHaveCount(0);
  await expect(profit.getByRole("button",{name:"Current closes",exact:true})).toHaveCount(0);
  await funnel.fill("120");
  await revenue.fill("12000");await revenue.blur();
@@ -634,7 +634,7 @@ test("browser: current sales calculations remain bidirectional after removing du
  await now.getByRole("option",{name:"Yearly",exact:true}).click();
  await expect(funnel).toHaveValue("1440");
  await expect(revenue).toHaveValue("12,000");await expect(currentProfit).toHaveValue("4,800");
- await now.getByRole("combobox",{name:"Current profit from sales period",exact:true}).click();
+ await now.getByRole("combobox",{name:"Current profit from closes only period",exact:true}).click();
  await now.getByRole("option",{name:"Yearly",exact:true}).click();
  await expect(currentProfit).toHaveValue("57,600");
  await expect(profit.getByLabel("Average profit per deal value",{exact:true})).toHaveValue("40");
@@ -653,7 +653,7 @@ test("browser: current sales calculations remain bidirectional after removing du
 test("browser: current revenue and profit calculate from the user's exact inputs without population confirmation",async({page})=>{
  await page.goto("/quantification");
  const now=page.locator(".inv-numbers");
- const revenue=now.getByLabel("Current revenue value",{exact:true}),profit=now.getByLabel("Current profit from sales value",{exact:true}),avg=now.getByLabel("Average deal size value",{exact:true}),avgProfit=now.getByLabel("Average profit per deal value",{exact:true}),avgCost=now.getByLabel("Average delivery cost per deal value",{exact:true});
+ const revenue=now.getByLabel("Current revenue value",{exact:true}),profit=now.getByLabel("Current profit from closes only value",{exact:true}),avg=now.getByLabel("Average deal size value",{exact:true}),avgProfit=now.getByLabel("Average profit per deal value",{exact:true}),avgCost=now.getByLabel("Average delivery cost per deal value",{exact:true});
  const value=async(field:typeof revenue)=>Number((await field.inputValue()).replaceAll(",",""));
  await now.getByRole("button",{name:"Current sales process",exact:true}).click();
  const closes=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first();
@@ -670,9 +670,9 @@ test("browser: current revenue and profit calculate from the user's exact inputs
  const confirmation=now.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"}).first();
  await expect(confirmation).not.toBeChecked();
  await confirmation.check();
- await now.getByRole("button",{name:"Current profit from sales",exact:true}).click();
+ await now.getByRole("button",{name:"Current profit from closes only",exact:true}).click();
  const revenuePanel=now.locator(".inv-result").filter({has:page.getByRole("button",{name:"Current revenue",exact:true})});
- const profitPanel=now.locator(".inv-result").filter({has:page.getByRole("button",{name:"Current profit from sales",exact:true})});
+ const profitPanel=now.locator(".inv-result").filter({has:page.getByRole("button",{name:"Current profit from closes only",exact:true})});
  for(const panel of [revenuePanel,profitPanel]){
   await expect(panel.getByRole("checkbox",{name:"Each buyer represents one close in the same sales population"})).toBeChecked();
   await expect(panel.getByLabel("Current closes",{exact:true})).toHaveCount(0);
@@ -780,7 +780,7 @@ test("browser: feasible losses are yellow and real contradictions show collapsed
  await expect(profit).not.toHaveAttribute("aria-invalid","true");
  await expect(panel.getByText("The business loses 918,084 AED per deal.",{exact:true})).toBeVisible();
  await expect(panel.getByRole("button",{name:"Average profit per deal",exact:true})).toHaveAttribute("aria-expanded","false");
- await expect(now.getByLabel("Current profit from sales value",{exact:true})).toHaveValue("-1,836,168");
+ await expect(now.getByLabel("Current profit from closes only value",{exact:true})).toHaveValue("-1,836,168");
  await expect(now.getByText("Sales generate a loss of 1,836,168 AED over this period.",{exact:true})).toBeVisible();
  await profit.fill("4000000");await profit.blur();
  await expect(panel).toHaveClass(/inv-red/);
