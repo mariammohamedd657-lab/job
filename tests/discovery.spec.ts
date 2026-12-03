@@ -7,11 +7,11 @@ import { allBenefitExplanations, personalizedExplanations } from "../app/discove
 import { personalizedFunctionRelationships, pendingPersonalizedRelationships } from "../app/discovery/personalized-functions";
 import { positiveOutcomes, negativeToPositive, solutionOutcomeIds } from "../app/discovery/outcomes";
 import { salesStageImpactRelationships } from "../app/discovery/sales-stage-impacts";
-const fiveSalesLabels = ["Lost leads","Lost qualified leads","Fewer appointments booked","Fewer appointments attended","Fewer closes"];
+const fiveSalesLabels = ["Lost leads","Lost qualified leads","Lost bookings","Lost attendance","Lost closes"];
 const addedLabelsByProblem: Record<string,string[]> = {
   "problem-4":["Lost leads","Lost closes"], "problem-9":["Lost leads"],
-  "problem-18":["Fewer closes"], "problem-19":fiveSalesLabels,
-  "problem-21":["Fewer closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
+  "problem-18":["Lost closes"], "problem-19":fiveSalesLabels,
+  "problem-21":["Lost closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
   "problem-28":fiveSalesLabels.slice(1),
 };
 const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =>
@@ -243,7 +243,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-3",
     "operational": [
-      "Fewer appointments booked"
+      "Lost bookings"
     ],
     "financial": [
       "Lost revenue"
@@ -321,7 +321,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-12",
     "operational": [
-      "Fewer appointments attended",
+      "Lost attendance",
       "Unused appointment slots"
     ],
     "financial": [
@@ -332,7 +332,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-15",
     "operational": [
-      "Fewer appointments attended"
+      "Lost attendance"
     ],
     "financial": [
       "Lost revenue",
@@ -907,7 +907,7 @@ test("solution arrays render independently with no duplicates and support adding
   const inbound = card.locator('[data-solution="inbound"]');
   const speed = card.locator('[data-solution="speed"]');
   const revival = card.locator('[data-solution="revival"]');
-  await card.getByRole("checkbox", { name: "Fewer appointments booked", exact: true }).check();
+  await card.getByRole("checkbox", { name: "Lost bookings", exact: true }).check();
   await inbound.getByRole("button", { name: "All benefits" }).click();
   await inbound.getByText("How the agent functions", { exact: true }).click();
   await inbound.getByText("How it produces operational outcomes", { exact: true }).click();
@@ -919,7 +919,7 @@ test("solution arrays render independently with no duplicates and support adding
   await expect(revival.getByRole("button", { name: "Personalized" })).toHaveAttribute("aria-pressed", "true");
   await card.getByRole("button", { name: /^Collapse/ }).click();
   await card.getByRole("button", { name: /^Expand/ }).click();
-  await expect(card.getByRole("checkbox", { name: "Fewer appointments booked", exact: true })).toBeChecked();
+  await expect(card.getByRole("checkbox", { name: "Lost bookings", exact: true })).toBeChecked();
   await expect(inbound.getByRole("button", { name: "All benefits" })).toHaveAttribute("aria-pressed", "true");
   await expect(inbound.locator("details[open]")).toHaveCount(2);
   await expect(speed.locator("details[open]")).toHaveCount(1);
@@ -931,7 +931,7 @@ test("solution arrays render independently with no duplicates and support adding
   await expect(inbound.locator(".outcome-list li")).toHaveText(["More appointments booked"]);
   await expect(revival.locator(".outcome-list li")).toHaveText(["More appointments booked"]);
   await expect(speed.locator(".outcome-list li")).toHaveCount(10);
-  await expect(card.getByRole("checkbox", { name: "Fewer appointments booked", exact: true })).toBeChecked();
+  await expect(card.getByRole("checkbox", { name: "Lost bookings", exact: true })).toBeChecked();
   const other = page.locator('[data-problem="problem-1"]');
   await other.getByRole("button", { name: /^Expand/ }).click();
   await expect(other.getByRole("button", { name: "Personalized" })).toHaveAttribute("aria-pressed", "true");
@@ -1398,7 +1398,7 @@ test("new Discovery sales-stage choices display corresponding personalized outco
   await page.goto("/");
   for(const [id,choice,solution,outcome] of [
     ["problem-9","Lost leads","revival","Fewer lost leads"],
-    ["problem-12","Fewer appointments attended","guardian","More appointments attended"],
+    ["problem-12","Lost attendance","guardian","More appointments attended"],
     ["problem-4","Lost closes","inbound","More closes"],
   ]){
     const card=page.locator('[data-problem="'+id+'"]');

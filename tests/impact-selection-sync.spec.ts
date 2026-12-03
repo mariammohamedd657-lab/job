@@ -142,7 +142,7 @@ test("merged appointment problem keeps both complete, independently editable mea
  await card.getByRole("button",{name:/^Expand/}).click();
  const op=card.locator(".impact-columns > div").nth(0),fin=card.locator(".impact-columns > div").nth(1);
  await expect(op.getByRole("checkbox")).toHaveCount(2);await expect(fin.getByRole("checkbox")).toHaveCount(2);
- await op.getByRole("checkbox",{name:"Fewer appointments attended",exact:true}).check();
+ await op.getByRole("checkbox",{name:"Lost attendance",exact:true}).check();
  await op.getByRole("checkbox",{name:"Unused appointment slots",exact:true}).check();
  await fin.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await fin.getByRole("checkbox",{name:"Higher operating costs",exact:true}).check();

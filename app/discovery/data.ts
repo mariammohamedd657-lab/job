@@ -34,11 +34,11 @@ export const negativeOperationalImpacts = {
   "lost-leads": { id: "negative-operational-lost-leads", label: "Lost leads" },
   "lost-qualified-leads": { id: "negative-operational-lost-qualified-leads", label: "Lost qualified leads" },
   "fewer-old-leads-reactivated": { id: "negative-operational-fewer-old-leads-reactivated", label: "Fewer old leads reactivated" },
-  "fewer-appointments-booked": { id: "negative-operational-fewer-appointments-booked", label: "Fewer appointments booked" },
-  "fewer-appointments-attended": { id: "negative-operational-fewer-appointments-attended", label: "Fewer appointments attended" },
+  "fewer-appointments-booked": { id: "negative-operational-fewer-appointments-booked", label: "Lost bookings" },
+  "fewer-appointments-attended": { id: "negative-operational-fewer-appointments-attended", label: "Lost attendance" },
   "unused-appointment-slots": { id: "negative-operational-unused-appointment-slots", label: "Unused appointment slots" },
   "fewer-new-customers": { id: "negative-operational-fewer-new-customers", label: "Fewer new buyers" },
-  "fewer-closes": { id: "negative-operational-fewer-closes", label: "Fewer closes" },
+  "fewer-closes": { id: "negative-operational-fewer-closes", label: "Lost closes" },
   "lost-existing-customers": { id: "negative-operational-lost-existing-customers", label: "Lost existing buyers" },
   "fewer-customers-served": { id: "negative-operational-fewer-customers-served", label: "Fewer buyers served" },
   "less-staff-time-available-for-other-work": { id: "negative-operational-less-staff-time-available-for-other-work", label: "Less employee time available for other work" },
@@ -100,7 +100,7 @@ export const problems: Problem[] = [
   {
     id: "problem-4",
     name: "Failed call transfers",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], {...negativeOperationalImpacts["fewer-closes"], label: "Lost closes"}],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-4", "inbound", "conditional", "Routes urgent incoming calls to staff according to configured routing rules."),
