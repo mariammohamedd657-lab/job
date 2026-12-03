@@ -10,19 +10,19 @@
   background:#181818;
   color-scheme:dark;
   min-height:calc(100vh - 60px);
-  padding:24px 14px 36px;
+  padding:16px 14px 36px;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   font-size:14px;
   line-height:1.5;
 }
-.oh-content {width:100%;max-width:476px;margin:0 auto;display:flex;flex-direction:column;gap:24px;min-width:0;}
-.oh-card,.oh-map-card {border:1px solid var(--oh-border);border-radius:16px;background:var(--oh-panel);padding:17px;display:flex;flex-direction:column;min-width:0;}
- .oh-card {gap:20px;}
-.oh-card h1,.oh-card h2,.oh-card h3,.oh-card p,.oh-framework h2 {margin:0;}
+.oh-content {width:100%;max-width:768px;margin:0 auto;display:flex;flex-direction:column;gap:24px;min-width:0;}
+.oh-card {border:1px solid var(--oh-border);border-radius:16px;background:var(--oh-panel);padding:17px;display:flex;flex-direction:column;min-width:0;}
+  .oh-card {gap:12px;}
+.oh-card h1,.oh-card h2,.oh-card h3,.oh-card p {margin:0;}
 .oh-card h1,.oh-card .oh-step-title {font-size:24px;font-weight:600;line-height:1.33;display:flex;align-items:center;gap:8px;min-width:0;}
-.oh-card .oh-step-title {min-height:42px;overflow-wrap:anywhere;}
+.oh-card .oh-step-title {min-height:52px;overflow-wrap:anywhere;}
 .oh-header,.oh-toolbar,.oh-script-top,.oh-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;}
- .oh-header {padding-bottom:19px;min-height:50px;border-bottom:1px solid var(--oh-border);}
+ .oh-header {padding-bottom:12px;border-bottom:1px solid var(--oh-border);}
 .oh-toolbar {min-height:44px;}
 .oh-icon {display:block;flex:none;vertical-align:middle;}
 .oh-card button,.oh-card input {font:inherit;color:inherit;min-width:0;max-width:100%;}
@@ -37,10 +37,10 @@
 .oh-inline {display:flex;gap:8px;align-items:center;flex:1;min-width:0;font-size:14px;}
 .oh-card input {border:1px solid var(--oh-border);border-radius:8px;background:transparent;padding:8px 12px;font-size:14px;line-height:1.4;}
 .oh-inline input {flex:1;width:0;}
-.oh-script {border:1px solid #81B799;border-radius:12px;padding:17px;display:flex;flex-direction:column;gap:12px;min-height:187px;min-width:0;}
+.oh-script {border:1px solid #81B799;border-radius:12px;padding:16px 17px;display:flex;flex-direction:column;gap:12px;min-height:180px;min-width:0;}
 .oh-script p,.oh-example p {white-space:pre-wrap;overflow-wrap:anywhere;}
- .oh-script p {font-size:14px;font-weight:500;line-height:1.7;}
-.oh-card small,.oh-note,.oh-map-card small {font-size:13px;color:var(--oh-muted);line-height:1.5;}
+ .oh-script p {font-size:14px;font-weight:500;line-height:1.5;}
+.oh-card small,.oh-note {font-size:13px;color:var(--oh-muted);line-height:1.5;}
 .oh-script small {margin-top:auto;}
 .oh-inline-icon {display:flex;align-items:center;gap:6px;}
 .oh-green,.oh-card .oh-revealed {color:var(--oh-green);}
@@ -49,10 +49,10 @@
 .oh-script-top .oh-green,.oh-complete .oh-script-top {font-weight:500;font-size:13px;}
 .oh-complete {border-color:#9AA5AC;}
 .oh-complete strong {text-align:center;margin:auto 0;font-size:18px;font-weight:600;}
-.oh-responses {display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--oh-border);padding-top:22px;}
+.oh-responses {display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--oh-border);padding-top:12px;}
 .oh-responses>strong,.oh-beliefs>strong,.oh-customize>strong {font-weight:600;}
 .oh-no-rule {border-top:0;padding-top:0;}
-.oh-card .oh-choice {display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;padding:13px;background:transparent;line-height:1.5;border-radius:8px;overflow-wrap:anywhere;min-width:0;min-height:50px;font-size:14px;}
+.oh-card .oh-choice {display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;padding:12px 13px;background:transparent;line-height:1.5;border-radius:8px;overflow-wrap:anywhere;min-width:0;font-size:14px;}
 .oh-card .oh-choice:hover {background:var(--oh-secondary);}
 .oh-choice-label {flex:1;min-width:0;}
 .oh-chevron {margin-left:auto;}
@@ -69,37 +69,17 @@
 .oh-belief p {font-size:14px;margin-top:4px;}
 .oh-card .oh-example-toggle {align-self:flex-start;}
 .oh-example {border-radius:8px;background:var(--oh-secondary);padding:12px;display:flex;flex-direction:column;gap:8px;}
- .oh-footer {border-top:1px solid var(--oh-border);padding-top:20px;}
+ .oh-footer {border-top:1px solid var(--oh-border);padding-top:12px;}
 .oh-customize {border-top:1px solid var(--oh-border);}
 .oh-customize label {display:flex;flex-direction:column;gap:4px;font-size:14px;}
 .oh-customize input {width:100%;}
 .oh-customize .oh-apply {align-self:stretch;}
-.oh-framework {display:flex;flex-direction:column;gap:12px;}
-.oh-framework>h2 {font-size:20px;font-weight:600;}
-.oh-map-card {gap:4px;}
-.oh-map-node,.oh-map-branch {border:1px solid var(--oh-border);border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere;}
-.oh-map-node {display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:600;gap:4px;}
-.oh-map-node small {font-weight:400;}
-.oh-down {display:flex;justify-content:center;color:var(--oh-muted);}
-.oh-connector {display:block;width:100%;height:30px;color:var(--oh-muted);}
-.oh-map-grid {display:grid;gap:8px;}
-.oh-map-two {grid-template-columns:repeat(2,minmax(0,1fr));}
-.oh-map-three {grid-template-columns:repeat(3,minmax(0,1fr));}
-.oh-map-branch {display:flex;flex-direction:column;gap:8px;font-size:14px;}
-.oh-map-two .oh-map-branch {padding:12px;}
-.oh-map-branch strong {font-weight:500;}
-.oh-map-branch hr {border:0;border-top:1px solid var(--oh-border);width:100%;margin:0;}
-.oh-category-heading,.oh-map-caption {text-align:center;}
-.oh-map-revealed {display:flex;align-items:center;justify-content:center;gap:8px;}
-.oh-map-revealed strong {font-weight:500;}
 @media(max-width:520px){
  .oh-page{padding:12px 8px 24px;}
-  .oh-card,.oh-map-card{padding:17px;}
+  .oh-card{padding:17px;}
   .oh-card h1,.oh-card .oh-step-title{font-size:24px;}
  .oh-inline{gap:6px;}
  .oh-inline input{padding:8px;}
- .oh-map-branch{font-size:12px;padding:6px;}
- .oh-map-grid{gap:5px;}
 }
 
 /* Match the screenshot's compact card, white body copy and saturated green indicators. */
