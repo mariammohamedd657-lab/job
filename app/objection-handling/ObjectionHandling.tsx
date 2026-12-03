@@ -36,7 +36,7 @@ jointCall:{title:"Arrange a joint follow-up",kind:"Suggested wording",script:"Wh
 followup:{title:"Arrange a follow-up",kind:"Suggested wording",script:"Okay, cool. So when would be a good time for us to reconnect?",options:[]},
 unresolved:{title:"Objection unresolved",kind:"Suggested wording",script:"Understood. So what specifically is still holding you back from moving forward?",options:[["Another concern","revealed"],["I'd prefer to reconnect at a later date.","followup"]]}
 };
-type Entry={id:string;concern:string};
+type Entry={id:string;concern:string;selected?:string};
 function Icon({name,size=16,className=""}:{name:string;size?:number;className?:string}){
  const paths:Record<string,ReactNode>={
  branch:<><path d="M6 3v12m0 0a9 9 0 0 0 9-9"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/></>,
@@ -71,11 +71,11 @@ export default function ObjectionHandling(){
  const [examples,setExamples]=useState(false);
  const entry=path[position],current=entry.id,h=nodes[current];
  const script=h.script.replaceAll("{offer}",offer||"[offer]").replaceAll("{outcome}",outcome||"[desired outcome]").replaceAll("{price}",price||"[price]").replaceAll("{concern}",entry.concern||"[their concern]").replaceAll("{percent}",percent||"[percentage]");
- const go=(opt:Choice)=>{const next=opt[1];const repeat=opt[0]==="No"&&(current==="double"||current==="financial");setPath([...path.slice(0,position+1),{id:next,concern:repeat||next==="isolate"?"":entry.concern||""}]);setPosition(position+1);setExamples(false)};
+ const go=(opt:Choice)=>{const next=opt[1];const repeat=opt[0]==="No"&&(current==="double"||current==="financial");setPath([...path.slice(0,position),{...entry,selected:opt[0]},{id:next,concern:repeat||next==="isolate"?"":entry.concern||""}]);setPosition(position+1);setExamples(false)};
  const back=()=>{setPosition(p=>Math.max(0,p-1));setExamples(false)};
  const forward=()=>{setPosition(p=>Math.min(path.length-1,p+1));setExamples(false)};
  const reset=()=>{setPath([{id:"price",concern:""}]);setPosition(0);setPercent("");setExamples(false)};
- const choice=(opt:Choice,i:number)=><button type="button" className="oh-choice" key={opt[0]} onClick={()=>go(opt)}>{current==="revealed"&&<span className={"oh-category oh-category-"+i}><Icon name={["help","wallet","users"][i]} size={20}/></span>}<span className="oh-choice-label">{current==="revealed"||opt[0]==="[Objection]"||opt[0]==="Objection revealed"?opt[0]:<><span className="oh-prospect-quote">“</span>{opt[0]}<span className="oh-prospect-quote">”</span></>}</span><Icon name="chevron" size={18} className="oh-chevron"/></button>;
+ const choice=(opt:Choice,i:number)=><button type="button" className={"oh-choice"+(entry.selected===opt[0]?" oh-choice-selected":"")} key={opt[0]} aria-pressed={entry.selected===opt[0]} onClick={()=>go(opt)}>{current==="revealed"&&<span className={"oh-category oh-category-"+i}><Icon name={["help","wallet","users"][i]} size={20}/></span>}<span className="oh-choice-label">{current==="revealed"||opt[0]==="Objection revealed"?opt[0]:<><span className="oh-prospect-quote">“</span>{opt[0]}<span className="oh-prospect-quote">”</span></>}</span><Icon name="chevron" size={18} className="oh-chevron"/></button>;
  const previous=<button type="button" className="oh-outline" disabled={position===0} onClick={back}><Icon name="left"/>Previous step</button>;
  return <main className="oh-page"><div className="oh-content"><section className="oh-card" aria-label="Objection handling">
  <header className="oh-header"><h1><Icon name="branch" size={24}/>Objection handling</h1><button type="button" className="oh-ghost" onClick={reset}><Icon name="reset"/>Reset</button></header>
