@@ -188,7 +188,7 @@ test("custom problem menu renders all three status colors simultaneously and sup
  await expect(menu.getByRole("option")).toHaveCount(24);
  await expect(menu.getByRole("group")).toHaveCount(6);
  await expect(menu.getByRole("option",{name:"Missed calls",exact:true})).toHaveCSS("color","rgb(16, 184, 92)");
- await expect(menu.getByRole("option",{name:"New leads never called",exact:true})).toHaveCSS("color","rgb(242, 173, 173)");
+ await expect(menu.getByRole("option",{name:"No outbound calls to new leads",exact:true})).toHaveCSS("color","rgb(242, 173, 173)");
  await expect(menu.getByRole("option",{name:"Calls outside working hours",exact:true})).toHaveCSS("color","rgb(244, 244, 244)");
  await expect(trigger).toHaveCSS("color","rgb(16, 184, 92)");
  await trigger.press("ArrowDown");

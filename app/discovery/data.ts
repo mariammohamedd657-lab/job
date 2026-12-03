@@ -120,7 +120,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-6",
-    name: "New leads never called",
+    name: "No outbound calls to new leads",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"], negativeFinancialImpacts["higher-cost-per-customer"]],
     solutions: [
@@ -141,7 +141,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-8",
-    name: "Warm leads not contacted",
+    name: "No outbound follow-up with warm leads",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
@@ -152,7 +152,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-9",
-    name: "Old leads not called",
+    name: "No outbound calls to previous leads",
     operationalImpacts: [negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-marketing-costs"]],
     solutions: [
@@ -173,7 +173,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-11",
-    name: "Warm old leads not contacted again",
+    name: "No outbound follow-up with reactivated leads",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-marketing-costs"]],
     solutions: [
@@ -701,11 +701,11 @@ export const problemCategories = [
       "problem-2",
       "problem-5",
       "problem-6",
-      "problem-7",
-      "problem-8",
       "problem-9",
-      "problem-10",
-      "problem-11"
+      "problem-8",
+      "problem-11",
+      "problem-7",
+      "problem-10"
     ]
   },
   {
