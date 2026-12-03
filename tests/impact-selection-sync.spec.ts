@@ -89,7 +89,7 @@ test("checking either impact type confirms its parent and opens the topmost conf
  await expect(page.locator('[data-financial-impact="F5"]')).toBeVisible();
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
  await earlier.locator(".problem-toggle").click();
- await earlier.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
+ await earlier.getByRole("checkbox",{name:"Less reactivated leads",exact:true}).check();
  await expect(earlier.locator(".problem-confirm input")).toBeChecked();
  await expect(missed.locator(".problem-confirm input")).not.toBeChecked();
  await page.getByRole("link",{name:"Quantification"}).click();
@@ -97,7 +97,7 @@ test("checking either impact type confirms its parent and opens the topmost conf
  await choose(page,"problem-28");
  await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
- await earlier.getByRole("checkbox",{name:"Lost leads",exact:true}).uncheck();
+ await earlier.getByRole("checkbox",{name:"Less reactivated leads",exact:true}).uncheck();
  await expect(earlier.locator(".problem-confirm input")).toBeChecked();
  await earlier.locator(".problem-confirm input").uncheck();
  await page.getByRole("link",{name:"Quantification"}).click();

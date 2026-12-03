@@ -18,7 +18,7 @@ export const positiveOutcomes: Record<string, Outcome> = {
   },
   "positive-operational-more-old-leads-reactivated": {
     "id": "positive-operational-more-old-leads-reactivated",
-    "title": "More old leads reactivated",
+    "title": "More reactivated leads",
     "description": "",
     "functionIds": []
   },

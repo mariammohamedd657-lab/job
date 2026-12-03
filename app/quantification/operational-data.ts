@@ -18,7 +18,7 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-6":{"lost-leads":"leads"},
  "problem-7":{"lost-qualified-leads":"qualified"},
  "problem-8":{"lost-leads":"leads"},
- "problem-9":{"fewer-old-leads-reactivated":"reactivation","lost-leads":"direct-sales-leads"},
+ "problem-9":{"fewer-old-leads-reactivated":"reactivation"},
  "problem-11":{"lost-leads":"leads"},
  "problem-12":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
  "problem-13":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},

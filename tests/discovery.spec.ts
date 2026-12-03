@@ -9,7 +9,7 @@ import { positiveOutcomes, negativeToPositive, solutionOutcomeIds } from "../app
 import { salesStageImpactRelationships } from "../app/discovery/sales-stage-impacts";
 const fiveSalesLabels = ["Lost leads","Lost qualified leads","Lost bookings","Lost attendance","Lost closes"];
 const addedLabelsByProblem: Record<string,string[]> = {
-  "problem-4":["Lost leads","Lost closes"], "problem-9":["Lost leads"],
+  "problem-4":["Lost leads","Lost closes"],
   "problem-18":["Lost closes"], "problem-19":fiveSalesLabels,
   "problem-21":["Lost closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
   "problem-28":fiveSalesLabels.slice(1),
@@ -197,7 +197,7 @@ test("all six category subtitles and all 19 problem cards are in the requested o
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late lead qualifications","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","No outbound calls to new leads","No outbound calls to previous leads","No outbound follow-up with warm leads","No outbound follow-up with reactivated leads","Late / inefficient qualification","Failed call transfers","Missed bookings during calls","Missed appointment reminders / unconfirmed appointments","Inefficient appointment rescheduling","Slow or unanswered questions","Slow or unhandled requests","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings / transcripts / quality scores","Inaccurate contact details / deal stages / call outcomes / next steps in CRM"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -301,7 +301,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-9",
     "operational": [
-      "Fewer old leads reactivated"
+      "Less reactivated leads"
     ],
     "financial": [
       "Lost revenue",
@@ -311,7 +311,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-11",
     "operational": [
-      "Lost leads"
+      "Lost reactivated leads"
     ],
     "financial": [
       "Lost revenue",
@@ -1028,7 +1028,7 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   },
   "revival": {
     "operational": [
-      "More old leads reactivated",
+      "More reactivated leads",
       "Fewer lost leads",
       "Fewer lost qualified leads",
       "More appointments booked",
@@ -1360,12 +1360,12 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
 });
 
-test("all 21 sales-stage selections have valid problem-specific solution relationships",()=>{
+test("all 20 sales-stage selections have valid problem-specific solution relationships",()=>{
   const keys=new Set<string>();
   // Lost leads already belongs to the base employee-overload problem, but
   // the manual-work merger transferred additional solution mappings for it.
   const auditedLabels={...addedLabelsByProblem,"problem-28":fiveSalesLabels};
-  expect(Object.values(auditedLabels).flat()).toHaveLength(21);
+  expect(Object.values(auditedLabels).flat()).toHaveLength(20);
   for(const [problemId,labels] of Object.entries(auditedLabels)){
     const problem=problems.find(p=>p.id===problemId)!;
     expect(labels.every(label=>problem.operationalImpacts.some(i=>i.label===label))).toBe(true);
@@ -1397,7 +1397,8 @@ test("all 21 sales-stage selections have valid problem-specific solution relatio
 test("new Discovery sales-stage choices display corresponding personalized outcomes and existing quantification cards",async({page})=>{
   await page.goto("/");
   for(const [id,choice,solution,outcome] of [
-    ["problem-9","Lost leads","revival","Fewer lost leads"],
+    ["problem-9","Less reactivated leads","revival","More reactivated leads"],
+    ["problem-11","Lost reactivated leads","revival","Fewer lost leads"],
     ["problem-12","Lost attendance","guardian","More appointments attended"],
     ["problem-4","Lost closes","inbound","More closes"],
   ]){

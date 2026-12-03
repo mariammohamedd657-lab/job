@@ -33,7 +33,7 @@ function relationship(problemId: string, solutionId: string, type: ProblemSoluti
 export const negativeOperationalImpacts = {
   "lost-leads": { id: "negative-operational-lost-leads", label: "Lost leads" },
   "lost-qualified-leads": { id: "negative-operational-lost-qualified-leads", label: "Lost qualified leads" },
-  "fewer-old-leads-reactivated": { id: "negative-operational-fewer-old-leads-reactivated", label: "Fewer old leads reactivated" },
+  "fewer-old-leads-reactivated": { id: "negative-operational-fewer-old-leads-reactivated", label: "Less reactivated leads" },
   "fewer-appointments-booked": { id: "negative-operational-fewer-appointments-booked", label: "Lost bookings" },
   "fewer-appointments-attended": { id: "negative-operational-fewer-appointments-attended", label: "Lost attendance" },
   "unused-appointment-slots": { id: "negative-operational-unused-appointment-slots", label: "Unused appointment slots" },
@@ -130,7 +130,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-7",
-    name: "Late lead qualifications",
+    name: "Late / inefficient qualification",
     operationalImpacts: [negativeOperationalImpacts["lost-qualified-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-cost-per-customer"]],
     solutions: [
@@ -153,7 +153,7 @@ export const problems: Problem[] = [
   {
     id: "problem-9",
     name: "No outbound calls to previous leads",
-    operationalImpacts: [negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [negativeOperationalImpacts["fewer-old-leads-reactivated"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-marketing-costs"]],
     solutions: [
       relationship("problem-9", "revival", "direct", "Direct match."),
@@ -164,7 +164,7 @@ export const problems: Problem[] = [
   {
     id: "problem-11",
     name: "No outbound follow-up with reactivated leads",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [{...negativeOperationalImpacts["lost-leads"], label: "Lost reactivated leads"}],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-marketing-costs"]],
     solutions: [
       relationship("problem-11", "revival", "conditional", "Further contact must be included in the configured follow-up process."),
