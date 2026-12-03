@@ -256,7 +256,6 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
   "problem-24": {
     "reviews": {
       "positive-operational-more-buyer-reviews": "Buyers who previously completed their purchases without being asked for reviews now receive a request. Buyers who are willing to leave reviews are less likely to forget or leave without doing so.",
-,
       "positive-financial-increased-revenue-potential": "Leads who previously hesitated to purchase because they could not find enough reviews may now find the information they need. If more of those leads purchase, the business earns more revenue.",
       "positive-financial-lower-cost-per-buyer": "More leads from existing marketing campaigns may become buyers after reading positive reviews. If the business gains more buyers while spending the same amount on acquiring them, the cost per close decreases."
     }
