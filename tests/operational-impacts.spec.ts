@@ -125,9 +125,9 @@ test("screenshot lead panel shares editable and calculated values with Problem q
  await expect(input(lost)).toHaveValue("9");
 });
 
-test("all 42 approved and supplemental assignments are configured, with exact shared base IDs and no unapproved relationships",()=>{
+test("all 41 approved and supplemental assignments are configured, with exact shared base IDs and no unapproved relationships",()=>{
  const expected:Record<string,string[]>={
- "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":[],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-15":["fewer-appointments-attended"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews","fewer-new-customers"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
+ "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":[],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-15":["fewer-appointments-attended"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
  const stages=["lost-leads","lost-qualified-leads","fewer-appointments-booked","fewer-appointments-attended","fewer-closes"];
  const additions:Record<string,string[]>={"problem-4":[stages[0],stages[4]],"problem-18":[stages[4]],"problem-21":[stages[4]],"problem-24":[stages[0]],"problem-25":stages,"problem-28":stages.slice(1)};
  for(const [id,keys] of Object.entries(additions))expected[id].push(...keys);
@@ -156,7 +156,7 @@ test("all 42 approved and supplemental assignments are configured, with exact sh
    for(const rel of panel.relations)for(const key of rel.keys)expect(panel.fields.some(f=>f.key===key)).toBe(true);
   }
  }
- expect(count).toBe(42);
+ expect(count).toBe(41);
 });
 
 test("every configured equation solves every single-unknown position and combined routes",()=>{

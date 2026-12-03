@@ -215,7 +215,7 @@ export const problems: Problem[] = [
   {
     id: "problem-24",
     name: "Buyers not asked for reviews",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customer-reviews"], negativeOperationalImpacts["fewer-new-customers"], negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [negativeOperationalImpacts["fewer-customer-reviews"], negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-cost-per-customer"]],
     solutions: [
       relationship("problem-24", "reviews", "direct", "Direct match."),

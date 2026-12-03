@@ -362,8 +362,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-24",
     "operational": [
-      "Fewer buyer reviews",
-      "Fewer new buyers"
+      "Fewer buyer reviews"
     ],
     "financial": [
       "Lost revenue",
@@ -1097,11 +1096,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 96 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(96);
+test("all 95 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(95);
   expect(pendingPersonalizedRelationships).toHaveLength(6);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(96);
+  expect(new Set(keys).size).toBe(95);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];

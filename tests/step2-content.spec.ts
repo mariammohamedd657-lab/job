@@ -36,7 +36,7 @@ test("Step 2 configuration matches all 18 active financial mappings and preserve
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(130);expect(primary).toBe(38);expect(ops).toBe(43);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
+ expect(total).toBe(130);expect(primary).toBe(38);expect(ops).toBe(42);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
  console.log("STEP2_CONTENT "+JSON.stringify({problems:18,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
