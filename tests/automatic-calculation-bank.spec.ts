@@ -7,7 +7,7 @@ import {operationalEquations,operationalPanels} from "../app/quantification/oper
 import {financialEquations} from "../app/quantification/financial-equations";
 import {problems} from "../app/discovery/data";
 test("every existing problem registry occurrence and every registered equation is represented",()=>{
- const banks=allBanks();expect(banks.length).toBe(24);
+ const banks=allBanks();expect(banks.length).toBe(23);
  let quantities=0,equations=0,reverseRoutes=0,missing=0;
  for(const b of banks){
   const keys=new Set(b.quantities.map(q=>q.key));expect(keys.size,b.id).toBe(b.quantities.length);
@@ -18,9 +18,9 @@ test("every existing problem registry occurrence and every registered equation i
   const r=registryFor(b.id);
   for(const [key,ref] of Object.entries(r.instances)){const q=b.quantities.find(q=>q.key===key);expect(q?.canonicalId).toBe(ref.canonicalId);expect(q?.visible).toBe(true);expect(q?.occurrences?.length).toBe(r.fields.filter(x=>x.reference.legacyKey===key).length);}
  }
- console.log("BANK_COUNTS "+JSON.stringify({problems:23,banks:banks.length,quantities,equations,reverseRoutes,displayOnly:missing}));
+ console.log("BANK_COUNTS "+JSON.stringify({problems:22,banks:banks.length,quantities,equations,reverseRoutes,displayOnly:missing}));
 });
-test("all nine minimal bases of a complete binary population, all 23 problems",()=>{
+test("all nine minimal bases of a complete binary population, all 22 problems",()=>{
  const keys=["total","affected","unaffected","affectedPct","unaffectedPct"],expected={total:100,affected:30,unaffected:70,affectedPct:30,unaffectedPct:70};
  for(const c of configs){
   const b=problemBank(c),rs=routes({...b,equations:b.equations.filter(e=>e.id.startsWith("base:")&&e.keys.every(k=>keys.includes(k)))});

@@ -218,7 +218,7 @@ test("bounded rates and counts can determine a result without entering an interm
  check(!unique.errors.length&&unique.values.affected===10&&unique.values["op:lost-leads:result"]===3&&unique.values["op:lost-leads:pending"]===2,"Integer count and rate ranges identify the only feasible count");
 });
 
-test("all 23 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
+test("all 22 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
  let cases=0;
  for(const c of configs){
   const zero=solve(c,{total:"0"});
@@ -247,7 +247,7 @@ test("all 23 problems preserve zero quantities and undefined percentages at base
   check(contradiction.errors.length&&contradiction.values.months===3,c.id+" invalid zero denominator");
   cases++;
  }
- console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:23,cases}));
+ console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:22,cases}));
 });
 test("redundant display-rounded figures do not create false contradictions",()=>{
  const c=configs.find(x=>x.id==="problem-6")!;
@@ -304,7 +304,7 @@ for(const c of configs)test("universal editable numerical fields "+c.id,async({p
  for(const key of keys)await copies(key).first().fill(String(values[key]));
  // For reminders and rescheduling, explicitly establish the separate appointment
  // population before asserting attendance-rate reverse calculations in the UI.
- if(c.id==="problem-12"||c.id==="problem-15"){
+ if(c.id==="problem-15"){
   const attendance=page.locator('[data-impact="negative-operational-fewer-appointments-attended"]');
   await attendance.getByRole("button",{name:"Alternative calculation methods",exact:true}).click();
   await attendance.locator('input[data-quantity="step2:negative-operational-fewer-appointments-attended:unique-appointments"]').fill(String(values.affected));

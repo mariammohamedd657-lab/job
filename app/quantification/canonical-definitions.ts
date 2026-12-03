@@ -1328,9 +1328,9 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "appointment_reminders.total": {
     "id": "appointment_reminders.total",
-    "name": "Appointments requiring reminders",
-    "definition": "Entire defined population: Appointments requiring reminders.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "name": "Appointments requiring reminders or confirmation",
+    "definition": "Entire defined population: Appointments requiring reminders or confirmation.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1347,13 +1347,13 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
       "evidenceClassification"
     ],
     "evidence": "evidence-dependent",
-    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. Count each distinct appointment once; missing either required action is affected, missing both is still one affected appointment."
   },
   "appointment_reminders.affected": {
     "id": "appointment_reminders.affected",
-    "name": "Missed appointment reminders",
-    "definition": "Affected members of the defined appointment reminders population: Missed appointment reminders.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "name": "Appointments missing reminders or confirmation",
+    "definition": "Affected members of the defined distinct appointments requiring reminders or confirmation population: Appointments missing reminders or confirmation.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1370,13 +1370,13 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
       "evidenceClassification"
     ],
     "evidence": "evidence-dependent",
-    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. Count each distinct appointment once; missing either required action is affected, missing both is still one affected appointment."
   },
   "appointment_reminders.unaffected": {
     "id": "appointment_reminders.unaffected",
-    "name": "Appointment reminders sent",
-    "definition": "Unaffected members of the same population: Appointment reminders sent.",
-    "unit": "Appointments or reminder events, subject to compatible definitions",
+    "name": "Appointments with all required reminders and confirmation",
+    "definition": "Unaffected members of the same population: Appointments with all required reminders and confirmation.",
+    "unit": "Appointments",
     "types": [
       "COUNT"
     ],
@@ -1393,12 +1393,12 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
       "evidenceClassification"
     ],
     "evidence": "evidence-dependent",
-    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. Count each distinct appointment once; missing either required action is affected, missing both is still one affected appointment."
   },
   "appointment_reminders.affected_rate": {
     "id": "appointment_reminders.affected_rate",
-    "name": "Missed reminder rate",
-    "definition": "Percentage of the compatible total population represented by Missed appointment reminders.",
+    "name": "Affected appointment rate",
+    "definition": "Percentage of the compatible total population represented by Appointments missing reminders or confirmation.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1416,12 +1416,12 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
       "evidenceClassification"
     ],
     "evidence": "evidence-dependent",
-    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. Count each distinct appointment once; missing either required action is affected, missing both is still one affected appointment."
   },
   "appointment_reminders.unaffected_rate": {
     "id": "appointment_reminders.unaffected_rate",
-    "name": "Sent reminder rate",
-    "definition": "Percentage of the compatible total population represented by Appointment reminders sent.",
+    "name": "Unaffected appointment rate",
+    "definition": "Percentage of the compatible total population represented by Appointments with all required reminders and confirmation.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1439,7 +1439,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
       "evidenceClassification"
     ],
     "evidence": "evidence-dependent",
-    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. A complete breakdown requires mutually exclusive and exhaustive classifications."
+    "populationCondition": "Match the counting unit, measurement period and reporting cutoff. Count each distinct appointment once; missing either required action is affected, missing both is still one affected appointment."
   },
   "appointment_confirmations.total": {
     "id": "appointment_confirmations.total",
@@ -8260,23 +8260,11 @@ export const problemQuantityDefinitions = [
     "problemId": "problem-12",
     "prefix": "appointment_reminders",
     "labels": [
-      "Appointments requiring reminders",
-      "Missed appointment reminders",
-      "Appointment reminders sent",
-      "Missed reminder rate",
-      "Sent reminder rate"
-    ],
-    "unit": "Appointments or reminder events, subject to compatible definitions"
-  },
-  {
-    "problemId": "problem-13",
-    "prefix": "appointment_confirmations",
-    "labels": [
-      "Appointments requiring confirmation",
-      "Unconfirmed appointments",
-      "Confirmed appointments",
-      "Unconfirmed appointment rate",
-      "Confirmed appointment rate"
+      "Appointments requiring reminders or confirmation",
+      "Appointments missing reminders or confirmation",
+      "Appointments with all required reminders and confirmation",
+      "Affected appointment rate",
+      "Unaffected appointment rate"
     ],
     "unit": "Appointments"
   },

@@ -21,7 +21,6 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-9":{"fewer-old-leads-reactivated":"reactivation","lost-leads":"direct-sales-leads"},
  "problem-11":{"lost-leads":"leads"},
  "problem-12":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
- "problem-13":{"fewer-appointments-attended":"attendance","unused-appointment-slots":"slots"},
  "problem-14":{"unused-appointment-slots":"slots","fewer-customers-served":"unserved","fewer-appointments-attended":"direct-sales-attendance"},
  "problem-15":{"fewer-appointments-attended":"attendance","less-staff-time-available-for-other-work":"time"},
  "problem-16":{"fewer-customers-served":"unserved","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance"},

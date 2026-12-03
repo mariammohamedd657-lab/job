@@ -104,12 +104,12 @@ test("payment amount uses distinct payments rather than missed reminder events i
 test("attendance loss can be computed from the existing distinct appointment count",()=>{
  const c=configs.find(c=>c.id==="problem-12")!;
  const graph=calculationGraph(c,["negative-operational-fewer-appointments-attended"],[]);
- const raw={affected:"30","step2:negative-operational-fewer-appointments-attended:unique-appointments":"10","op:fewer-appointments-attended:attendance-loss-rate":"20"};
+ const raw={affected:"10","op:fewer-appointments-attended:attendance-loss-rate":"20"};
  const r=solve(c,raw,graph);
  expect(r.errors).toEqual([]);
  expect(r.values["op:fewer-appointments-attended:result"]).toBe(2);
  const reverse=solve(c,{"op:fewer-appointments-attended:result":"2","op:fewer-appointments-attended:attendance-loss-rate":"20"},graph);
- expect(reverse.values["step2:negative-operational-fewer-appointments-attended:unique-appointments"]).toBe(10);
+ expect(reverse.values.affected).toBe(10);
 });
 test("aggregate margin and per-deal profit are calculated without a deal count",()=>{
  const r=solveDealProfit({dealTotalRevenue:"10000",dealMargin:"35"});

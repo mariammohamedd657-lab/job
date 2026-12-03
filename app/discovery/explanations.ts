@@ -168,18 +168,10 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
   },
   "problem-12": {
     "guardian": {
-      "positive-operational-more-appointments-attended": "Buyers who might otherwise forget their appointments receive reminders. They can prepare for their appointments and make time to attend. Fewer buyers miss their appointments because they forget them.",
-      "positive-operational-fewer-unused-appointment-slots": "More buyers remember and attend their appointments. Fewer appointment slots remain empty because buyers forget their bookings.",
-      "positive-financial-increased-revenue-potential": "More appointments take place instead of being missed. More buyers can receive paid services or attend sales appointments that may lead to purchases.",
-      "positive-financial-less-wasted-employee-costs": "The business already pays employees to be available during appointment times. When more buyers attend, employees spend less paid time waiting for buyers who never arrive."
-    }
-  },
-  "problem-13": {
-    "guardian": {
-      "positive-operational-more-appointments-attended": "Buyers can confirm whether they can attend their appointments. Buyers who cannot attend their original appointments can choose another available time. Fewer buyers abandon their appointments completely.",
-      "positive-operational-fewer-unused-appointment-slots": "Buyers can tell the business sooner when they cannot attend. Employees have more time to offer those appointment slots to other buyers instead of discovering empty slots too late.",
-      "positive-financial-increased-revenue-potential": "Buyers who cannot attend their original appointments can attend at another time. Employees can also offer available slots to other buyers. More appointments can result in paid services or sales.",
-      "positive-financial-less-wasted-employee-costs": "Employees can find out sooner when buyers will not attend. If they use the available time to serve other buyers or complete other tasks, less paid employee time goes unused."
+      "positive-operational-more-appointments-attended": "Buyers who might otherwise forget their appointments receive reminders. They can prepare for their appointments and make time to attend. Fewer buyers miss their appointments because they forget them. Buyers can confirm whether they can attend their appointments. Buyers who cannot attend their original appointments can choose another available time. Fewer buyers abandon their appointments completely.",
+      "positive-operational-fewer-unused-appointment-slots": "More buyers remember and attend their appointments. Fewer appointment slots remain empty because buyers forget their bookings. Buyers can tell the business sooner when they cannot attend. Employees have more time to offer those appointment slots to other buyers instead of discovering empty slots too late.",
+      "positive-financial-increased-revenue-potential": "More appointments take place instead of being missed. More buyers can receive paid services or attend sales appointments that may lead to purchases. Buyers who cannot attend their original appointments can attend at another time. Employees can also offer available slots to other buyers. More appointments can result in paid services or sales.",
+      "positive-financial-less-wasted-employee-costs": "The business already pays employees to be available during appointment times. When more buyers attend, employees spend less paid time waiting for buyers who never arrive. Employees can find out sooner when buyers will not attend. If they use the available time to serve other buyers or complete other tasks, less paid employee time goes unused."
     }
   },
   "problem-14": {

@@ -106,7 +106,7 @@ test("checking either impact type confirms its parent and opens the topmost conf
 
 test("merged employee problem is present once and transfers all 11 operational and five financial impacts",async({page})=>{
  await page.goto("/");
- await expect(page.locator(".problem-card")).toHaveCount(23);
+ await expect(page.locator(".problem-card")).toHaveCount(22);
  await expect(page.locator('[data-problem="problem-20"],[data-problem="problem-17"],[data-problem="problem-10"]')).toHaveCount(0);
  const merged=page.locator('[data-problem="problem-28"]');
  await merged.locator(".problem-toggle").click();
@@ -131,6 +131,33 @@ test("merged employee problem is present once and transfers all 11 operational a
  await expect(page.locator(".fin-card")).toHaveCount(4);
  for(const id of ["F3","F11","F7","F5"])await expect(page.locator('[data-financial-impact="'+id+'"]')).toBeVisible();
  await page.locator("#q-problem").click();
- await expect(page.locator('#q-problem-options [role="option"]')).toHaveCount(23);
+ await expect(page.locator('#q-problem-options [role="option"]')).toHaveCount(22);
  await expect(page.locator('#q-problem-options [data-value="problem-20"],#q-problem-options [data-value="problem-17"],#q-problem-options [data-value="problem-10"]')).toHaveCount(0);
 });
+
+ test("merged appointment problem preserves shared impacts and one distinct appointment population",async({page})=>{
+ await page.goto("/");
+ const card=page.locator('[data-problem="problem-12"]');
+ await expect(page.locator('[data-problem="problem-13"]')).toHaveCount(0);
+ await card.getByRole("button",{name:/^Expand/}).click();
+ const op=card.locator(".impact-columns > div").nth(0),fin=card.locator(".impact-columns > div").nth(1);
+ await expect(op.getByRole("checkbox")).toHaveCount(2);
+ await expect(fin.getByRole("checkbox")).toHaveCount(2);
+ await op.getByRole("checkbox",{name:"Fewer appointments attended",exact:true}).check();
+ await op.getByRole("checkbox",{name:"Unused appointment slots",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
+ await fin.getByRole("checkbox",{name:"Higher operating costs",exact:true}).check();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-12");
+ await page.locator("#q-problem").click();
+ await expect(page.locator('#q-problem-options [data-value="problem-13"]')).toHaveCount(0);
+ await expect(page.locator('#q-problem-options [data-value="problem-12"]')).toHaveText(/Missed appointment reminders \/ unconfirmed appointments/);
+ await page.locator('#q-problem-options [data-value="problem-12"]').click();
+ await page.locator('[data-section="Quantity"] input[data-quantity="total"]').fill("100");
+ await page.locator('[data-section="Quantity"] input[data-quantity="affected"]').fill("20");
+ await expect(page.locator('[data-section="Quantity"] input[data-quantity="unaffected"]')).toHaveValue("80");
+ await page.getByRole("button",{name:/^Negative operational impacts/}).click();
+ const attendance=page.locator('[data-impact="negative-operational-fewer-appointments-attended"]');
+ await attendance.locator('input[data-quantity="op:fewer-appointments-attended:attendance-loss-rate"]').fill("25");
+ await expect(attendance.locator('input[data-quantity="op:fewer-appointments-attended:result"]')).toHaveValue("5");
+ });

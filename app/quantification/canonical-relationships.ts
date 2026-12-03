@@ -63,15 +63,9 @@ export const crossPanelIdentitySpecification=[
   ],
   [
     "12",
-    "Missed appointment reminders",
+    "Appointments missing reminders or confirmation",
     "Affected appointments",
-    "Conditional identity; reminder events may differ from appointment counts"
-  ],
-  [
-    "13",
-    "Unconfirmed appointments",
-    "Affected appointments",
-    "Reuse when the same appointments are measured"
+    "Reuse the distinct appointment population; count an appointment missing both only once"
   ],
   [
     "14",
@@ -358,13 +352,7 @@ export const populationRelationshipSpecification=[
   {
     "section": 69,
     "reference": "Scheduled appointments",
-    "related": "Appointments requiring reminders",
-    "condition": "Conditional subset"
-  },
-  {
-    "section": 69,
-    "reference": "Scheduled appointments",
-    "related": "Appointments requiring confirmation",
+    "related": "Appointments requiring reminders or confirmation",
     "condition": "Conditional subset"
   },
   {
@@ -375,25 +363,7 @@ export const populationRelationshipSpecification=[
   },
   {
     "section": 69,
-    "reference": "Appointments requiring reminders",
-    "related": "Appointments requiring confirmation",
-    "condition": "Conditional overlap"
-  },
-  {
-    "section": 69,
-    "reference": "Missed appointment reminders",
-    "related": "Unconfirmed appointments",
-    "condition": "Conditional overlap"
-  },
-  {
-    "section": 69,
-    "reference": "Missed appointment reminders",
-    "related": "Appointment no-shows",
-    "condition": "Attribution or overlap"
-  },
-  {
-    "section": 69,
-    "reference": "Unconfirmed appointments",
+    "reference": "Appointments missing reminders or confirmation",
     "related": "Appointment no-shows",
     "condition": "Attribution or overlap"
   },
@@ -759,28 +729,10 @@ export const problemPairRelationships=[
   {
     "problems": [
       "problem-12",
-      "problem-13"
-    ],
-    "classification": "Conditional overlap",
-    "condition": "The same appointment may lack reminders and confirmation",
-    "active": false
-  },
-  {
-    "problems": [
-      "problem-12",
       "problem-14"
     ],
     "classification": "Attribution or overlap",
-    "condition": "Missed reminders may contribute to no-shows",
-    "active": false
-  },
-  {
-    "problems": [
-      "problem-13",
-      "problem-14"
-    ],
-    "classification": "Attribution or overlap",
-    "condition": "Unconfirmed appointments may become no-shows",
+    "condition": "Missing reminders or confirmation may contribute to no-shows",
     "active": false
   },
   {
@@ -789,16 +741,7 @@ export const problemPairRelationships=[
       "problem-15"
     ],
     "classification": "Conditional overlap",
-    "condition": "Appointments may require reminders and rescheduling",
-    "active": false
-  },
-  {
-    "problems": [
-      "problem-13",
-      "problem-15"
-    ],
-    "classification": "Conditional overlap",
-    "condition": "Confirmation and rescheduling may concern the same appointments",
+    "condition": "Appointments may require reminders or confirmation as well as rescheduling",
     "active": false
   },
   {
@@ -994,7 +937,6 @@ export const conversionPopulationSpecification=[
 export const explicitIdentityAliases={"manual_tasks.total":"tasks.total","overloaded_tasks.total":"tasks.total"} as const;
 export const scopeCompatibilityRequirements=["businessId","populationId","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","evidenceClassification","scenario","attribution"] as const;
 export const legacyPopulationConditions=[
- {problemId:"problem-12",legacyKey:"affected",condition:"Existing attendance calculations use unique affected appointment occurrences. If reminder events rather than distinct appointments are recorded, the separate affected_appointments instance must be used; no automatic equality is authorized."},
  {problemId:"problem-15",legacyKey:"affected",condition:"Existing attendance calculations use unique appointment occurrences requiring rescheduling; separate rescheduling events need their own population."},
  {problemId:"problem-28",legacyKey:"op:missed-payment-reminders:result",condition:"Existing monetary calculations are valid only when the affected quantity counts distinct payments without reminders, not reminder events. A distinct affected payment instance is registered."}
 ] as const;
@@ -1003,7 +945,7 @@ export const legacyPopulationConditions=[
 // A scoped endpoint uses an existing problem and legacy key. A semantic endpoint
 // identifies a measurement type only; it does not establish a specific population.
 export type RelationshipEndpoint={canonicalId:string;problemId?:string;legacyKey?:string};
-const endpointKeys=[["1/total","2/total"],["1/affected","2/affected"],["1/unaffected","2/unaffected"],["1/total","4/total"],["1/total","3/total"],["1/affected","4/affected"],["1/affected","unique_affected_leads"],["3/total","3/op:fewer-appointments-booked:intended-bookings"],["5/total","6/total"],["5/affected","6/affected"],["5/total","7/total"],["6/total","8/total"],["8/total","8/affected"],["9/total","11/total"],["11/affected","9/affected"],["unique_affected_leads","affected_qualified_leads"],["lost_leads","lost_qualified_leads"],["14/total","12/total"],["14/total","13/total"],["14/total","15/total"],["12/total","13/total"],["12/affected","13/affected"],["12/affected","14/affected"],["13/affected","14/affected"],["15/affected","15/op:fewer-appointments-attended:result"],["14/affected","14/op:unused-appointment-slots:result"],["16/total","16/affected"],["16/affected","unused_appointment_slots"],["lost_bookings","lost_attendance"],["lost_attendance","unserved_buyers"],["unused_appointment_slots","unserved_buyers"],["routine_questions.total","18/total"],["routine_questions.total","routine_questions.affected"],["routine_questions.total","19/total"],["19/total","19/affected"],["routine_questions.affected","19/affected"],["routine_questions.affected","18/total"],["manual_tasks.total","28/total"],["manual_tasks.total","manual_tasks.affected"],["28/total","28/affected"],["manual_tasks.affected","28/affected"],["28/affected","28/op:fewer-tasks-completed:result"],["21/total","21/affected"],["21/affected","21/op:fewer-customers-served:result"],["affected_duration","avoidable_time"],["avoidable_time","wasted_paid_staff_hours"],["28/hours","28/target"],["28/step2:staff-shortfall","additional_paid_staff_hours"],["28/op:missed-payment-reminders:total","28/op:missed-payment-reminders:result"],["28/op:missed-payment-reminders:result","28/op:more-unpaid-invoices:affected-invoices"],["28/op:inconsistent-invoice-follow-ups:total","28/op:inconsistent-invoice-follow-ups:result"],["28/op:inconsistent-invoice-follow-ups:result","28/op:inconsistent-invoice-follow-ups:result"],["28/op:more-unpaid-invoices:affected-invoices","28/op:inconsistent-invoice-follow-ups:result"],["affected_invoices","additional_unpaid_invoices"],["additional_unpaid_invoices","invoices_not_paid_on_time"],["additional_unpaid_invoices","confirmed_unrecoverable_invoices"],["28/op:inconsistent-invoice-follow-ups:money-total","original_unpaid_amount"],["original_unpaid_amount","recovered_unpaid_amount"],["original_unpaid_amount","pending_unpaid_amount"],["original_unpaid_amount","unpaid_invoice_money_loss"],["pending_unpaid_amount","estimated_unpaid_invoice_money_loss"],["24/total","24/affected"],["24/affected","24/op:fewer-customer-reviews:result"],["24/op:fewer-customer-reviews:result","24/op:fewer-new-customers:result"],["1/total","25/total"],["1/affected","25/affected"],["25/affected","27/affected"],["26/total","26/affected"],["26/affected","26/op:lost-leads:result"],["27/total","27/affected"]] as const;
+const endpointKeys=[["1/total","2/total"],["1/affected","2/affected"],["1/unaffected","2/unaffected"],["1/total","4/total"],["1/total","3/total"],["1/affected","4/affected"],["1/affected","unique_affected_leads"],["3/total","3/op:fewer-appointments-booked:intended-bookings"],["5/total","6/total"],["5/affected","6/affected"],["5/total","7/total"],["6/total","8/total"],["8/total","8/affected"],["9/total","11/total"],["11/affected","9/affected"],["unique_affected_leads","affected_qualified_leads"],["lost_leads","lost_qualified_leads"],["14/total","12/total"],["14/total","15/total"],["12/affected","14/affected"],["15/affected","15/op:fewer-appointments-attended:result"],["14/affected","14/op:unused-appointment-slots:result"],["16/total","16/affected"],["16/affected","unused_appointment_slots"],["lost_bookings","lost_attendance"],["lost_attendance","unserved_buyers"],["unused_appointment_slots","unserved_buyers"],["routine_questions.total","18/total"],["routine_questions.total","routine_questions.affected"],["routine_questions.total","19/total"],["19/total","19/affected"],["routine_questions.affected","19/affected"],["routine_questions.affected","18/total"],["manual_tasks.total","28/total"],["manual_tasks.total","manual_tasks.affected"],["28/total","28/affected"],["manual_tasks.affected","28/affected"],["28/affected","28/op:fewer-tasks-completed:result"],["21/total","21/affected"],["21/affected","21/op:fewer-customers-served:result"],["affected_duration","avoidable_time"],["avoidable_time","wasted_paid_staff_hours"],["28/hours","28/target"],["28/step2:staff-shortfall","additional_paid_staff_hours"],["28/op:missed-payment-reminders:total","28/op:missed-payment-reminders:result"],["28/op:missed-payment-reminders:result","28/op:more-unpaid-invoices:affected-invoices"],["28/op:inconsistent-invoice-follow-ups:total","28/op:inconsistent-invoice-follow-ups:result"],["28/op:inconsistent-invoice-follow-ups:result","28/op:inconsistent-invoice-follow-ups:result"],["28/op:more-unpaid-invoices:affected-invoices","28/op:inconsistent-invoice-follow-ups:result"],["affected_invoices","additional_unpaid_invoices"],["additional_unpaid_invoices","invoices_not_paid_on_time"],["additional_unpaid_invoices","confirmed_unrecoverable_invoices"],["28/op:inconsistent-invoice-follow-ups:money-total","original_unpaid_amount"],["original_unpaid_amount","recovered_unpaid_amount"],["original_unpaid_amount","pending_unpaid_amount"],["original_unpaid_amount","unpaid_invoice_money_loss"],["pending_unpaid_amount","estimated_unpaid_invoice_money_loss"],["24/total","24/affected"],["24/affected","24/op:fewer-customer-reviews:result"],["24/op:fewer-customer-reviews:result","24/op:fewer-new-customers:result"],["1/total","25/total"],["1/affected","25/affected"],["25/affected","27/affected"],["26/total","26/affected"],["26/affected","26/op:lost-leads:result"],["27/total","27/affected"]] as const;
 export const relationshipEndpointKeys=endpointKeys;
 export function relationshipKinds(condition:string):RelationshipKind[]{
  const s=condition.toLowerCase(),k:RelationshipKind[]=[];

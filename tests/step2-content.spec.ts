@@ -12,7 +12,7 @@ const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,
 expectedConditional[18]=[1,2,3,7,8,9];
 for(let n=1;n<=28;n++)if(supportsDeliveryCost("problem-"+n))expectedConditional[n-1].push(11);
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
-test("Step 2 configuration matches all 23 active financial mappings and preserves the working solver",()=>{
+test("Step 2 configuration matches all 22 active financial mappings and preserves the working solver",()=>{
  let total=0,primary=0,fields=0,routes=0,ops=0;
  const allNames=new Set<string>();
  for(const c of configs){
@@ -36,8 +36,8 @@ test("Step 2 configuration matches all 23 active financial mappings and preserve
   const result=solve(c,{...c.example,"fin:confirmed-revenue":"100","fin:confirmed-profit":"-5"});expect(result.errors).toEqual([]);expect(result.values.total).toBe(100);expect(result.values["fin:confirmed-revenue"]).toBeUndefined();
   for(const panel of existing)for(const route of operationalAlternatives(c,panel.id))expect(route.fields.length).toBeGreaterThan(0);
  }
- expect(total).toBe(166);expect(primary).toBe(47);expect(ops).toBe(67);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
- console.log("STEP2_CONTENT "+JSON.stringify({problems:23,total,primary,conditional:total-primary,ops,fields,routes}));
+ expect(total).toBe(159);expect(primary).toBe(45);expect(ops).toBe(65);expect(allNames.size).toBe(11);expect(shortfallRoute.fields.length).toBe(3);
+ console.log("STEP2_CONTENT "+JSON.stringify({problems:22,total,primary,conditional:total-primary,ops,fields,routes}));
 });
 for(const c of configs)test("Step 2 selected financial content "+c.id,async({page})=>{
  test.setTimeout(90000);

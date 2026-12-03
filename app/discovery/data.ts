@@ -173,21 +173,11 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-12",
-    name: "Missed appointment reminders",
+    name: "Missed appointment reminders / unconfirmed appointments",
     operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["unused-appointment-slots"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-staffing-costs"]],
     solutions: [
       relationship("problem-12", "guardian", "direct", "Direct match."),
-    ],
-    links: [],
-  },
-  {
-    id: "problem-13",
-    name: "Unconfirmed appointments",
-    operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["unused-appointment-slots"]],
-    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-staffing-costs"]],
-    solutions: [
-      relationship("problem-13", "guardian", "direct", "Direct match."),
     ],
     links: [],
   },
@@ -702,7 +692,6 @@ export const problemCategories = [
     "problemIds": [
       "problem-3",
       "problem-12",
-      "problem-13",
       "problem-14",
       "problem-15",
       "problem-16"
