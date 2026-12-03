@@ -218,7 +218,7 @@ test("bounded rates and counts can determine a result without entering an interm
  check(!unique.errors.length&&unique.values.affected===10&&unique.values["op:lost-leads:result"]===3&&unique.values["op:lost-leads:pending"]===2,"Integer count and rate ranges identify the only feasible count");
 });
 
-test("all 24 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
+test("all 23 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
  let cases=0;
  for(const c of configs){
   const zero=solve(c,{total:"0"});
@@ -247,7 +247,7 @@ test("all 24 problems preserve zero quantities and undefined percentages at base
   check(contradiction.errors.length&&contradiction.values.months===3,c.id+" invalid zero denominator");
   cases++;
  }
- console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:24,cases}));
+ console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:23,cases}));
 });
 test("redundant display-rounded figures do not create false contradictions",()=>{
  const c=configs.find(x=>x.id==="problem-6")!;

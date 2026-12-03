@@ -162,16 +162,6 @@ export const problems: Problem[] = [
     previewOutcomes: [{"kind":"operational","agentId":"revival","outcomeId":"operational-1"},{"kind":"operational","agentId":"revival","outcomeId":"operational-2"},{"kind":"operational","agentId":"revival","outcomeId":"operational-3"},{"kind":"financial","agentId":"revival","outcomeId":"financial-1"},{"kind":"financial","agentId":"revival","outcomeId":"financial-2"}],
   },
   {
-    id: "problem-10",
-    name: "Inconsistent follow-up with old leads",
-    operationalImpacts: [negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-leads"]],
-    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-marketing-costs"]],
-    solutions: [
-      relationship("problem-10", "revival", "conditional", "Follow-up must be configured according to the business's requirements."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-11",
     name: "No outbound follow-up with reactivated leads",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
@@ -704,8 +694,7 @@ export const problemCategories = [
       "problem-9",
       "problem-8",
       "problem-11",
-      "problem-7",
-      "problem-10"
+      "problem-7"
     ]
   },
   {

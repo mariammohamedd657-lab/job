@@ -56,18 +56,6 @@ export const crossPanelIdentitySpecification=[
     "Reuse the same affected old lead population"
   ],
   [
-    "10",
-    "Old leads followed up inconsistently",
-    "Affected old leads",
-    "Reuse the same population"
-  ],
-  [
-    "10",
-    "Old leads followed up inconsistently",
-    "Unique affected leads",
-    "Reuse when measured as the same distinct leads"
-  ],
-  [
     "11",
     "Warm old leads not contacted again",
     "Unique affected leads",
@@ -348,18 +336,6 @@ export const populationRelationshipSpecification=[
     "reference": "Old leads requiring calls",
     "related": "Warm old leads requiring further contact",
     "condition": "Conditional subset"
-  },
-  {
-    "section": 68,
-    "reference": "Old leads requiring follow-up",
-    "related": "Warm old leads requiring further contact",
-    "condition": "Conditional subset"
-  },
-  {
-    "section": 68,
-    "reference": "Old leads not called",
-    "related": "Old leads followed up inconsistently",
-    "condition": "Conditional overlap"
   },
   {
     "section": 68,
@@ -774,28 +750,10 @@ export const problemPairRelationships=[
   {
     "problems": [
       "problem-9",
-      "problem-10"
-    ],
-    "classification": "Conditional overlap",
-    "condition": "Old leads may experience both missed calls and inconsistent follow-up",
-    "active": false
-  },
-  {
-    "problems": [
-      "problem-9",
       "problem-11"
     ],
     "classification": "Conditional subset or overlap",
     "condition": "Warm old leads may form part of the old-lead population",
-    "active": false
-  },
-  {
-    "problems": [
-      "problem-10",
-      "problem-11"
-    ],
-    "classification": "Conditional subset or overlap",
-    "condition": "Warm old lead contact may form part of old-lead follow-up",
     "active": false
   },
   {
@@ -1045,7 +1003,7 @@ export const legacyPopulationConditions=[
 // A scoped endpoint uses an existing problem and legacy key. A semantic endpoint
 // identifies a measurement type only; it does not establish a specific population.
 export type RelationshipEndpoint={canonicalId:string;problemId?:string;legacyKey?:string};
-const endpointKeys=[["1/total","2/total"],["1/affected","2/affected"],["1/unaffected","2/unaffected"],["1/total","4/total"],["1/total","3/total"],["1/affected","4/affected"],["1/affected","unique_affected_leads"],["3/total","3/op:fewer-appointments-booked:intended-bookings"],["5/total","6/total"],["5/affected","6/affected"],["5/total","7/total"],["6/total","8/total"],["8/total","8/affected"],["9/total","11/total"],["10/total","11/total"],["9/affected","10/affected"],["11/affected","9/affected"],["unique_affected_leads","affected_qualified_leads"],["lost_leads","lost_qualified_leads"],["14/total","12/total"],["14/total","13/total"],["14/total","15/total"],["12/total","13/total"],["12/affected","13/affected"],["12/affected","14/affected"],["13/affected","14/affected"],["15/affected","15/op:fewer-appointments-attended:result"],["14/affected","14/op:unused-appointment-slots:result"],["16/total","16/affected"],["16/affected","unused_appointment_slots"],["lost_bookings","lost_attendance"],["lost_attendance","unserved_buyers"],["unused_appointment_slots","unserved_buyers"],["routine_questions.total","18/total"],["routine_questions.total","routine_questions.affected"],["routine_questions.total","19/total"],["19/total","19/affected"],["routine_questions.affected","19/affected"],["routine_questions.affected","18/total"],["manual_tasks.total","28/total"],["manual_tasks.total","manual_tasks.affected"],["28/total","28/affected"],["manual_tasks.affected","28/affected"],["28/affected","28/op:fewer-tasks-completed:result"],["21/total","21/affected"],["21/affected","21/op:fewer-customers-served:result"],["affected_duration","avoidable_time"],["avoidable_time","wasted_paid_staff_hours"],["28/hours","28/target"],["28/step2:staff-shortfall","additional_paid_staff_hours"],["28/op:missed-payment-reminders:total","28/op:missed-payment-reminders:result"],["28/op:missed-payment-reminders:result","28/op:more-unpaid-invoices:affected-invoices"],["28/op:inconsistent-invoice-follow-ups:total","28/op:inconsistent-invoice-follow-ups:result"],["28/op:inconsistent-invoice-follow-ups:result","28/op:inconsistent-invoice-follow-ups:result"],["28/op:more-unpaid-invoices:affected-invoices","28/op:inconsistent-invoice-follow-ups:result"],["affected_invoices","additional_unpaid_invoices"],["additional_unpaid_invoices","invoices_not_paid_on_time"],["additional_unpaid_invoices","confirmed_unrecoverable_invoices"],["28/op:inconsistent-invoice-follow-ups:money-total","original_unpaid_amount"],["original_unpaid_amount","recovered_unpaid_amount"],["original_unpaid_amount","pending_unpaid_amount"],["original_unpaid_amount","unpaid_invoice_money_loss"],["pending_unpaid_amount","estimated_unpaid_invoice_money_loss"],["24/total","24/affected"],["24/affected","24/op:fewer-customer-reviews:result"],["24/op:fewer-customer-reviews:result","24/op:fewer-new-customers:result"],["1/total","25/total"],["1/affected","25/affected"],["25/affected","27/affected"],["26/total","26/affected"],["26/affected","26/op:lost-leads:result"],["27/total","27/affected"]] as const;
+const endpointKeys=[["1/total","2/total"],["1/affected","2/affected"],["1/unaffected","2/unaffected"],["1/total","4/total"],["1/total","3/total"],["1/affected","4/affected"],["1/affected","unique_affected_leads"],["3/total","3/op:fewer-appointments-booked:intended-bookings"],["5/total","6/total"],["5/affected","6/affected"],["5/total","7/total"],["6/total","8/total"],["8/total","8/affected"],["9/total","11/total"],["11/affected","9/affected"],["unique_affected_leads","affected_qualified_leads"],["lost_leads","lost_qualified_leads"],["14/total","12/total"],["14/total","13/total"],["14/total","15/total"],["12/total","13/total"],["12/affected","13/affected"],["12/affected","14/affected"],["13/affected","14/affected"],["15/affected","15/op:fewer-appointments-attended:result"],["14/affected","14/op:unused-appointment-slots:result"],["16/total","16/affected"],["16/affected","unused_appointment_slots"],["lost_bookings","lost_attendance"],["lost_attendance","unserved_buyers"],["unused_appointment_slots","unserved_buyers"],["routine_questions.total","18/total"],["routine_questions.total","routine_questions.affected"],["routine_questions.total","19/total"],["19/total","19/affected"],["routine_questions.affected","19/affected"],["routine_questions.affected","18/total"],["manual_tasks.total","28/total"],["manual_tasks.total","manual_tasks.affected"],["28/total","28/affected"],["manual_tasks.affected","28/affected"],["28/affected","28/op:fewer-tasks-completed:result"],["21/total","21/affected"],["21/affected","21/op:fewer-customers-served:result"],["affected_duration","avoidable_time"],["avoidable_time","wasted_paid_staff_hours"],["28/hours","28/target"],["28/step2:staff-shortfall","additional_paid_staff_hours"],["28/op:missed-payment-reminders:total","28/op:missed-payment-reminders:result"],["28/op:missed-payment-reminders:result","28/op:more-unpaid-invoices:affected-invoices"],["28/op:inconsistent-invoice-follow-ups:total","28/op:inconsistent-invoice-follow-ups:result"],["28/op:inconsistent-invoice-follow-ups:result","28/op:inconsistent-invoice-follow-ups:result"],["28/op:more-unpaid-invoices:affected-invoices","28/op:inconsistent-invoice-follow-ups:result"],["affected_invoices","additional_unpaid_invoices"],["additional_unpaid_invoices","invoices_not_paid_on_time"],["additional_unpaid_invoices","confirmed_unrecoverable_invoices"],["28/op:inconsistent-invoice-follow-ups:money-total","original_unpaid_amount"],["original_unpaid_amount","recovered_unpaid_amount"],["original_unpaid_amount","pending_unpaid_amount"],["original_unpaid_amount","unpaid_invoice_money_loss"],["pending_unpaid_amount","estimated_unpaid_invoice_money_loss"],["24/total","24/affected"],["24/affected","24/op:fewer-customer-reviews:result"],["24/op:fewer-customer-reviews:result","24/op:fewer-new-customers:result"],["1/total","25/total"],["1/affected","25/affected"],["25/affected","27/affected"],["26/total","26/affected"],["26/affected","26/op:lost-leads:result"],["27/total","27/affected"]] as const;
 export const relationshipEndpointKeys=endpointKeys;
 export function relationshipKinds(condition:string):RelationshipKind[]{
  const s=condition.toLowerCase(),k:RelationshipKind[]=[];

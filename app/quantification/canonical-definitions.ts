@@ -8245,18 +8245,6 @@ export const problemQuantityDefinitions = [
     "unit": "Leads"
   },
   {
-    "problemId": "problem-10",
-    "prefix": "old_lead_followups",
-    "labels": [
-      "Old leads requiring follow-up",
-      "Old leads followed up inconsistently",
-      "Old leads followed up regularly",
-      "Inconsistent follow-up rate",
-      "Regular follow-up rate"
-    ],
-    "unit": "Leads"
-  },
-  {
     "problemId": "problem-11",
     "prefix": "warm_old_lead_contacts",
     "labels": [

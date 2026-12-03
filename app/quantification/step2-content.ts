@@ -167,7 +167,6 @@ export const baseScopeNotes:Record<string,string>={
  "problem-4":"Urgent calls, unique buyers and lost existing buyers are distinct populations.",
  "problem-5":"Recorded-duration units are not necessarily affected leads.",
  "problem-7":"Not every late qualification would have become a qualified lead.",
- "problem-10":"Lost leads and potential reactivations lost may overlap.",
  "problem-12":"Reminder events may differ from unique affected appointments. The existing attendance route requires matching populations.",
  "problem-14":"Restrict the population to completed appointments; exclude or account for canceled, rescheduled and future appointments.",
  "problem-15":"Rescheduling events and affected appointments must refer to compatible populations.",

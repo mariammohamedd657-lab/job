@@ -145,14 +145,6 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-financial-lower-marketing-costs": "More old leads can become buyers. If those buyers reduce the number of new leads the business needs to acquire, the business can spend less money on marketing."
     }
   },
-  "problem-10": {
-    "revival": {
-      "positive-operational-more-old-leads-reactivated": "Old leads receive more regular calls. Leads who become interested again between calls are less likely to remain unnoticed. They can return to the buying process when they are ready.",
-      "positive-operational-fewer-lost-leads": "Old leads who show interest receive further contact instead of waiting long periods between calls. Fewer of those leads lose interest again before they can purchase.",
-      "positive-financial-increased-revenue-potential": "Old leads who become ready to buy are less likely to be overlooked between calls. More of those leads can become paying buyers.",
-      "positive-financial-lower-marketing-costs": "More existing leads can become buyers instead of being lost through inconsistent follow-up. If those buyers reduce the need to acquire new leads, the business can spend less money on marketing."
-    }
-  },
   "problem-11": {
     "revival": {
       "positive-operational-fewer-lost-leads": "Old leads who have already become interested again receive further calls. They can ask questions and continue toward purchase instead of losing interest because nobody contacts them again.",

@@ -18,7 +18,6 @@ const specs: Record<string, Spec> = {
   "problem-7": {total:"Leads requiring qualification",affected:"Late lead qualifications",unaffected:"Timely lead qualifications",rate:"Late qualification rate",time:"recorded",actual:"Average qualification time",actualKey:"averageMinutes",compareUnit:"min"},
   "problem-8": {total:"Warm leads requiring contact",affected:"Warm leads not contacted",unaffected:"Warm leads contacted",rate:"Uncontacted warm lead rate"},
   "problem-9": {total:"Old leads requiring calls",affected:"Old leads not called",unaffected:"Old leads called",rate:"Uncalled old lead rate"},
-  "problem-10": {total:"Old leads requiring follow-up",affected:"Old leads followed up inconsistently",unaffected:"Old leads followed up regularly",rate:"Inconsistent follow-up rate"},
   "problem-11": {total:"Warm old leads requiring further contact",affected:"Warm old leads not contacted again",unaffected:"Warm old leads contacted again",rate:"Uncontacted warm old lead rate"},
   "problem-12": {total:"Appointments requiring reminders",affected:"Missed appointment reminders",unaffected:"Appointment reminders sent",rate:"Missed reminder rate"},
   "problem-13": {total:"Appointments requiring confirmation",affected:"Unconfirmed appointments",unaffected:"Confirmed appointments",rate:"Unconfirmed appointment rate"},
