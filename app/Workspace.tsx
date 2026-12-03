@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import {selectedFinancialOutcomes} from "./quantification/impact-selection";
+import {selectedFinancialOutcomesForProblem} from "./quantification/impact-selection";
+import {problems} from "./discovery/data";
 import Discovery from "./discovery/Discovery";
 import Quantification, { QuantIcon } from "./quantification/Quantification";
 export default function Workspace({children}:{children:ReactNode}){
@@ -14,5 +15,5 @@ export default function Workspace({children}:{children:ReactNode}){
  const selectFinancial=(id:string,impactId:string,checked:boolean)=>setFinancialSelections(old=>({...old,[id]:checked?[...new Set([...(old[id]??[]),impactId])]:(old[id]??[]).filter(i=>i!==impactId)}));
  const confirmProblem=(id:string,confirmed:boolean)=>setConfirmedProblems(old=>({...old,[id]:confirmed}));
  // Both workspaces stay mounted in the persistent root layout.
- return <div className={quant?"workspace-quantification":undefined}><nav className="workspace-nav" aria-label="Main navigation"><span>Precision Talks</span><div><Link href="/" aria-current={!quant?"page":undefined}>Discovery</Link><Link href="/quantification" aria-current={quant?"page":undefined}><QuantIcon name="calculator"/>Quantification</Link></div></nav><div hidden={quant}><Discovery onProblemConfirmation={confirmProblem} onOperationalSelection={selectOperational} onFinancialSelection={selectFinancial}/></div><div hidden={!quant}><Quantification confirmedProblems={confirmedProblems} operationalSelections={operationalSelections} financialSelections={Object.fromEntries(Object.entries(financialSelections).map(([id,ids])=>[id,selectedFinancialOutcomes(ids)]))}/></div>{children}</div>;
+ return <div className={quant?"workspace-quantification":undefined}><nav className="workspace-nav" aria-label="Main navigation"><span>Precision Talks</span><div><Link href="/" aria-current={!quant?"page":undefined}>Discovery</Link><Link href="/quantification" aria-current={quant?"page":undefined}><QuantIcon name="calculator"/>Quantification</Link></div></nav><div hidden={quant}><Discovery onProblemConfirmation={confirmProblem} onOperationalSelection={selectOperational} onFinancialSelection={selectFinancial}/></div><div hidden={!quant}><Quantification confirmedProblems={confirmedProblems} operationalSelections={operationalSelections} financialSelections={Object.fromEntries(problems.map(problem=>[problem.id,selectedFinancialOutcomesForProblem(problem,financialSelections[problem.id]??[])]))}/></div>{children}</div>;
 }

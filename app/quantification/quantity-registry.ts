@@ -27,6 +27,7 @@ export function registryFor(problemId:string):ProblemRegistry{
  };
  const target=(outcome:string,r:ContentRoute,primary:string,path:string):string|undefined=>{
   const id=r.id;
+  if(outcome==="F3"&&(id==="wasted-cost-context"||path.split("/").includes("wasted-cost-context"))){outcome="F4";primary="fin:wasted";}
   if(id==="historical-rate")return "fin:conversion:"+path.split("/").at(-1);
   if(id==="affected-invoice-context"||id==="conversions"||id==="revenue")return id==="revenue"?"fin:potential-revenue":id==="conversions"?"fin:potential-buyers":undefined;
   if(outcome==="F1")return id==="purchase-average"?"fin:average-revenue-purchase":primary;

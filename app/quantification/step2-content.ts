@@ -81,6 +81,11 @@ export function financialContent(config:Config):ContentOutcome[]{
  route("staff","Wasted staffing costs",[wastedHours,avgStaff,ws],"Wasted staffing costs = Wasted paid staff hours × Average staffing cost per hour.",undefined,staffRoutes),
  route("other","Wasted other operating costs",[f("wasted-resources","Wasted resources","Units"),f("average-wasted-resource","Average cost per wasted resource","$/Unit"),wo],"Wasted other operating costs = Wasted resources × Average cost per wasted resource.")
  ])],"Wasted costs are not automatically additional costs.");
+ // Preserve the old wasted-cost calculation as optional context, not a second
+ // selected financial impact or an amount automatically added to higher costs.
+ if(p.financialImpacts.some(i=>i.id==="negative-financial-wasted-marketing-spend"||i.id==="negative-financial-wasted-staffing-costs")){
+  outcomes[3].routes.push(route("wasted-cost-context","Wasted costs (optional)",[wasted],outcomes[4].reference,"Wasted expenditure is not automatically additional expenditure. Do not add it to higher operating costs or treat it as guaranteed savings.",outcomes[4].routes));
+ }
  const invoiceSource=source("invoices");
  const invoiceContext=invoiceSource?[route("affected-invoice-context","Additional unpaid invoices",[invoiceSource],"The operational count provides context. An applicable unpaid monetary balance or average is separately required.","Additional unpaid invoices are not automatically confirmed unrecoverable invoices.")]:[];
  const due=f("payments-due","Cash due"),timely=f("timely-payments","Cash collected on time"),delayed=f("delayed","Cash collected late or lost");

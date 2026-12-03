@@ -43,8 +43,8 @@ export default function FinancialImpacts({problemId,outcomes,discoverySelections
  const [filters,setFilters]=useState<Record<string,"All"|"Confirmed"|"Estimated">>({});
  const [collapsed,setCollapsed]=useState<Record<string,boolean>>({});
  const filter=filters[problemId]??"All";
- const selected=new Set(discoverySelections[problemId]??[]);
- const visible=outcomes.filter(outcome=>selected.has(outcome.id)&&(filter==="All"||outcome.kind===filter));
+ const selected=[...new Set(discoverySelections[problemId]??[])];
+ const visible=selected.flatMap(id=>outcomes.filter(outcome=>outcome.id===id&&(filter==="All"||outcome.kind===filter)));
  return <div className="fin-impact-content"><div className="fin-filter" role="group" aria-label="Financial impact filter">{(["All","Confirmed","Estimated"] as const).map(kind=><button type="button" key={kind} aria-pressed={filter===kind} onClick={()=>setFilters(old=>({...old,[problemId]:kind}))}>{kind}</button>)}</div>
  <div className="op-impact-panels">{visible.map(outcome=>{
   const key=problemId+":"+outcome.id,open=!collapsed[key];

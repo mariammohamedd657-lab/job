@@ -1,9 +1,9 @@
 import {test,expect,type Page} from "@playwright/test";
 import {problems} from "../app/discovery/data";
-import {displayFinancialImpacts,displayedFinancialSelectionIds} from "../app/discovery/cost-impacts";
+import {displayFinancialImpacts,displayedFinancialSelectionIds,financialImpactSelectionIds} from "../app/discovery/cost-impacts";
 import {configs} from "../app/quantification/config";
 import {financialContent} from "../app/quantification/step2-content";
-import {discoveryFinancialOutcome,selectedFinancialOutcomes} from "../app/quantification/impact-selection";
+import {discoveryFinancialOutcome,selectedFinancialOutcomes,selectedFinancialOutcomesForProblem} from "../app/quantification/impact-selection";
 const choose=async(page:Page,id:string)=>{await page.locator("#q-problem").click();await page.locator('#q-problem-options [data-value="'+id+'"]').click();};
 test("every Discovery financial impact maps to an applicable existing card",()=>{
  for(const p of problems){
@@ -24,9 +24,10 @@ for(const p of problems)test(p.id+" Discovery selects and deselects both impact 
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  await expect(page.locator(".op-impact-card[data-impact]")).toHaveCount(p.operationalImpacts.length);
  for(const impact of p.operationalImpacts)await expect(page.locator('[data-impact="'+impact.id+'"]')).toBeVisible();
- const expected=selectedFinancialOutcomes(displayedFinancialSelectionIds(p));
+ const expected=selectedFinancialOutcomesForProblem(p,displayedFinancialSelectionIds(p));
  for(const id of expected)await expect(page.locator('[data-financial-impact="'+id+'"] .op-result-tick')).toBeVisible();
  await expect(page.locator(".fin-card")).toHaveCount(expected.length);
+ expect(await page.locator(".fin-card").evaluateAll(cards=>cards.map(card=>card.getAttribute("data-financial-impact")))).toEqual(expected);
  await expect(page.locator(".fin-impact-content input[type=checkbox]")).toHaveCount(0);
  await page.getByRole("link",{name:"Discovery"}).click();
  for(const impact of p.operationalImpacts)await op.getByRole("checkbox",{name:impact.label,exact:true}).uncheck();
@@ -39,4 +40,35 @@ test("multiple Discovery financial impacts sharing one card do not prematurely d
  expect(selectedFinancialOutcomes(["negative-financial-higher-cost-per-customer","negative-financial-higher-marketing-costs"])).toEqual(["F3"]);
  expect(selectedFinancialOutcomes(["negative-financial-higher-cost-per-customer"])).toEqual(["F3"]);
  expect(selectedFinancialOutcomes([])).toEqual([]);
+});
+
+test("every combination of visible financial selections maps exactly to the corresponding cards",()=>{
+ const expected:Record<string,string>={"Lost revenue":"F7","Higher operating costs":"F3","Higher delivery costs per close":"F11","Cash collected late":"F5","Cash lost":"F5"};
+ for(const problem of problems){
+  const impacts=displayFinancialImpacts(problem),outcomes=financialContent(configs.find(c=>c.id===problem.id)!);
+  for(let mask=0;mask<(1<<impacts.length);mask++){
+   const checked=impacts.filter((_,i)=>Boolean(mask&(1<<i)));
+   const ids=checked.flatMap(i=>financialImpactSelectionIds(problem,i.id));
+   const cards=[...new Set(checked.map(i=>expected[i.label]))];
+   expect(cards.every(Boolean),problem.id).toBe(true);
+   expect(selectedFinancialOutcomesForProblem(problem,ids),problem.id).toEqual(cards);
+   expect(cards.every(id=>outcomes.some(o=>o.id===id)),problem.id).toBe(true);
+   expect(new Set(selectedFinancialOutcomes(ids)),problem.id).toEqual(new Set(cards));
+  }
+ }
+});
+test("consolidated operating costs show one card and retain optional wasted-cost calculations",async({page})=>{
+ await page.goto("/");
+ const p=page.locator('[data-problem="problem-1"]');await p.locator(".problem-toggle").click();
+ const check=p.getByRole("checkbox",{name:"Higher operating costs",exact:true});
+ await check.check();await page.getByRole("link",{name:"Quantification"}).click();await choose(page,"problem-1");
+ await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ const card=page.locator('[data-financial-impact="F3"]');
+ await expect(page.locator(".fin-card")).toHaveCount(1);
+ await expect(card.locator(".fin-card-toggle")).toHaveText("Higher operating costs");
+ await expect(page.locator('[data-financial-impact="F4"]')).toHaveCount(0);
+ await card.getByRole("button",{name:"Wasted costs (optional)",exact:true}).click();
+ await expect(card.getByLabel("Wasted costs",{exact:true})).toBeEditable();
+ await page.getByRole("link",{name:"Discovery"}).click();await check.uncheck();
+ await page.getByRole("link",{name:"Quantification"}).click();await expect(page.locator(".fin-card")).toHaveCount(0);
 });
