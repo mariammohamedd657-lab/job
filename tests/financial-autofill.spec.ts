@@ -45,7 +45,7 @@ for(const c of configs)test(c.id+" financial minimum inputs",()=>{
  }
 });
 test("potential revenue is calculated in the selected editable website field",async({page})=>{
- await page.goto("/");const p=page.locator('[data-problem="problem-1"]');await p.locator(".problem-toggle").click();await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ await page.goto("/");const p=page.locator('[data-problem="problem-1"]');await p.locator(".problem-toggle").click();await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const card=page.locator('[data-financial-impact="F7"]');
  const field=(k:string)=>card.locator('input[data-quantity="fin:'+k+'"]').first();
  await field("average-revenue-buyer").fill("500");await field("potential-buyers").fill("20");await expect(field("potential-revenue")).toHaveValue("10000");

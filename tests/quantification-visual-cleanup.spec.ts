@@ -4,7 +4,7 @@ test("requested Quantification visual cleanup retains existing controls",async({
  const problem=page.locator('[data-problem="problem-1"]');
  await problem.locator(".problem-toggle").click();
  await problem.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
- await problem.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await problem.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();
  await expect(page.locator("#q-problem")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Business problem quantification"})).toHaveCount(0);
@@ -36,7 +36,7 @@ test("requested Quantification visual cleanup retains existing controls",async({
 
 test("financial geometry matches operational geometry and the whole header toggles",async({page})=>{
  await page.goto("/");const p=page.locator('[data-problem="problem-1"]');await p.locator(".problem-toggle").click();
- await p.getByRole("checkbox",{name:"Lost leads",exact:true}).check();await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await p.getByRole("checkbox",{name:"Lost leads",exact:true}).check();await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("button",{name:/^Negative operational impacts/}).click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const op=page.locator('[data-impact="negative-operational-lost-leads"]'),fin=page.locator('[data-financial-impact="F7"]');
  for(const selector of [".op-impact-toggle",".op-result-tick .q-icon",".q-field input",".op-result",".op-result-row strong"]){

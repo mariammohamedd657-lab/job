@@ -73,7 +73,7 @@ test("browser: identical historical buyer amounts transfer in both directions",a
  await page.goto("/");
  const problem=page.locator('[data-problem="problem-1"]');
  await problem.locator(".problem-toggle").click();
- await problem.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await problem.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();
  await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const historical=page.locator('[data-financial-impact="F7"] input[data-quantity="fin:average-revenue-buyer"]').first();

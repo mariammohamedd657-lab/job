@@ -19,7 +19,7 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
   register(difference,"Signed cost difference","$");signedKeys.push(difference);
   sum(actual,[comparable,difference],"Actual costs = comparable costs + signed difference");
   positiveParts.push({difference,result});
-  add({keys:[result,difference],label:"Higher costs = max(0, signed cost difference)",derive:(v,key)=>key===result?Math.max(0,v[difference]):v[result]>0?v[result]:undefined,valid:v=>close(v[result],Math.max(0,v[difference]))});
+  add({keys:[result,difference],label:(result==="fin:delivery-higher-per-close"?"Higher delivery costs per close":"Higher operating costs")+" = max(0, signed cost difference)",derive:(v,key)=>key===result?Math.max(0,v[difference]):v[result]>0?v[result]:undefined,valid:v=>close(v[result],Math.max(0,v[difference]))});
  };
  for(const field of content){
   const ref=fieldReference(config.id,field);
@@ -67,7 +67,7 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
  // F7/F8: applicable conversions feed one buyer outcome; never sum routes.
  const buyers=k("potential-buyers"),rev=k("potential-revenue"),avg=k("average-revenue-buyer"),count=k("total-buyers"),revenue=k("buyer-scope-revenue"),profit=k("potential-profit"),cost=k("estimated-avoided"),margin=k("potential-margin"),perProfit=k("average-profit-buyer"),perCost=k("average-avoided-buyer"),totalProfit=k("buyer-total-profit"),variable=k("buyer-variable-costs");
  if(has("F7")){
-  prod(rev,buyers,avg,1,"Potential revenue = estimated lost buyers × average revenue per buyer");prod(revenue,count,avg,1,"Relevant revenue = relevant buyers × average revenue");
+  prod(rev,buyers,avg,1,"Lost revenue = estimated lost buyers × average revenue per buyer");prod(revenue,count,avg,1,"Relevant revenue = relevant buyers × average revenue");
   walk(outcomes.find(o=>o.id==="F7")!.routes,route=>{
    const src=route.fields.find(f=>f.shared==="operational"||f.shared==="problem"),rate=route.fields.find(f=>f.key.startsWith("fin:conversion:"));
    if(src&&rate){prod(buyers,src.key,rate.key,.01,"Potential buyers = relevant lost opportunities × conversion rate");const h=rate.key.replace("fin:conversion:","fin:historical:");prod(h+":converted",h+":eligible",rate.key,.01,"Applicable conversion rate from eligible reference population");}
@@ -76,6 +76,6 @@ export function financialEquations(config:Config,base:AdditionalEquations):Addit
    // A new-buyer context field is not an unconditional identity with all potential buyers.
   });
  }
- if(has("F8")){sum(rev,[profit,cost],"Potential revenue = potential contribution profit + avoided costs");prod(profit,rev,margin,.01,"Potential contribution profit = potential revenue × margin");prod(profit,buyers,perProfit,1,"Potential contribution profit = lost buyers × average profit");prod(cost,buyers,perCost,1,"Estimated avoided costs = lost buyers × average avoided cost");sum(avg,[perProfit,perCost],"Applicable average revenue = average profit + avoided variable cost");sum(revenue,[totalProfit,variable],"Relevant revenue = contribution profit + variable costs");prod(totalProfit,revenue,margin,.01,"Applicable contribution margin");prod(totalProfit,count,perProfit,1,"Applicable contribution profit per buyer");prod(perProfit,avg,margin,.01,"Applicable average contribution profit = average revenue × applicable contribution margin");prod(variable,count,perCost,1,"Relevant variable costs = relevant buyers × applicable average variable cost");}
+ if(has("F8")){sum(rev,[profit,cost],"Lost revenue = potential contribution profit + avoided costs");prod(profit,rev,margin,.01,"Potential contribution profit = potential revenue × margin");prod(profit,buyers,perProfit,1,"Potential contribution profit = lost buyers × average profit");prod(cost,buyers,perCost,1,"Estimated avoided costs = lost buyers × average avoided cost");sum(avg,[perProfit,perCost],"Applicable average revenue = average profit + avoided variable cost");sum(revenue,[totalProfit,variable],"Relevant revenue = contribution profit + variable costs");prod(totalProfit,revenue,margin,.01,"Applicable contribution margin");prod(totalProfit,count,perProfit,1,"Applicable contribution profit per buyer");prod(perProfit,avg,margin,.01,"Applicable average contribution profit = average revenue × applicable contribution margin");prod(variable,count,perCost,1,"Relevant variable costs = relevant buyers × applicable average variable cost");}
  return {...base,fields,relations:[...base.relations,...relations],signedKeys:[...(base.signedKeys??[]),...signedKeys],integerKeys:[...(base.integerKeys??[]),...actualIntegerKeys],actualIntegerKeys,estimatedKeys:[...(base.estimatedKeys??[]),...estimatedKeys],unboundedRateKeys:[...(base.unboundedRateKeys??[]),...unboundedRateKeys],positiveParts,inferZeros:(values)=>[...(base.inferZeros?.(values)??[]),...zeroProducts.flatMap(({output,factors}):ZeroInference[]=>{const zero=factors.find(key=>values[key]===0);return zero?[{target:output,dependencies:[zero],label:"A known product factor is zero"}]:[];})]};
 }

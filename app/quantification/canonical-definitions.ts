@@ -5100,7 +5100,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "lost_potential_revenue": {
     "id": "lost_potential_revenue",
-    "name": "Lost potential revenue",
+    "name": "Lost revenue",
     "definition": "Expected revenue forgone",
     "unit": "Currency",
     "types": [
@@ -5663,7 +5663,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "higher_costs": {
     "id": "higher_costs",
-    "name": "Higher costs",
+    "name": "Higher operating costs",
     "definition": "Positive attributable increase in applicable expenditure.",
     "unit": "Currency",
     "types": [
@@ -6390,7 +6390,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   "wasted_costs": {
     "id": "wasted_costs",
     "name": "Wasted costs",
-    "definition": "Expenditure that was actually wasted for the defined scope; may overlap higher costs.",
+    "definition": "Expenditure that was actually wasted for the defined scope; may overlap higher operating costs.",
     "unit": "Currency",
     "types": [
       "MONEY"
@@ -7143,7 +7143,7 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "estimated_higher_costs": {
     "id": "estimated_higher_costs",
-    "name": "Estimated higher costs",
+    "name": "Estimated higher operating costs",
     "definition": "Estimated version of Positive attributable increase in applicable expenditure.",
     "unit": "Currency",
     "types": [

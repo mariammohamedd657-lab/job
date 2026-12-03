@@ -6,7 +6,7 @@ import {problems} from "../app/discovery/data";
 import {displayFinancialImpacts,displayedFinancialSelectionIds,supportsDeliveryCost} from "../app/discovery/cost-impacts";
 import {solve} from "../app/quantification/solver";
 import {selectedFinancialOutcomes} from "../app/quantification/impact-selection";
-const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher costs","Wasted costs","Cash collected late","Cash lost","Lost potential revenue","Lost potential contribution profit","Estimated higher costs","Estimated money lost from unpaid invoices","Higher delivery costs per close"];
+const expectedNames=["Confirmed revenue loss","Confirmed contribution profit loss","Higher operating costs","Wasted costs","Cash collected late","Cash lost","Lost revenue","Lost potential contribution profit","Estimated higher operating costs","Estimated money lost from unpaid invoices","Higher delivery costs per close"];
 const expectedPrimary=[[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[7,8],[4,7,8],[4,7,8],[4,7,8],[4],[7,8],[4],[3,4,9],[7,8],[5,6,10],[5,6,10],[7,8],[],[7,8],[],[3,5,6,9,10]];
 const expectedConditional=[[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,4,9],[1,2,3,9],[1,2,3,9],[1,2,3,9],[1,2,3,7,8,9],[1,2,3,4,9],[3,9],[1,2,7,8],[1,2,3,4,9],[3,4,9],[3,4,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,3,4,9],[1,2,3,4,7,8,9],[1,2,4,7,8]];
 for(let n=1;n<=28;n++)if(supportsDeliveryCost("problem-"+n))expectedConditional[n-1].push(11);
@@ -65,14 +65,14 @@ for(const c of configs)test("Step 2 selected financial content "+c.id,async({pag
 });
 test("financial figures survive Discovery deselection and problem navigation",async({page})=>{
  await page.goto("/");
- for(const id of ["problem-1","problem-2"]){const p=page.locator('[data-problem="'+id+'"]');await p.locator(".problem-toggle").click();await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();}
+ for(const id of ["problem-1","problem-2"]){const p=page.locator('[data-problem="'+id+'"]');await p.locator(".problem-toggle").click();await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();}
  await page.getByRole("link",{name:"Quantification"}).click();await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
  const field=page.locator('[data-financial-impact="F7"] input[data-quantity="fin:potential-revenue"]').first();
  await field.fill("1000");await choose(page,"problem-2");await expect(field).toHaveValue("");await choose(page,"problem-1");await expect(field).toHaveValue("1000");
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
- const p=page.locator('[data-problem="problem-1"]');await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).uncheck();
+ const p=page.locator('[data-problem="problem-1"]');await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).uncheck();
  await page.getByRole("link",{name:"Quantification"}).click();await expect(field).toHaveCount(0);
- await page.getByRole("link",{name:"Discovery",exact:true}).click();await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();await page.getByRole("link",{name:"Quantification"}).click();await expect(field).toHaveValue("1000");
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();await page.getByRole("link",{name:"Quantification"}).click();await expect(field).toHaveValue("1000");
 });
 test("supplemental operational routes and staff shortfall appear in the actual application",async({page})=>{
  test.setTimeout(120000);
@@ -128,7 +128,7 @@ test("existing operational calculation is available inside a financial alternati
  const p=page.locator('[data-problem="problem-6"]');
  await p.getByRole("button",{name:/^Expand/}).click();
  await p.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
- await p.getByRole("checkbox",{name:"Lost potential revenue",exact:true}).check();
+ await p.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
  await page.getByRole("link",{name:"Quantification"}).click();await choose(page,"problem-6");
  await page.locator('[data-section="Quantity"] input[data-quantity="affected"]').fill("20");
  await page.locator(".op-panel > button").click();
