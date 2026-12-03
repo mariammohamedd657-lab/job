@@ -9,7 +9,7 @@ import { positiveOutcomes, negativeToPositive, solutionOutcomeIds } from "../app
 import { salesStageImpactRelationships } from "../app/discovery/sales-stage-impacts";
 const fiveSalesLabels = ["Lost leads","Lost qualified leads","Fewer appointments booked","Fewer appointments attended","Fewer closes"];
 const addedLabelsByProblem: Record<string,string[]> = {
-  "problem-4":["Fewer closes"], "problem-9":["Lost leads"],
+  "problem-4":["Lost leads","Lost closes"], "problem-9":["Lost leads"],
   "problem-18":["Fewer closes"], "problem-19":fiveSalesLabels,
   "problem-21":["Fewer closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
   "problem-28":fiveSalesLabels.slice(1),
@@ -251,10 +251,7 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   },
   {
     "id": "problem-4",
-    "operational": [
-      "Fewer buyers served",
-      "Lost existing buyers"
-    ],
+    "operational": [],
     "financial": [
       "Lost revenue"
     ]
@@ -1135,11 +1132,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 108 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(107);
+test("all 105 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(105);
   expect(pendingPersonalizedRelationships).toHaveLength(6);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(107);
+  expect(new Set(keys).size).toBe(105);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];
@@ -1363,12 +1360,12 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
 });
 
-test("all 20 sales-stage selections have valid problem-specific solution relationships",()=>{
+test("all 21 sales-stage selections have valid problem-specific solution relationships",()=>{
   const keys=new Set<string>();
   // Lost leads already belongs to the base employee-overload problem, but
   // the manual-work merger transferred additional solution mappings for it.
   const auditedLabels={...addedLabelsByProblem,"problem-28":fiveSalesLabels};
-  expect(Object.values(auditedLabels).flat()).toHaveLength(20);
+  expect(Object.values(auditedLabels).flat()).toHaveLength(21);
   for(const [problemId,labels] of Object.entries(auditedLabels)){
     const problem=problems.find(p=>p.id===problemId)!;
     expect(labels.every(label=>problem.operationalImpacts.some(i=>i.label===label))).toBe(true);
@@ -1402,7 +1399,7 @@ test("new Discovery sales-stage choices display corresponding personalized outco
   for(const [id,choice,solution,outcome] of [
     ["problem-9","Lost leads","revival","Fewer lost leads"],
     ["problem-12","Fewer appointments attended","guardian","More appointments attended"],
-    ["problem-4","Fewer closes","inbound","More closes"],
+    ["problem-4","Lost closes","inbound","More closes"],
   ]){
     const card=page.locator('[data-problem="'+id+'"]');
     await card.getByRole("button",{name:/^Expand/}).click();
@@ -1415,13 +1412,17 @@ test("new Discovery sales-stage choices display corresponding personalized outco
     await expect(entry.locator("details").nth(1).locator(".explanation h5")).toHaveText([outcome]);
     await check.uncheck();
     await expect(entry.locator(".outcome-list li")).toHaveCount(0);
-    if(id==="problem-4")await check.check();
+    if(id==="problem-4"){await check.check();await card.getByRole("checkbox",{name:"Lost leads",exact:true}).check();await expect(card.locator(".impact-columns > div").first().getByRole("checkbox")).toHaveCount(2);await expect(entry.locator(".outcome-list li")).toHaveText(["Fewer lost leads","More closes"]);}
   }
   await page.getByRole("link",{name:"Quantification"}).click();
   await page.locator("#q-problem").click();
   await page.locator('#q-problem-options [data-value="problem-4"]').click();
   await page.getByRole("button",{name:/^Negative operational impacts/}).click();
   const card=page.locator('.op-impact-card[data-impact="negative-operational-fewer-closes"]');
+  await expect(page.locator(".op-impact-card .op-impact-toggle > span:nth-child(2)")).toHaveText(["Lost leads","Lost closes"]);
+  const leads=page.locator('.op-impact-card[data-impact="negative-operational-lost-leads"]');
+  await leads.locator('input[data-quantity="op:lost-leads:result"]').fill("11");
+  await expect(leads.locator(".op-result-row strong")).toHaveText("11");
   await expect(card).toBeVisible();
   await card.locator('input[data-quantity="op:fewer-closes:result"]').fill("7");
   await expect(card.locator(".op-result-row strong")).toHaveText("7");

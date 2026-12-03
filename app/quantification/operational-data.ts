@@ -13,7 +13,7 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-1":{"lost-leads":"calls"},
  "problem-2":{"lost-leads":"calls"},
  "problem-3":{"fewer-appointments-booked":"booking"},
- "problem-4":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
+ "problem-4":{"lost-leads":"direct-leads","fewer-closes":"direct-sales-closes"},
  "problem-5":{"lost-leads":"leads"},
  "problem-6":{"lost-leads":"leads"},
  "problem-7":{"lost-qualified-leads":"qualified"},

@@ -55,8 +55,6 @@ export const personalizedFunctionRelationships: PersonalizedFunctionRelationship
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-operational-more-appointments-attended","functionIds":["function-checks-appointment-availability","function-reschedules-appointments"]},
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-checks-appointment-availability","function-reschedules-appointments"]},
   {"problemId":"problem-15","solutionId":"guardian","outcomeId":"positive-financial-lower-employee-costs","functionIds":["function-checks-appointment-availability","function-reschedules-appointments","function-sends-appointment-messages"]},
-  {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-operational-more-buyers-served","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
-  {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-operational-fewer-lost-existing-buyers","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
   {"problemId":"problem-4","solutionId":"inbound","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-routes-calls-to-staff","function-flags-requests-requiring-staff"]},
   {"problemId":"problem-18","solutionId":"support","outcomeId":"positive-operational-more-buyers-served","functionIds":["function-answers-questions","function-handles-account-enquiries"]},
   {"problemId":"problem-18","solutionId":"support","outcomeId":"positive-operational-fewer-lost-existing-buyers","functionIds":["function-answers-questions","function-handles-account-enquiries"]},

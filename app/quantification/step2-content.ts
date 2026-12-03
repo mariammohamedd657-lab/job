@@ -164,7 +164,7 @@ export const baseScopeNotes:Record<string,string>={
  "problem-1":"Missed calls do not equal unique affected leads.",
  "problem-2":"Calls outside working hours are not necessarily unanswered.",
  "problem-3":"Use compatible call and booking units; one call may involve multiple bookings.",
- "problem-4":"Urgent calls, unique buyers and lost existing buyers are distinct populations.",
+ "problem-4":"Failed call transfers are call events, not necessarily distinct lost leads or lost closes. Count losses at their directly affected stage without counting the same opportunity twice.",
  "problem-5":"Recorded-duration units are not necessarily affected leads.",
  "problem-7":"Not every late qualification would have become a qualified lead.",
  "problem-12":"Reminder events may differ from unique affected appointments. The existing attendance route requires matching populations.",

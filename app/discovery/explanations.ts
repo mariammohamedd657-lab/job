@@ -183,8 +183,6 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
   },
   "problem-4": {
     "inbound": {
-      "positive-operational-more-buyers-served": "Buyers with urgent requests can reach employees who are able to help them instead of remaining without assistance. When those employees are available and respond, more buyers get the help they need.",
-      "positive-operational-fewer-lost-existing-buyers": "Existing buyers with urgent problems are less likely to be left without help. When their problems are handled, they are less likely to stop buying from the business because their requests were ignored.",
       "positive-financial-increased-revenue-potential": "Existing buyers who might otherwise cancel purchases or stop buying because their urgent requests remain unresolved can receive help. The business is more likely to keep receiving revenue from those buyers."
     }
   },

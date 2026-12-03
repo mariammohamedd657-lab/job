@@ -37,6 +37,7 @@ const dashboardWork: Record<Stage, [string[], string]> = {
   C: [["displays-call-transcripts", "displays-failed-requests"], "identify unresolved sales enquiries and follow up on purchase decisions"],
 };
 export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
+  relationship(4, "inbound", "L", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes or flags calls from prospective buyers that require employees. If employees respond in time, leads who would otherwise abandon the opportunity may remain in the sales process."),
   relationship(4, "inbound", "C", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes or flags urgent sales-related calls for employees. If employees respond in time and resolve the customer's issue, an otherwise lost purchase may be completed."),
   relationship(9, "revival", "L", ["calls-old-leads", "identifies-buying-intentions", "follows-up-with-leads"], "Contacts old leads, identifies renewed buying intentions and follows up with them. Leads that are still interested can return to the active sales process instead of being lost."),
   relationship(18, "inbound", "C", ["answers-questions", "routes-calls-to-staff"], "Answers supported questions during incoming calls and routes requests needing employees. If slow answers were preventing a purchase, a timely answer may help the sale proceed."),

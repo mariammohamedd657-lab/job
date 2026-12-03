@@ -100,7 +100,7 @@ export const problems: Problem[] = [
   {
     id: "problem-4",
     name: "Failed call transfers",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], {...negativeOperationalImpacts["fewer-closes"], label: "Lost closes"}],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-4", "inbound", "conditional", "Routes urgent incoming calls to staff according to configured routing rules."),
