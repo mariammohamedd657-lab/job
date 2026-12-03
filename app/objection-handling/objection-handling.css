@@ -88,3 +88,8 @@
 .oh-script-top .oh-copy .oh-icon{width:18px;height:18px;}
 .oh-responses>strong{font-size:14px;}
 .oh-card button:disabled{opacity:.5;}
+
+/* Differentiate the speaker and prospect without changing panel geometry. */
+.oh-script-quote{color:var(--oh-green);font-weight:700;}
+.oh-prospect-label,.oh-prospect-quote{color:#AACBF2;}
+.oh-prospect-quote{font-weight:700;}
