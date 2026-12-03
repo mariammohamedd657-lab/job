@@ -29,7 +29,6 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-24":{"fewer-customer-reviews":"reviews","fewer-new-customers":"new-buyers","lost-leads":"direct-sales-leads"},
  "problem-25":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-26":{"missing-business-information":"information","lost-leads":"direct-leads"},
- "problem-27":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-28":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","missed-payment-reminders":"payment-reminders","more-unpaid-invoices":"invoices","inconsistent-invoice-follow-ups":"invoice-follow-ups"}
 };
 

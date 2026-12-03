@@ -16,9 +16,9 @@ const shared=(field:ContentField,scope:ContentField["shared"]="financial"):Conte
 const route=(id:string,title:string,fields:ContentField[],reference:string,condition?:string,children?:ContentRoute[]):ContentRoute=>({id,title,fields,reference,condition,children});
 const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>route(id,"Alternative calculation methods",fields,reference,condition);
 const mapping:Record<number,[number[],number[]]>={};
-for(let n=1;n<=28;n++)mapping[n]=[[7,8],[1,2,3,4,9]];
+for(let n=1;n<=28;n++)if(n!==27)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [15])mapping[n]=[[4,7,8],[1,2,3,9]];
-Object.assign(mapping,{19:[[4],[1,2,3,7,8,9]],25:[[],[1,2,3,4,7,8,9]],27:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
+Object.assign(mapping,{19:[[4],[1,2,3,7,8,9]],25:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
 for(const n of [19,28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
@@ -177,7 +177,6 @@ export const baseScopeNotes:Record<string,string>={
  "problem-24":"Forgone reviews do not establish lost buyers.",
  "problem-25":"Do not double-count missing recordings and outcomes for the same call.",
  "problem-26":"Missing CRM updates do not automatically establish lost leads.",
- "problem-27":"Financial consequences require separately established causal evidence.",
  "problem-28":"A shortfall does not establish additional paid staff hours. Manual tasks are not necessarily incomplete tasks; avoidable required staff time is not automatically paid time saved."
 };
 export function routeFields(routes:ContentRoute[]):ContentField[]{return routes.flatMap(r=>[...r.fields,...routeFields(r.children??[])]);}

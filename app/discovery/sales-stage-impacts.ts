@@ -66,8 +66,8 @@ export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
     if (stage === "B") entries.push(relationship(n, "guardian", stage, ["communicates-appointment-cancellations", "reschedules-appointments"], "Handles appointment changes and cancellations. If employees use the earlier notice or rescheduling opportunities to avoid losing bookings, more appointments may be retained or booked."));
     return entries;
   })),
-  ...[25, 27].flatMap(n => stages.map(stage => relationship(n, "dashboard", stage, dashboardWork[stage][0],
-    (n === 25 ? "Displays available call records, conversations and outcomes." : "Makes relevant AI-agent activity and outcomes visible.") +
+  ...[25].flatMap(n => stages.map(stage => relationship(n, "dashboard", stage, dashboardWork[stage][0],
+    "Displays available call records, conversations and outcomes." +
     " Employees can use this information to " + dashboardWork[stage][1] +
     ". This depends on employees acting on the information; the dashboard does not independently perform those sales tasks."))),
 ];

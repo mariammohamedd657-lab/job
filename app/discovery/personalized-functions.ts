@@ -116,7 +116,6 @@ export const personalizedFunctionRelationships: PersonalizedFunctionRelationship
   {"problemId":"problem-24","solutionId":"reviews","outcomeId":"positive-financial-lower-cost-per-buyer","functionIds":["function-requests-customer-reviews"]},
   {"problemId":"problem-25","solutionId":"dashboard","outcomeId":"positive-operational-more-complete-business-information","functionIds":["function-displays-call-records","function-provides-call-playback","function-displays-call-transcripts","function-displays-confirmed-bookings","function-displays-failed-requests"]},
   {"problemId":"problem-26","solutionId":"crm","outcomeId":"positive-operational-more-complete-business-information","functionIds":["function-connects-to-the-existing-crm","function-saves-lead-information","function-saves-call-outcomes","function-saves-conversation-summaries","function-saves-next-steps"]},
-  {"problemId":"problem-27","solutionId":"dashboard","outcomeId":"positive-operational-more-complete-business-information","functionIds":["function-displays-agent-activity","function-displays-call-records","function-displays-confirmed-bookings","function-displays-failed-requests","function-displays-call-quality-scores"]},
 ];
 
 export const pendingPersonalizedRelationships = [

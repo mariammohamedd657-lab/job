@@ -8437,18 +8437,6 @@ export const problemQuantityDefinitions = [
     "unit": "Lead records"
   },
   {
-    "problemId": "problem-27",
-    "prefix": "agent_visibility",
-    "labels": [
-      "Agent activities requiring visibility",
-      "Agent activities not visible",
-      "Agent activities visible",
-      "Missing activity rate",
-      "Visible activity rate"
-    ],
-    "unit": "Activities"
-  },
-  {
     "problemId": "problem-28",
     "prefix": "overloaded_tasks",
     "labels": [

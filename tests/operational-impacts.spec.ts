@@ -127,13 +127,13 @@ test("screenshot lead panel shares editable and calculated values with Problem q
 
 test("all 57 approved and supplemental assignments are configured, with exact shared base IDs and no unapproved relationships",()=>{
  const expected:Record<string,string[]>={
- "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":["fewer-customers-served","lost-existing-customers"],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-15":["fewer-appointments-attended"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-19":["less-staff-time-available-for-other-work","fewer-tasks-completed"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews","fewer-new-customers"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-27":["missing-business-information"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
+ "problem-1":["lost-leads"],"problem-2":["lost-leads"],"problem-3":["fewer-appointments-booked"],"problem-4":["fewer-customers-served","lost-existing-customers"],"problem-5":["lost-leads"],"problem-6":["lost-leads"],"problem-7":["lost-qualified-leads"],"problem-8":["lost-leads"],"problem-9":["fewer-old-leads-reactivated"],"problem-11":["lost-leads"],"problem-12":["fewer-appointments-attended","unused-appointment-slots"],"problem-15":["fewer-appointments-attended"],"problem-18":["fewer-customers-served","lost-existing-customers"],"problem-19":["less-staff-time-available-for-other-work","fewer-tasks-completed"],"problem-21":["fewer-customers-served","lost-existing-customers"],"problem-24":["fewer-customer-reviews","fewer-new-customers"],"problem-25":["missing-business-information"],"problem-26":["missing-business-information","lost-leads"],"problem-28":["less-staff-time-available-for-other-work","fewer-tasks-completed","fewer-customers-served","lost-leads"]};
  const stages=["lost-leads","lost-qualified-leads","fewer-appointments-booked","fewer-appointments-attended","fewer-closes"];
- const additions:Record<string,string[]>={"problem-4":[stages[4]],"problem-9":[stages[0]],"problem-18":[stages[4]],"problem-19":stages,"problem-21":[stages[4]],"problem-24":[stages[0]],"problem-25":stages,"problem-27":stages,"problem-28":stages.slice(1)};
+ const additions:Record<string,string[]>={"problem-4":[stages[4]],"problem-9":[stages[0]],"problem-18":[stages[4]],"problem-19":stages,"problem-21":[stages[4]],"problem-24":[stages[0]],"problem-25":stages,"problem-28":stages.slice(1)};
  for(const [id,keys] of Object.entries(additions))expected[id].push(...keys);
  expected["problem-28"].push("missed-payment-reminders","more-unpaid-invoices","inconsistent-invoice-follow-ups");
- expect(Object.values(additions).flat()).toHaveLength(24);
- expect(Object.keys(operationalMethods)).toHaveLength(21);
+ expect(Object.values(additions).flat()).toHaveLength(19);
+ expect(Object.keys(operationalMethods)).toHaveLength(20);
  let count=0;
  for(const c of configs){
   const problem=problems.find(p=>p.id===c.id)!;
@@ -156,7 +156,7 @@ test("all 57 approved and supplemental assignments are configured, with exact sh
    for(const rel of panel.relations)for(const key of rel.keys)expect(panel.fields.some(f=>f.key===key)).toBe(true);
   }
  }
- expect(count).toBe(57);
+ expect(count).toBe(51);
 });
 
 test("every configured equation solves every single-unknown position and combined routes",()=>{
@@ -239,7 +239,7 @@ test("multiple impacts combine only approved shared quantities; edits propagate 
  expect(r.errors).toEqual([]);expect(r.values.hours).toBe(5);expect(r.values.affected).toBe(20);expect(r.values.unaffected).toBe(80);
  expect(r.values[p[0].fields.find(f=>f.unit==="%")!.key]).toBe(40);
  expect(r.values[p[1].primaryKey]).toBe(7);expect(r.values[p[2].primaryKey]).toBe(4);
- for(const id of ["problem-25","problem-26","problem-27"]){
+ for(const id of ["problem-25","problem-26"]){
   const config=configs.find(x=>x.id===id)!;
   const panel=operationalPanels(config,["negative-operational-missing-business-information"])[0];
   expect(panel.fields).toHaveLength(1);expect(panel.primaryKey).toBe("affected");

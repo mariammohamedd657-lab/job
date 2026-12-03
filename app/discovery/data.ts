@@ -235,7 +235,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-25",
-    name: "Missing call recordings and outcomes",
+    name: "Missing call recordings / transcripts / quality scores",
     operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [],
     solutions: [
@@ -245,21 +245,11 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-26",
-    name: "Lead details not updated in CRM",
+    name: "Missing / incorrect / outdated contact details, deal stages, call outcomes and next steps in CRM",
     operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
       relationship("problem-26", "crm", "direct", "Records collected information and call outcomes through configured CRM connections."),
-    ],
-    links: [],
-  },
-  {
-    id: "problem-27",
-    name: "Hard to see what the AI agent is doing",
-    operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [],
-    solutions: [
-      relationship("problem-27", "dashboard", "direct", "Displays agent activity, call activity, booking outcomes, failed requests and call quality scores."),
     ],
     links: [],
   },
@@ -699,8 +689,7 @@ export const problemCategories = [
     "title": "Business information",
     "problemIds": [
       "problem-25",
-      "problem-26",
-      "problem-27"
+      "problem-26"
     ]
   }
 ];

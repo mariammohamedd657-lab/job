@@ -287,10 +287,5 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
     "crm": {
       "positive-operational-more-complete-business-information": "Lead details, previous conversations, call outcomes and next steps can be saved in the existing CRM. Information that employees might otherwise forget to record becomes available when they need to contact or assist those leads."
     }
-  },
-  "problem-27": {
-    "dashboard": {
-      "positive-operational-more-complete-business-information": "Employees can see which calls the agent handled, which appointments were booked, which requests failed and how calls were assessed. Instead of guessing what the agent has completed, employees can check the available records."
-    }
   }
 };
