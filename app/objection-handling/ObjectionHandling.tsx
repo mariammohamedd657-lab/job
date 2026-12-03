@@ -60,26 +60,6 @@ function Icon({name,size=16,className=""}:{name:string;size?:number;className?:s
  };
  return <svg className={"oh-icon "+className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-function Connector({kind}:{kind:"split2"|"join2"|"split3"|"join3"}){
- const d={split2:"M160 0 V10 H80 V28 M160 10 H240 V28",join2:"M80 0 V10 H240 V0 M160 10 V28",split3:"M160 0 V10 H53 V28 M160 10 V28 M160 10 H267 V28",join3:"M53 0 V10 H267 V0 M160 0 V28"}[kind];
- return <svg className="oh-connector" viewBox="0 0 320 30" preserveAspectRatio="none" aria-hidden="true"><path d={d} stroke="currentColor" opacity=".5" strokeWidth="1.5" fill="none" vectorEffect="non-scaling-stroke"/></svg>;
-}
-function Down(){return <div className="oh-down"><Icon name="down" size={16}/></div>}
-function Framework(){
- return <section className="oh-framework" aria-label="Complete framework"><h2>Complete framework</h2><div className="oh-map-card">
- <div className="oh-map-node">Price drop</div><Down/><div className="oh-map-node">Other objection</div><Down/><div className="oh-map-node">Isolate</div>
- <Connector kind="split2"/><div className="oh-map-grid oh-map-two">
- <div className="oh-map-branch"><strong className="oh-green">Yeah</strong><strong>Double tie-down</strong><hr/><span>Yes → Classify objection</span><span className="oh-inline-icon"><Icon name="repeat" size={14}/>No → Repeat with the new concern</span></div>
- <div className="oh-map-branch"><strong className="oh-warning">No / I guess</strong><strong>1–10 certainty scale</strong><hr/><span>Higher than 8 → What's stopping you from moving forward?</span><hr/><span>Less than 8 → What's stopping you from being an eight plus?</span></div>
- </div><Connector kind="join2"/>
- <div className="oh-map-revealed oh-green"><Icon name="check" size={18}/><strong>Real objection revealed</strong></div><small className="oh-map-caption">Categorise?</small>
- <Connector kind="split3"/><div className="oh-map-grid oh-map-three">
- <div className="oh-map-branch"><strong className="oh-category-heading" style={{color:"#D98B80"}}>Uncertainty</strong><hr/><span>Method</span><span>Product</span><span>Outcome</span><span>Timing</span><hr/><span>Address the specific uncertainty.</span></div>
- <div className="oh-map-branch"><strong className="oh-category-heading" style={{color:"#729ED8"}}>Financial</strong><hr/><span>Double tie-down</span><hr/><strong>Logistical</strong><span>Payment structure or access to funds</span><hr/><strong>Conditional</strong><span>Financial capacity</span></div>
- <div className="oh-map-branch"><strong className="oh-category-heading" style={{color:"#AC90D2"}}>Partner or spouse</strong><hr/><span>Informing</span><hr/><span>Asking for approval</span><hr/><span>Help explain the offer or arrange a joint call.</span></div>
- </div><Connector kind="join3"/><div className="oh-map-node">Resolve the real objection</div><Down/><div className="oh-map-node"><strong className="oh-green">Return to the close</strong><small>Once the objection is resolved and no other concerns remain.</small></div>
- </div></section>;
-}
 export default function ObjectionHandling(){
  const [path,setPath]=useState<Entry[]>([{id:"price",concern:""}]);
  const [position,setPosition]=useState(0);
@@ -110,5 +90,5 @@ export default function ObjectionHandling(){
  {h.example&&<><button type="button" className="oh-ghost oh-example-toggle" onClick={()=>setExamples(v=>!v)} aria-expanded={examples}><Icon name="book"/>{examples?"Hide training example":"View training example"}</button>{examples&&<div className="oh-example"><small>EXAMPLE — NOT PART OF THE UNIVERSAL SCRIPT</small><p>{h.example}</p></div>}</>}
  <footer className="oh-footer">{previous}<button type="button" className="oh-outline" disabled={position>=path.length-1} onClick={forward}>Next step<Icon name="right"/></button></footer>
  {customize&&<div className="oh-customize"><strong>Customize scripts</strong><label>Offer name<input value={offer} onChange={e=>setOffer(e.target.value)} placeholder="Enter your offer"/></label><label>Prospect's desired outcome<input value={outcome} onChange={e=>setOutcome(e.target.value)} placeholder="Enter their desired outcome"/></label><label>Investment<input value={price} onChange={e=>setPrice(e.target.value)} placeholder="Enter the investment"/></label><button type="button" className="oh-outline oh-apply" onClick={()=>setCustomize(false)}>Apply to scripts</button></div>}
- </section><Framework/></div></main>;
+ </section></div></main>;
 }
