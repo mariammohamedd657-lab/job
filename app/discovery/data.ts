@@ -255,23 +255,6 @@ export const problems: Problem[] = [
     links: [],
   },
   {
-    id: "problem-20",
-    name: "Too much manual work",
-    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"], negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"]],
-    solutions: [
-      relationship("problem-20", "inbound", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Answering incoming calls."),
-      relationship("problem-20", "speed", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Calling and qualifying new leads."),
-      relationship("problem-20", "revival", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Following up with old leads."),
-      relationship("problem-20", "guardian", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Confirming and rescheduling appointments."),
-      relationship("problem-20", "support", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Answering routine customer questions and handling supported requests."),
-      relationship("problem-20", "payments", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Following up on outstanding payments."),
-      relationship("problem-20", "reviews", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Requesting customer reviews."),
-      relationship("problem-20", "crm", "conditional", "Each solution applies only if its specific tasks form part of the manual workload. Manually entering lead information."),
-    ],
-    links: [],
-  },
-  {
     id: "problem-21",
     name: "Basic buyer requests not handled",
     operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
@@ -324,8 +307,8 @@ export const problems: Problem[] = [
   {
     id: "problem-28",
     name: "Employees overloaded / inefficient",
-    operationalImpacts: [negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["missed-payment-reminders"], negativeOperationalImpacts["more-unpaid-invoices"], negativeOperationalImpacts["inconsistent-invoice-follow-ups"]],
-    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
+    operationalImpacts: [negativeOperationalImpacts["less-staff-time-available-for-other-work"],negativeOperationalImpacts["fewer-tasks-completed"], negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["missed-payment-reminders"], negativeOperationalImpacts["more-unpaid-invoices"], negativeOperationalImpacts["inconsistent-invoice-follow-ups"]],
+    financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
       relationship("problem-28", "inbound", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Answering incoming calls."),
       relationship("problem-28", "speed", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Calling and qualifying new leads."),
@@ -334,6 +317,7 @@ export const problems: Problem[] = [
       relationship("problem-28", "support", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Answering routine customer questions and handling supported requests."),
       relationship("problem-28", "payments", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Following up on outstanding payments."),
       relationship("problem-28", "reviews", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Requesting customer reviews."),
+      relationship("problem-28", "crm", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Manually entering lead information."),
     ],
     links: [],
   },
@@ -747,7 +731,6 @@ export const problemCategories = [
     "title": "Employees",
     "problemIds": [
       "problem-19",
-      "problem-20",
       "problem-28"
     ]
   },

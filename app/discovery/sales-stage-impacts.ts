@@ -50,7 +50,7 @@ export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
     staff(n, "support", stage, ["answers-questions", "handles-customer-requests"], "Handling routine customer questions"),
     staff(n, "inbound", stage, ["answers-incoming-calls", "answers-questions"], "Handling routine incoming questions"),
   ])),
-  ...[20, 28].flatMap(n => stages.filter(stage => n !== 28 || stage !== "L").flatMap(stage => {
+  ...[28].flatMap(n => stages.flatMap(stage => {
     const entries: SalesStageImpactRelationship[] = [
       staff(n, "support", stage, ["answers-questions", "handles-customer-requests"], "Automating supported questions and requests"),
     ];

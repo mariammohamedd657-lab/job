@@ -16,7 +16,7 @@ export const operatingCostTypes=["Lead acquisition costs","Employee costs","Coll
 export const deliveryCostTypes=["Employee delivery costs","Material costs","Outsourced delivery costs","Other direct delivery costs"] as const;
 // Direct delivery-cost effects require a delivery activity; start with the
 // employee-workload problems, not lead loss or conversion-rate changes alone.
-const deliveryProblems=new Set(["problem-19","problem-20","problem-28"]);
+const deliveryProblems=new Set(["problem-19","problem-28"]);
 export function supportsDeliveryCost(problemId:string){return deliveryProblems.has(problemId);}
 export type DisplayFinancialImpact=Impact&{costTypes?:readonly string[]};
 export function displayFinancialImpacts(problem:Problem):DisplayFinancialImpact[]{

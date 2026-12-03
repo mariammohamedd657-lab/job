@@ -254,74 +254,46 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
       "positive-financial-increased-revenue-potential": "Employees who previously spent much of their time answering routine calls can spend more time speaking with interested leads and serving paying buyers. If those additional activities result in sales, revenue increases."
     }
   },
-  "problem-20": {
+  "problem-28": {
     "inbound": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time answering calls, collecting lead details, qualifying leads, booking appointments and updating records. They have more time to complete other tasks.",
-      "positive-operational-more-buyers-served": "Buyers who previously waited while employees completed other manual tasks can now receive routine assistance. More buyers can get help even when employees are busy.",
-      "positive-financial-increased-revenue-potential": "Fewer leads and buyers leave because employees are busy completing manual tasks. More of those leads and buyers can book appointments, purchase or receive paid services.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours handling incoming calls and related manual tasks. If the business can reduce paid overtime or the number of employees needed for that work, employee costs decrease.",
-      "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on routine telephone tasks can be used to serve buyers and complete work that requires employee help. The business gets more useful work from the same employee spending."
+      "positive-operational-more-buyers-served": "Buyers with routine telephone requests can get help while employees are occupied with other work. More buyers can receive assistance despite the limited number of employees available.",
+      "positive-financial-increased-revenue-potential": "Fewer leads and buyers leave because employees cannot answer every incoming call. More leads can become buyers, and more existing buyers can continue purchasing.",
+      "positive-financial-lower-employee-costs": "The business can handle more incoming calls without requiring employees to answer every call. If the business can reduce overtime or avoid hiring additional employees to handle those calls, employee costs decrease.",
+      "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on routine telephone tasks can be used to serve buyers and complete work that requires employee help. The business gets more useful work from the same employee spending.",
+      "positive-operational-fewer-lost-leads": "Leads can receive answers even when employees are busy with other calls or tasks. Fewer interested callers hang up, lose interest or contact competitors because employees cannot answer."
     },
     "speed": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually calling new leads, collecting their details, qualifying them, following up and booking appointments. They have more time to speak with interested leads and complete other tasks.",
-      "positive-financial-increased-revenue-potential": "New leads spend less time waiting while employees complete other manual tasks. Fewer interested leads are lost before qualification or booking. More new leads can become paying buyers.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours contacting, qualifying and following up with new leads. If the business can reduce paid overtime or the number of employees needed for this work, employee costs decrease.",
-      "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on repeated lead calls, qualification questions and follow-ups can be used to speak with interested leads and complete other useful work."
+      "positive-financial-increased-revenue-potential": "More new leads can receive calls, be qualified and book appointments despite employees being overloaded. More of the leads the business already receives can become paying buyers.",
+      "positive-financial-lower-employee-costs": "The business can handle its new leads without requiring employees to personally call and qualify every lead. If fewer overtime hours or additional employees are needed, employee costs decrease.",
+      "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on repeated lead calls, qualification questions and follow-ups can be used to speak with interested leads and complete other useful work.",
+      "positive-operational-fewer-lost-leads": "New leads can receive calls even when employees are busy with other leads and tasks. Fewer new leads lose interest or purchase elsewhere because employees cannot contact them in time."
     },
     "revival": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually calling old leads, finding out who is still interested and arranging appointments. They have more time to speak with interested leads and complete other tasks.",
-      "positive-financial-increased-revenue-potential": "Old leads who previously remained inactive because employees had no time to call them can receive contact. Leads who are interested again can become paying buyers.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours contacting and following up with old leads. If the business needs fewer paid hours or additional employees to handle those leads, employee costs decrease.",
-      "positive-financial-less-wasted-employee-costs": "Employees spend less paid time calling old leads who may no longer be interested. They can spend more of their paid hours speaking with interested leads and completing other useful work."
+      "positive-financial-increased-revenue-potential": "Old leads who previously remained inactive because employees were overloaded can return to the buying process. More of those leads can become paying buyers.",
+      "positive-financial-lower-employee-costs": "Old leads can receive calls and follow-ups without requiring employees to personally contact every lead. If the business can reduce overtime or avoid hiring additional employees for this work, employee costs decrease.",
+      "positive-financial-less-wasted-employee-costs": "Employees spend less paid time calling old leads who may no longer be interested. They can spend more of their paid hours speaking with interested leads and completing other useful work.",
+      "positive-operational-fewer-lost-leads": "Old leads can receive calls even when employees are busy handling new leads and other tasks. Old leads who are still interested or become interested again are less likely to be overlooked."
     },
     "guardian": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually reminding buyers, confirming appointments and changing appointment times. They have more time to serve buyers and complete other tasks.",
-      "positive-operational-more-buyers-served": "Buyers no longer need to wait for employees to handle every reminder, confirmation or appointment change. Fewer buyers miss or abandon their appointments because employees cannot complete those tasks in time.",
-      "positive-financial-increased-revenue-potential": "More appointments can take place instead of being missed or abandoned because employees cannot complete every appointment-related task. More buyers can receive paid services or attend sales appointments.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours managing appointments. If the business can reduce overtime or the number of employees needed for appointment management, employee costs decrease.",
+      "positive-operational-more-buyers-served": "Buyers can receive reminders, confirm appointments and arrange other times even when employees are busy. Fewer buyers miss or abandon appointments because employees cannot manage every booking.",
+      "positive-financial-increased-revenue-potential": "More appointments take place despite employees being overloaded. More buyers can receive paid services or attend sales appointments that may lead to purchases.",
+      "positive-financial-lower-employee-costs": "The business can manage its appointments without requiring employees to personally handle every reminder, confirmation and appointment change. If fewer paid overtime hours or additional employees are needed, employee costs decrease.",
       "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on repetitive appointment tasks can be used to serve buyers and complete other work."
     },
     "support": {
       "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually answering questions, handling account enquiries and completing routine requests. They have more time for complex requests and other tasks.",
-      "positive-operational-more-tasks-completed": "Routine requests can be completed while employees work on other tasks. Employees can complete work that previously remained unfinished because they were busy handling routine requests.",
-      "positive-operational-more-buyers-served": "Buyers with routine requests can receive help without waiting for employees to finish other manual work. Employees also have more time to help buyers with complex requests.",
-      "positive-financial-increased-revenue-potential": "Fewer buyers abandon purchases because employees are busy completing manual work. Employees also have more time to serve paying buyers and complete work that can generate revenue.",
-      "positive-financial-lower-employee-costs": "Employees spend fewer hours answering routine questions and handling supported requests. If the business can reduce paid overtime or the number of employees needed for support, employee costs decrease.",
+      "positive-operational-more-tasks-completed": "Routine requests can be completed while employees work on other tasks. Employees have more time to complete work that previously remained unfinished because they were overloaded.",
+      "positive-operational-more-buyers-served": "Buyers with routine questions and supported requests can receive help while employees handle other requests. Fewer buyers leave because employees are too busy to help them.",
+      "positive-financial-increased-revenue-potential": "Buyers who previously might have left because employees were too busy to help can now continue with their purchases. Employees also have more time to serve paying buyers and complete work that can generate revenue.",
+      "positive-financial-lower-employee-costs": "The business can handle more routine buyer requests without requiring employees to handle every request personally. If fewer paid overtime hours or additional employees are needed, employee costs decrease.",
       "positive-financial-less-wasted-employee-costs": "Paid employee hours previously spent on repetitive support tasks can be used for work that requires employee help."
     },
     "payments": {
-      "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually reminding buyers about payments, following up on unpaid invoices and answering routine payment questions. They have more time to handle difficult payment cases and complete other tasks."
-    }
-  },
-  "problem-28": {
-    "inbound": {
-      "positive-operational-fewer-lost-leads": "Leads can receive answers even when employees are busy with other calls or tasks. Fewer interested callers hang up, lose interest or contact competitors because employees cannot answer.",
-      "positive-operational-more-buyers-served": "Buyers with routine telephone requests can get help while employees are occupied with other work. More buyers can receive assistance despite the limited number of employees available.",
-      "positive-financial-increased-revenue-potential": "Fewer leads and buyers leave because employees cannot answer every incoming call. More leads can become buyers, and more existing buyers can continue purchasing.",
-      "positive-financial-lower-employee-costs": "The business can handle more incoming calls without requiring employees to answer every call. If the business can reduce overtime or avoid hiring additional employees to handle those calls, employee costs decrease."
-    },
-    "speed": {
-      "positive-operational-fewer-lost-leads": "New leads can receive calls even when employees are busy with other leads and tasks. Fewer new leads lose interest or purchase elsewhere because employees cannot contact them in time.",
-      "positive-financial-increased-revenue-potential": "More new leads can receive calls, be qualified and book appointments despite employees being overloaded. More of the leads the business already receives can become paying buyers.",
-      "positive-financial-lower-employee-costs": "The business can handle its new leads without requiring employees to personally call and qualify every lead. If fewer overtime hours or additional employees are needed, employee costs decrease."
-    },
-    "revival": {
-      "positive-operational-fewer-lost-leads": "Old leads can receive calls even when employees are busy handling new leads and other tasks. Old leads who are still interested or become interested again are less likely to be overlooked.",
-      "positive-financial-increased-revenue-potential": "Old leads who previously remained inactive because employees were overloaded can return to the buying process. More of those leads can become paying buyers.",
-      "positive-financial-lower-employee-costs": "Old leads can receive calls and follow-ups without requiring employees to personally contact every lead. If the business can reduce overtime or avoid hiring additional employees for this work, employee costs decrease."
-    },
-    "guardian": {
-      "positive-operational-more-buyers-served": "Buyers can receive reminders, confirm appointments and arrange other times even when employees are busy. Fewer buyers miss or abandon appointments because employees cannot manage every booking.",
-      "positive-financial-increased-revenue-potential": "More appointments take place despite employees being overloaded. More buyers can receive paid services or attend sales appointments that may lead to purchases.",
-      "positive-financial-lower-employee-costs": "The business can manage its appointments without requiring employees to personally handle every reminder, confirmation and appointment change. If fewer paid overtime hours or additional employees are needed, employee costs decrease."
-    },
-    "support": {
-      "positive-operational-more-buyers-served": "Buyers with routine questions and supported requests can receive help while employees handle other requests. Fewer buyers leave because employees are too busy to help them.",
-      "positive-operational-more-tasks-completed": "Routine requests can be completed while employees work on other tasks. Employees have more time to complete work that previously remained unfinished because they were overloaded.",
-      "positive-financial-increased-revenue-potential": "Buyers who previously might have left because employees were too busy to help can now continue with their purchases. Employees also have more time to serve paying buyers and complete work that can generate revenue.",
-      "positive-financial-lower-employee-costs": "The business can handle more routine buyer requests without requiring employees to handle every request personally. If fewer paid overtime hours or additional employees are needed, employee costs decrease."
-    },
-    "payments": {
+      "positive-operational-more-employee-time-available-for-other-work": "Employees spend less time manually reminding buyers about payments, following up on unpaid invoices and answering routine payment questions. They have more time to handle difficult payment cases and complete other tasks.",
       "positive-operational-fewer-missed-payment-reminders": "The agent sends scheduled payment reminders without relying on overloaded employees to remember each one.",
       "positive-financial-less-money-lost-from-unpaid-invoices": "Following up on unpaid invoices can recover some amounts that would otherwise remain unrecoverable. Buyers must still be willing and able to pay. Buyers who might otherwise leave their invoices unpaid receive further contact. Some may pay their invoices or use approved payment plans. The business can recover money it might otherwise never receive.",
       "positive-operational-fewer-unpaid-invoices": "Buyers who forget their payment deadlines receive reminders. Buyers who are able to pay are less likely to leave their invoices unpaid simply because they forgot about them. Buyers with unpaid invoices receive more regular contact. Buyers who forget their payments can be reminded. Buyers who struggle to pay can receive information about approved payment plans. More buyers may pay their outstanding invoices.",

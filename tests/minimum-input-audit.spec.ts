@@ -171,7 +171,7 @@ for(const c of configs)test("minimum-input audit "+c.id,()=>{
 });
 
 test("algebraic boundary routes, ambiguity, contradiction isolation and exact count validation",()=>{
- const c=configs.find(x=>x.id==="problem-20")!;
+ const c=configs.find(x=>x.id==="problem-28")!;
  const panels=operationalPanels(c,problems.find(x=>x.id===c.id)!.operationalImpacts.map(x=>x.id));
  const equations=operationalEquations(panels);
  const zero=solve(c,{total:"0"},equations);
@@ -218,7 +218,7 @@ test("bounded rates and counts can determine a result without entering an interm
  check(!unique.errors.length&&unique.values.affected===10&&unique.values["op:lost-leads:result"]===3&&unique.values["op:lost-leads:pending"]===2,"Integer count and rate ranges identify the only feasible count");
 });
 
-test("all 25 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
+test("all 24 problems preserve zero quantities and undefined percentages at base equation boundaries",()=>{
  let cases=0;
  for(const c of configs){
   const zero=solve(c,{total:"0"});
@@ -247,7 +247,7 @@ test("all 25 problems preserve zero quantities and undefined percentages at base
   check(contradiction.errors.length&&contradiction.values.months===3,c.id+" invalid zero denominator");
   cases++;
  }
- console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:25,cases}));
+ console.log("BOUNDARY_AUDIT "+JSON.stringify({problems:24,cases}));
 });
 test("redundant display-rounded figures do not create false contradictions",()=>{
  const c=configs.find(x=>x.id==="problem-6")!;

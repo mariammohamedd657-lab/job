@@ -11,7 +11,7 @@ const fiveSalesLabels = ["Lost leads","Lost qualified leads","Fewer appointments
 const addedLabelsByProblem: Record<string,string[]> = {
   "problem-4":["Fewer closes"], "problem-9":["Lost leads"], "problem-14":["Fewer appointments attended"],
   "problem-16":["Fewer appointments booked","Fewer appointments attended"],
-  "problem-18":["Fewer closes"], "problem-19":fiveSalesLabels, "problem-20":fiveSalesLabels,
+  "problem-18":["Fewer closes"], "problem-19":fiveSalesLabels,
   "problem-21":["Fewer closes"], "problem-24":["Lost leads"], "problem-25":fiveSalesLabels,
   "problem-27":fiveSalesLabels, "problem-28":fiveSalesLabels.slice(1),
 };
@@ -19,10 +19,10 @@ const addedExplanation = (problemId:string,solutionId:string,outcomeId:string) =
   salesStageImpactRelationships.find(r=>r.problemId===problemId&&r.solutionId===solutionId&&r.outcomeId===outcomeId)?.description;
 
 
-test("all 25 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
+test("all 24 problems, independent confirmation, expansion, and personalized outcomes", async ({ page }) => {
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(25);
+  await expect(cards).toHaveCount(24);
   const missed = page.locator('[data-problem="problem-1"]');
   const slow = page.locator('[data-problem="problem-5"]');
   const confirmation = missed.getByRole("checkbox", { name: "Missed calls", exact: true });
@@ -97,7 +97,7 @@ test("requested pastel headings and compact agent headers across all problems", 
   test.setTimeout(120000);
   await page.goto("/");
   const cards = page.locator(".problem-card");
-  await expect(cards).toHaveCount(25);
+  await expect(cards).toHaveCount(24);
   for (const card of await cards.all()) {
     await expect(card.locator(".problem-confirm > span")).toHaveCSS("color", "rgb(242, 173, 173)");
     await card.getByRole("button", { name: /^Expand/ }).click();
@@ -162,19 +162,19 @@ test("problem checkbox retains green outline and impact checkboxes use filled gr
   }
 });
 
-test("all six category subtitles and all 25 problem cards are in the requested order", async ({ page }) => {
+test("all six category subtitles and all 24 problem cards are in the requested order", async ({ page }) => {
   await page.goto("/");
   const groups = page.locator(".problem-category");
   const expected = [
     ["Leads", [1,2,5,6,7,8,9,10,11]],
     ["Appointments", [3,12,13,14,15,16]],
     ["Buyers", [4,18,21]],
-    ["Employees", [19,20,28]],
+    ["Employees", [19,28]],
     ["Reviews", [24]],
     ["Business information", [25,26,27]],
   ] as const;
   await expect(groups).toHaveCount(expected.length);
-  await expect(page.locator(".problem-card")).toHaveCount(25);
+  await expect(page.locator(".problem-card")).toHaveCount(24);
   for (let i = 0; i < expected.length; i++) {
     const group = groups.nth(i);
     const [title, ids] = expected[i];
@@ -198,7 +198,7 @@ test("all six category subtitles and all 25 problem cards are in the requested o
 
 test("existing problem titles and sample agent content are preserved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Employees answering the same questions","Too much manual work","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
+  await expect(page.locator(".problem-confirm > span")).toHaveText(["Missed calls","Calls outside working hours","Slow response to new leads","New leads never called","Late lead qualifications","Warm leads not contacted","Old leads not called","Inconsistent follow-up with old leads","Warm old leads not contacted again","Missed bookings during calls","Missed appointment reminders","Unconfirmed appointments","Appointment no-shows","Time-consuming appointment rescheduling","Empty slots after cancellations","Urgent calls not reaching employees","Slow answers to simple questions","Basic buyer requests not handled","Employees answering the same questions","Employees overloaded / inefficient","Buyers not asked for reviews","Missing call recordings and outcomes","Lead details not updated in CRM","Hard to see what the AI agent is doing"]);
   const missed = page.locator('[data-problem="problem-1"]');
   await missed.getByRole("button", { name: /^Expand/ }).click();
   await expect(missed.getByRole("checkbox", { name: "Lost leads", exact: true })).toBeVisible();
@@ -410,19 +410,6 @@ test("all approved negative impacts appear in order, default unchecked, and conf
     ]
   },
   {
-    "id": "problem-20",
-    "operational": [
-      "Less employee time available for other work",
-      "Fewer tasks completed",
-      "Fewer buyers served"
-    ],
-    "financial": [
-      "Higher employee costs",
-      "Wasted employee costs",
-      "Lost revenue"
-    ]
-  },
-  {
     "id": "problem-21",
     "operational": [
       "Fewer buyers served",
@@ -471,17 +458,19 @@ test("all approved negative impacts appear in order, default unchecked, and conf
   {
     "id": "problem-28",
     "operational": [
+      "Less employee time available for other work",
       "Fewer tasks completed",
       "Fewer buyers served",
       "Lost leads"
     ],
     "financial": [
       "Higher employee costs",
+      "Wasted employee costs",
       "Lost revenue"
     ]
   }
 ];
-  await expect(page.locator(".problem-card")).toHaveCount(25);
+  await expect(page.locator(".problem-card")).toHaveCount(24);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
   for (const item of expected) {
     item.operational.push(...(addedLabelsByProblem[item.id]??[]));
@@ -872,71 +861,6 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
     ]
   },
   {
-    "id": "problem-20",
-    "ids": [
-      "inbound",
-      "speed",
-      "revival",
-      "guardian",
-      "support",
-      "payments",
-      "reviews",
-      "crm"
-    ],
-    "names": [
-      "Inbound Agent",
-      "Speed-to-Lead Agent",
-      "Lead Revival Agent",
-      "Appointment Guardian Agent",
-      "Customer Support Agent",
-      "Payments & Collections Agent",
-      "Review Request Agent",
-      "CRM Integration"
-    ],
-    "conditions": [
-      {
-        "solutionId": "inbound",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Answering incoming calls."
-      },
-      {
-        "solutionId": "speed",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Calling and qualifying new leads."
-      },
-      {
-        "solutionId": "revival",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Following up with old leads."
-      },
-      {
-        "solutionId": "guardian",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Confirming and rescheduling appointments."
-      },
-      {
-        "solutionId": "support",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Answering routine customer questions and handling supported requests."
-      },
-      {
-        "solutionId": "payments",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Following up on outstanding payments."
-      },
-      {
-        "solutionId": "reviews",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Requesting customer reviews."
-      },
-      {
-        "solutionId": "crm",
-        "type": "conditional",
-        "condition": "Each solution applies only if its specific tasks form part of the manual workload. Manually entering lead information."
-      }
-    ]
-  },
-  {
     "id": "problem-21",
     "ids": [
       "support"
@@ -1025,7 +949,8 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
       "guardian",
       "support",
       "payments",
-      "reviews"
+      "reviews",
+      "crm"
     ],
     "names": [
       "Inbound Agent",
@@ -1034,7 +959,8 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
       "Appointment Guardian Agent",
       "Customer Support Agent",
       "Payments & Collections Agent",
-      "Review Request Agent"
+      "Review Request Agent",
+      "CRM Integration"
     ],
     "conditions": [
       {
@@ -1071,6 +997,11 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
         "solutionId": "reviews",
         "type": "conditional",
         "condition": "Each solution applies only if its specific tasks contribute to the staff's workload. Requesting customer reviews."
+      },
+      {
+        "solutionId": "crm",
+        "type": "conditional",
+        "condition": "Each solution applies only if its specific tasks contribute to the staff\u0027s workload. Manually entering lead information."
       }
     ]
   }
@@ -1078,7 +1009,7 @@ test("all approved problem-to-solution mappings, direct and conditional, and car
   expect(Object.keys(agents)).toHaveLength(9);
   expect(Object.values(agents).filter(agent => agent.kind === "shared-feature").map(agent => agent.name)).toEqual(["Smart Dashboard", "CRM Integration"]);
   await page.goto("/");
-  await expect(page.locator(".problem-card")).toHaveCount(25);
+  await expect(page.locator(".problem-card")).toHaveCount(24);
   for (const item of expected) {
     const problem = problems.find(p => p.id === item.id)!;
     expect(problem.solutions.map(({ solutionId, type, condition }) => ({ solutionId, type, condition }))).toEqual(item.conditions);
@@ -1336,11 +1267,11 @@ test("complete outcome libraries show on every assigned card, irrespective of se
   }
 });
 
-test("all 138 approved personalized relationships are valid and resolve by stable IDs", () => {
-  expect(personalizedFunctionRelationships).toHaveLength(138);
-  expect(pendingPersonalizedRelationships).toHaveLength(8);
+test("all 124 approved personalized relationships are valid and resolve by stable IDs", () => {
+  expect(personalizedFunctionRelationships).toHaveLength(124);
+  expect(pendingPersonalizedRelationships).toHaveLength(7);
   const keys = personalizedFunctionRelationships.map(r => [r.problemId, r.solutionId, r.outcomeId].join("/"));
-  expect(new Set(keys).size).toBe(138);
+  expect(new Set(keys).size).toBe(124);
   for (const rel of personalizedFunctionRelationships) {
     const problem = problems.find(p => p.id === rel.problemId)!;
     const agent = agents[rel.solutionId];
@@ -1404,7 +1335,7 @@ test("personalized functions follow selections, deduplicate, reuse tick green an
     await card.getByText("How the agent functions", { exact: true }).click();
     await expect(card.locator(".function-list li > span")).toHaveText([first,"Collects lead information","Qualifies leads"]);
   }
-  const manual = page.locator('[data-problem="problem-20"]');
+  const manual = page.locator('[data-problem="problem-28"]');
   await manual.getByRole("button", { name: /^Expand/ }).click();
   await manual.getByRole("checkbox", { name: "Lost revenue", exact: true }).check();
   const review = manual.locator('[data-solution="reviews"]');
@@ -1437,7 +1368,7 @@ test("all explanation records correspond to the existing approved relationships"
     }
   }
   expect(allCount).toBe(60);
-  expect(personalizedCount).toBe(138);
+  expect(personalizedCount).toBe(124);
 });
 
 test("every card displays exact approved explanations in order in both viewing modes", async ({ page }) => {
@@ -1550,7 +1481,7 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(entry.locator("details[open]")).toHaveCount(2);
   await expect(fin.locator(".explanation p")).toHaveText(expected);
   await revenue.uncheck(); await expect(fin.locator(".explanation")).toHaveCount(0); await expect(op.locator("h5")).toHaveText(["Fewer lost leads"]);
-  const manual=page.locator('[data-problem="problem-20"]');
+  const manual=page.locator('[data-problem="problem-28"]');
   await manual.getByRole("button",{name:/^Expand/}).click();
   const review=manual.locator('[data-solution="reviews"]'), inbound=manual.locator('[data-solution="inbound"]');
   await manual.getByRole("checkbox",{name:"Lost revenue",exact:true}).check();
@@ -1564,12 +1495,12 @@ test("explanations update dynamically and pending relationships never fall back"
   await expect(review.locator("details").nth(2).locator(".description-content")).toHaveText("");
 });
 
-test("all 37 additional sales-stage selections have valid problem-specific solution relationships",()=>{
+test("all 27 additional sales-stage selections have valid problem-specific solution relationships",()=>{
   const keys=new Set<string>();
-  expect(Object.values(addedLabelsByProblem).flat()).toHaveLength(37);
+  expect(Object.values(addedLabelsByProblem).flat()).toHaveLength(27);
   for(const [problemId,labels] of Object.entries(addedLabelsByProblem)){
     const problem=problems.find(p=>p.id===problemId)!;
-    expect(problem.operationalImpacts.slice(-labels.length).map(i=>i.label)).toEqual(labels);
+    expect(labels.every(label=>problem.operationalImpacts.some(i=>i.label===label))).toBe(true);
     for(const label of labels){
       const impact=problem.operationalImpacts.find(i=>i.label===label)!;
       const mappings=salesStageImpactRelationships.filter(r=>r.problemId===problemId&&r.impactId===impact.id);
