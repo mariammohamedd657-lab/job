@@ -141,7 +141,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-8",
-    name: "No outbound follow-up with warm leads",
+    name: "No outbound follow-up with new leads",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
