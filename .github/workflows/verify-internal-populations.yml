@@ -1,0 +1,28 @@
+name: Verify internal population calculations
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [verification/internal-population-only]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 985e0438f6c9ac971ef6e14098c2daf362a0cd46
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=list --workers=2
