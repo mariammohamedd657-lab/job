@@ -110,6 +110,8 @@ export function ProblemCard({ problem, onProblemConfirmation, onOperationalSelec
             {impacts.length ? <div className="impact-list">{impacts.map(impact => {
               const checked=state.selected[kind].includes(impact.id);
               const toggle=()=>{
+                // Checking an impact confirms its parent, without undoing other selections.
+                if(!checked&&!state.confirmed)onProblemConfirmation?.(problem.id,true);
                 const ids=kind==="financial"?financialImpactSelectionIds(problem,impact.id):[impact.id];
                 for(const id of ids)if(state.selected[kind].includes(id)!==!checked){
                   dispatch({type:"impact",kind,id});

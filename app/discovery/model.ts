@@ -28,7 +28,7 @@ export function problemReducer(state: ProblemState, action: Action): ProblemStat
     case "impact": {
       const current = state.selected[action.kind];
       const next = current.includes(action.id) ? current.filter(id => id !== action.id) : [...current, action.id];
-      return { ...state, selected: { ...state.selected, [action.kind]: next } };
+      return { ...state, confirmed: state.confirmed || !current.includes(action.id), selected: { ...state.selected, [action.kind]: next } };
     }
   }
 }

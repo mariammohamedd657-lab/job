@@ -1,11 +1,11 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {QuantityRegistryProvider} from "./RegistryContext";
 import { configs, sectionOrder, type Section, type Field } from "./config";
 import { solve, format, type Figures } from "./solver";
 import { quantificationStatus } from "./status";
 import InvestmentPanels from "./InvestmentPanels";
-import {agents,problems} from "../discovery/data";
+import {agents,problems,problemCategories} from "../discovery/data";
 import ProblemSelector from "./ProblemSelector";
 import OperationalImpacts from "./OperationalImpacts";
 import FinancialImpacts,{ContentRoutes} from "./FinancialImpacts";
@@ -40,9 +40,17 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  <div className="q-controls"><label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>Show calculations</label><div><button type="button" onClick={()=>{const next={...raw};for(const field of Object.values(c.fields).flat())delete next[field.key];for(const field of sectionOrder.flatMap(s=>routeFields(baseSupplementalRoutes(c,s))))delete next[field.key];setRaw(next);}}>Reset</button><button type="button" onClick={()=>{const next={...raw};for(const field of Object.values(c.fields).flat())delete next[field.key];setRaw({...next,...c.example});}}>Load example</button></div></div>
  <p className="q-note">Green values are calculated automatically. Figures entered manually are preserved when switching problems. Example figures are hypothetical.</p></div>;
 }
-export default function Quantification({confirmedProblems = {},operationalSelections = {},financialSelections = {}}:{confirmedProblems?:Record<string,boolean>;operationalSelections?:Record<string,string[]>;financialSelections?:Record<string,string[]>} = {}){
+export default function Quantification({active=true,confirmedProblems = {},operationalSelections = {},financialSelections = {}}:{active?:boolean;confirmedProblems?:Record<string,boolean>;operationalSelections?:Record<string,string[]>;financialSelections?:Record<string,string[]>} = {}){
  const [open,setOpen]=useState<boolean[]>([true,false,false]);
- const [selected,setSelected]=useState(configs[0].id);
+ const firstConfirmed=problemCategories.flatMap(category=>category.problemIds).find(id=>confirmedProblems[id]&&configs.some(config=>config.id===id));
+ const [selected,setSelected]=useState(firstConfirmed??configs[0].id);
+ const wasActive=useRef(false);
+ useEffect(()=>{
+  // The persistent workspace remains mounted on Discovery. Only select the
+  // topmost confirmed problem when entering Quantification, not on each render.
+  if(active&&!wasActive.current&&firstConfirmed)setSelected(firstConfirmed);
+  wasActive.current=active;
+ },[active,firstConfirmed]);
  const [figures,setFigures]=useState<Record<string,Figures>>({});
  const [show,setShow]=useState(false);
  const [shortfall,setShortfall]=useState(false);

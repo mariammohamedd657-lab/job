@@ -216,7 +216,7 @@ test("existing problem titles and sample agent content are preserved", async ({ 
   await expect(guardian.locator(".outcome-list").getByText("Less wasted employee costs", { exact: true })).toBeVisible();
 });
 
-test("all approved negative impacts appear exactly in order, default unchecked, and remain independent", async ({ page }) => {
+test("all approved negative impacts appear in order, default unchecked, and confirm their parent", async ({ page }) => {
   test.setTimeout(120000);
   await page.goto("/");
   const expected = [
@@ -529,7 +529,9 @@ test("all approved negative impacts appear exactly in order, default unchecked, 
         await expect(input).not.toBeChecked();
       }
     }
-    await expect(card.getByRole("checkbox").first()).not.toBeChecked();
+    // Removing an impact does not undo the parent problem confirmation.
+    if(item.operational.length||financialLabels.length)await expect(card.getByRole("checkbox").first()).toBeChecked();
+    else await expect(card.getByRole("checkbox").first()).not.toBeChecked();
     await card.getByRole("button", { name: /^Collapse/ }).click();
   }
   const missed = page.locator('[data-problem="problem-1"]');

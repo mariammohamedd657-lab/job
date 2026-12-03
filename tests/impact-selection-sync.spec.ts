@@ -72,3 +72,34 @@ test("consolidated operating costs show one card and retain optional wasted-cost
  await page.getByRole("link",{name:"Discovery"}).click();await check.uncheck();
  await page.getByRole("link",{name:"Quantification"}).click();await expect(page.locator(".fin-card")).toHaveCount(0);
 });
+
+test("checking either impact type confirms its parent and opens the topmost confirmed problem",async({page})=>{
+ await page.goto("/");
+ const later=page.locator('[data-problem="problem-28"]'),earlier=page.locator('[data-problem="problem-9"]');
+ const missed=page.locator('[data-problem="problem-1"]');
+ await later.locator(".problem-toggle").click();
+ const lateParent=later.locator(".problem-confirm input");
+ await expect(lateParent).not.toBeChecked();
+ await later.getByRole("checkbox",{name:"Cash lost",exact:true}).check();
+ await expect(lateParent).toBeChecked();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-status","incomplete");
+ await page.getByRole("button",{name:"Negative financial impacts",exact:true}).click();
+ await expect(page.locator('[data-financial-impact="F5"]')).toBeVisible();
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await earlier.locator(".problem-toggle").click();
+ await earlier.getByRole("checkbox",{name:"Lost leads",exact:true}).check();
+ await expect(earlier.locator(".problem-confirm input")).toBeChecked();
+ await expect(missed.locator(".problem-confirm input")).not.toBeChecked();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-9");
+ await choose(page,"problem-28");
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await earlier.getByRole("checkbox",{name:"Lost leads",exact:true}).uncheck();
+ await expect(earlier.locator(".problem-confirm input")).toBeChecked();
+ await earlier.locator(".problem-confirm input").uncheck();
+ await page.getByRole("link",{name:"Quantification"}).click();
+ await expect(page.locator("#q-problem")).toHaveAttribute("data-value","problem-28");
+});
