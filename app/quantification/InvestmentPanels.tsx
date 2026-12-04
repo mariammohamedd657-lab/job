@@ -4,7 +4,7 @@ import {targetNames,targetValues,editTarget,targetPeriods,monthlyFactor,packageR
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
 import NumericalInput from "./NumericalInput";
-import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
+import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes,targetStageKeys,solveHistoricalSalesFunnel} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
 type Props={onPitchTargetChange?:(value:string)=>void;result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
@@ -210,7 +210,8 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts,true);
  }
  const v=(key:string)=>resolved(core,key);
- const baselineRateValues=Object.fromEntries(baselineRates.map(k=>[k,v(k)]));
+ const historicalFunnel=solveHistoricalSalesFunnel(coreRaw,independentCurrent("Buyers"));
+ const baselineRateValues=Object.fromEntries(baselineRates.map(k=>[k,resolved(historicalFunnel,k)]));
  const b=v;
  inferredCurrentCloses=currentSales.blocked.has("buyers")?undefined:v("currentCloses");
  inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:v("currentCosts");
@@ -242,12 +243,19 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  for(const name of targetNames){
   const t=targets[name],scope=methodScope(name)+(name==="Monthly costs"?":"+costRoute:"");
   const avg=name==="Revenue"?(dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue")):baseDealProfit;
-  const solveMethod=(change:Num)=>name==="Monthly costs"?solveTargetCosts(methodRaw(scope),change,resolved(baseline,costSpec.average)):solveTargetSales(methodRaw(scope),{change,average:avg,rates:baselineRateValues},name,salesRoute(name));
-  let r=solveMethod(t.conflict?undefined:t.change);
-  const inferred=resolved(r,"change");
-  if(t.change===undefined&&inferred!==undefined&&!t.conflict){
-   targets[name]=targetValues(name,{...Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),change:String(inferred)},linkCurrent(name));
-   r=solveMethod(targets[name].change);
+  const currentCloses=!currentSales.blocked.has("buyers")&&!historicalFunnel.blocked.has("currentCloses")?resolved(historicalFunnel,"currentCloses")??independentCurrent("Buyers"):undefined;
+  const safeEconomics=!dealHistoricalConflict&&!dealBase.blocked.has(name==="Revenue"?"averageRevenue":"averageProfit")&&!currentSales.blocked.has(currentSaleKeys[name]);
+  const solveMethod=(goal:typeof t)=>name==="Monthly costs"?solveTargetCosts(methodRaw(scope),goal.conflict?undefined:goal.change,resolved(baseline,costSpec.average)):solveTargetSales(methodRaw(scope),{change:goal.conflict?undefined:goal.change,average:avg,rates:baselineRateValues,current:goal.conflict?undefined:goal.current,target:goal.conflict?undefined:goal.target,currentCloses:goal.conflict||!safeEconomics?undefined:currentCloses},name,salesRoute(name));
+  let r=solveMethod(t);
+  if(!t.conflict&&!r.errors.length){
+   const inputs=Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""]));
+   for(const [field,key] of [["current","baselineAmount"],["target","targetAmount"],["change","change"]] as const){
+    const inferred=resolved(r,key);
+    if(t[field]===undefined&&inferred!==undefined)inputs[field]=String(inferred);
+   }
+   targets[name]=targetValues(name,inputs,linkCurrent(name));
+   // Re-enter after the rate/target equations determine additional values.
+   r=solveMethod(targets[name]);
   }
   targetMethods.set(name,r);
  }
@@ -301,7 +309,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  // Comparison is read-only presentation: use the existing monthly AED values
  // and target method results. Never write a target requirement into the solution.
  type ComparisonStatus="met"|"miss"|"unknown";
- type Comparison={status:ComparisonStatus;comment:string;label?:string;intermediate?:string;calculation?:string;context?:string};
+ type Comparison={status:ComparisonStatus;comment:string;label?:string;intermediate?:string;calculation?:string;context?:string;requirement?:string};
  const comparing=comparisonView==="Target comparison";
  const comparisonLabel=(name:TargetName)=>name==="Monthly costs"?"Operating costs":targetDisplay(name);
  const compareAmount=(actual:Num,required:Num,unit:string,lower=false,label?:string):Comparison=>{
@@ -328,6 +336,8 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
    const required=invalid?undefined:useTotal?t.target:useChange?t.change:undefined;
    const actual=useTotal?total:useChange?(isCost?v("removed"):extra):undefined;
    const compare=compareAmount(actual,required,isCloses?"Closes":"AED",isCost&&useTotal);
+   if(!invalid&&required!==undefined)compare.requirement=(useTotal?"Target: ":"Required: ")+(isCloses?fmt(required)+" Closes":money(required));
+   if(!invalid&&isCloses&&t.change!==undefined)compare.requirement="Extra closes needed: "+fmt(t.change)+" Closes"+(useTotal&&t.target!==undefined?" · Target: "+fmt(t.target)+" Closes":"");
    if(!invalid&&!isCost&&!isCloses&&useTotal){
     compare.intermediate=(name==="Revenue"?"Total new monthly revenue":"Total new monthly profit from sales")+": "+money(total);
     compare.calculation=fmt(mul(current,fx))+" + "+fmt(mul(extra,fx))+" = "+money(total);
@@ -336,26 +346,25 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   }
   if(optional.payback){
    const required=payTargetResolved;
-   const comparison=financial.noPayback&&required!==undefined&&!core.blocked.has("payback")?{status:"miss" as const,comment:"Investment not recovered"}:compareAmount(core.blocked.has("payback")?undefined:financial.payback,required,"Months",true);
+   const comparison:Comparison=financial.noPayback&&required!==undefined&&!core.blocked.has("payback")?{status:"miss",comment:"Investment not recovered"}:compareAmount(core.blocked.has("payback")?undefined:financial.payback,required,"Months",true);
+   if(required!==undefined)comparison.requirement="Target: "+fmt(required)+" Months";
    primaryComparisons.set("payback",comparison);primaryNames.set("payback","Payback");
   }
   if(optional.roi){
-   primaryComparisons.set("roi",compareAmount(financial.total===undefined||financial.total<=0||financial.after===undefined?undefined:financial.roi,roiTargetResolved,"%"));primaryNames.set("roi","ROI");
+   const comparison=compareAmount(financial.total===undefined||financial.total<=0||financial.after===undefined?undefined:financial.roi,roiTargetResolved,"%");if(roiTargetResolved!==undefined)comparison.requirement="Target: "+fmt(roiTargetResolved)+"%";primaryComparisons.set("roi",comparison);primaryNames.set("roi","ROI");
   }
  }
  const supportComparisons=new Map<string,Comparison[]>();
  if(comparing&&compareSupporting){
-  const methodKeys=["leads","qualified","bookings","attendance","closes"];
   for(const name of selected){
    if(name==="Monthly costs")continue;
-   const method=targetMethods.get(name),route=salesRoute(name),first=targetSalesRoutes.indexOf(route as typeof targetSalesRoutes[number])-1;
+   const method=targetMethods.get(name);
    solutionStages.forEach((stage,i)=>{
-    if(route!=="Full sales process"&&i!==first&&i!==4)return;
     if(i===4&&name==="Buyers")return; // the primary closes comparison already covers it
-    const required=method&&!targets[name].conflict?resolved(method,methodKeys[i]):undefined;
+    const required=method&&!targets[name].conflict?resolved(method,targetStageKeys[i]):undefined;
     const comparison=compareAmount(v(stage.key),required,stage.unit,false,comparisonLabel(name));
     comparison.context="At current conversion rates";
-    if(required!==undefined)comparison.calculation="Required extra "+stage.label+": "+fmt(required)+" "+stage.unit;
+    if(required!==undefined)comparison.requirement="Required extra "+stage.label+": "+fmt(required)+" "+stage.unit;
     supportComparisons.set(stage.key,[...(supportComparisons.get(stage.key)??[]),comparison]);
    });
   }
@@ -365,7 +374,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
    if(label==="ROI")fields.push(["totalProfit","net","AED"]);
    for(const [requiredKey,actualKey,unit] of fields){
     const required=resolved(method,requiredKey),item=compareAmount(v(actualKey),required,unit,false,label);
-    if(required!==undefined)item.calculation="Required: "+(unit==="AED"?money(required):fmt(required)+" "+unit);
+    if(required!==undefined)item.requirement="Required: "+(unit==="AED"?money(required):fmt(required)+" "+unit);
     supportComparisons.set(actualKey,[...(supportComparisons.get(actualKey)??[]),item]);
    }
   }
@@ -379,8 +388,8 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const primary=primaryComparisons.get(key),support=supportComparisons.get(key)??[];
   if(!primary&&!support.length)return null;
   return <div className="inv-comparison-notes" data-comparison-for={key}>
-   {primary&&<>{primary.intermediate&&<div className="inv-comparison-detail">{primary.intermediate}</div>}<div className={"inv-comparison-comment inv-comparison-text-"+primary.status}>{primary.comment}</div>{show&&primary.calculation&&<div className="inv-comparison-detail">{primary.calculation}</div>}</>}
-   {support.map(item=><div key={item.label} className={"inv-comparison-comment inv-comparison-text-"+item.status}>{item.label}: {item.comment}{show&&item.calculation&&<div className="inv-comparison-detail">{item.calculation}</div>}</div>)}
+   {primary&&<>{primary.intermediate&&<div className="inv-comparison-detail">{primary.intermediate}</div>}<div className={"inv-comparison-comment inv-comparison-text-"+primary.status}>{primary.comment}</div>{primary.requirement&&<div className="inv-comparison-detail" data-target-requirement>{primary.requirement}</div>}{show&&primary.calculation&&<div className="inv-comparison-detail">{primary.calculation}</div>}</>}
+   {support.map(item=><div key={item.label} className={"inv-comparison-comment inv-comparison-text-"+item.status}>{item.label}: {item.comment}{item.requirement&&<div className="inv-comparison-detail" data-target-requirement>{item.requirement}</div>}{show&&item.calculation&&<div className="inv-comparison-detail">{item.calculation}</div>}</div>)}
    {support.some(item=>item.context)&&<div className="inv-comparison-detail">At current conversion rates</div>}
   </div>;
  };

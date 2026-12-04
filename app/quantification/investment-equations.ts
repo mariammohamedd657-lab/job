@@ -103,6 +103,13 @@ const currentRateEdges=[
  ["currentCloses","currentQualified","qualifiedClose"],
  ["currentCloses","currentBookings","bookingClose"]
 ] as const;
+// Historical conversion rates are solved independently of projections.
+// A contradictory projected scenario must not erase valid target inputs.
+export function solveHistoricalSalesFunnel(raw:Values,currentCloses:Num){
+ const relations=currentRateEdges.map(([downstream,upstream,rate])=>p(downstream,upstream,rate,.01));
+ relations.push(p("bookingClose","bookingAttendance","attendanceClose",.01),p("qualifiedClose","qualifiedBooking","bookingClose",.01),p("leadClose","leadQualified","qualifiedClose",.01));
+ return graph(raw,{currentCloses},relations,{rates:currentRateEdges.map(edge=>edge[2]),denominators:currentRateEdges.map(([,denominator,rate])=>({denominator,rate})),bounds:false});
+}
 export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export const runningReferenceRates={minuteCost:"1.40",lines:"2850",whatsappPerLead:"0.15"} as const;
 export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts,useReferenceRates=false){
@@ -195,15 +202,33 @@ export function solveCallVolume(raw:Values):Result{
  ],{labels,rates:["outboundAnswerRate"],actualIntegerKeys:["inboundCalls","outboundAttempts","answeredOutbound","totalCallVolume"],denominators:[{rate:"outboundAnswerRate",denominator:"outboundAttempts"}],subsets:[{population:"outboundAttempts",member:"answeredOutbound",label:"Answered outbound calls cannot exceed outbound call attempts"}],bounds:true});
 }
 export const targetSalesRoutes=["Full sales process","Leads","Qualified leads","Bookings","Attendance"] as const;
-export function solveTargetSales(raw:Values,facts:{change:Num;average:Num;rates:Record<string,Num>},name:string,route:string){
- const edges=route==="Full sales process"?[["qualified","leads","leadQualified"],["bookings","qualified","qualifiedBooking"],["attendance","bookings","bookingAttendance"],["closes","attendance","attendanceClose"]]:[[ "closes",route==="Leads"?"leads":route==="Qualified leads"?"qualified":route==="Bookings"?"bookings":"attendance",route==="Leads"?"leadClose":route==="Qualified leads"?"qualifiedClose":route==="Bookings"?"bookingClose":"attendanceClose"]];
+// Every sales method reads the same requirement graph. A dropdown only
+// changes the visible fields, not the equations or identity of the quantities.
+export const targetStageKeys=["leads","qualified","bookings","attendance","closes"] as const;
+export type TargetSalesFacts={change:Num;average:Num;rates:Record<string,Num>;current?:Num;target?:Num;currentCloses?:Num};
+export function solveTargetSales(raw:Values,facts:TargetSalesFacts,name:string,_route:string){
+ const edges=[["qualified","leads","leadQualified"],["bookings","qualified","qualifiedBooking"],["attendance","bookings","bookingAttendance"],["closes","attendance","attendanceClose"],["closes","leads","leadClose"],["closes","qualified","qualifiedClose"],["closes","bookings","bookingClose"]].filter(([, ,rate])=>facts.rates[rate]!==undefined);
+ // Do not invent a historical conversion rate from goal requirements.
  const relations=edges.map(([a,b,c])=>p(a,b,c,.01));
- if(name==="Buyers")relations.push(linear("Required extra buyers = required extra closes, when one buyer is one close",{change:1,closes:-1}));
- else relations.push(p("change","closes","average"));
- const fixed:Record<string,Num>={change:facts.change};
- if(name!=="Buyers")fixed.average=facts.average;
+ const fixed:Record<string,Num>={change:facts.change,baselineAmount:facts.current,targetAmount:facts.target};
+ relations.push(linear("Target amount = current amount + increase",{targetAmount:1,baselineAmount:-1,change:-1}));
+ if(name==="Buyers"){
+  relations.push(linear("Required extra closes = required increase in closes",{change:1,closes:-1}));
+ }else{
+  fixed.average=facts.average;
+  relations.push(p("change","closes","average"));
+  // The goal can imply a baseline average when actual closes are known.
+  // These values remain in the target graph, never written as historical
+  // figures or projected solution results.
+  if(facts.currentCloses!==undefined&&facts.currentCloses>0){
+   fixed.currentCloses=facts.currentCloses;
+   relations.push(p("baselineAmount","currentCloses","average"),
+    linear("Target closes = current closes + required extra closes",{targetCloses:1,currentCloses:-1,closes:-1}),
+    p("targetAmount","targetCloses","average"));
+  }
+ }
  for(const [, ,rate] of edges)fixed[rate]=facts.rates[rate];
- return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),signed:["change","average"],bounds:true});
+ return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),extraFields:[...targetStageKeys],signed:["change",...(name==="Profit from sales"?["average","baselineAmount","targetAmount"]:[])],bounds:true});
 }
 export function solveTargetCosts(raw:Values,change:Num,average:Num){
  return graph(raw,{change,average},[p("change","decrease","average")],{signed:["change"],bounds:true});

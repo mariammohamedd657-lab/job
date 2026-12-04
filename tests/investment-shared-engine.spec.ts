@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {editTarget,targetValues,monthlyFactor} from "../app/quantification/investment-model";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment} from "../app/quantification/investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveHistoricalSalesFunnel} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
@@ -423,11 +423,11 @@ test("browser: target comparison is read-only, right-aligned and respects indepe
  const notes=inv.locator('[data-comparison-for="businessCostsAfter"]');
  await expect(notes).toHaveCount(0);
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
- await expect(notes).toHaveText("Below target by 5,000 AED");
+ await expect(notes.locator(".inv-comparison-comment")).toHaveText("Below target by 5,000 AED");
  await expect(notes).toHaveCSS("text-align","right");
  await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
  await target.getByLabel("Target operating costs",{exact:true}).fill("35000");
- await expect(notes).toHaveText("Exceeds target by 5,000 AED");
+ await expect(notes.locator(".inv-comparison-comment")).toHaveText("Exceeds target by 5,000 AED");
  await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(notes).toHaveCount(0);
@@ -869,3 +869,49 @@ test("browser: Numbers now call volume uses actual call counts and keeps the sal
  expect(resolved(solveInvestmentCore({running:"1000"},facts,false,true,undefined,true),"running")).toBe(1000);
  expect(resolved(solveInvestmentCore({minuteCost:"",lines:"",whatsappPerLead:""},facts,true,true,undefined,true),"minuteCost")).toBeUndefined();
  });
+
+
+test("target requirements use all available historical rates independently of the selected method",()=>{
+ const rates={leadQualified:40,qualifiedBooking:50,bookingAttendance:80,attendanceClose:25,leadClose:4,qualifiedClose:10,bookingClose:20};
+ for(const method of ["Full sales process","Leads","Qualified leads","Bookings","Attendance"]){
+  const result=solveTargetSales({}, {change:10000,average:1000,rates}, "Revenue",method);
+  expect(result.errors).toEqual([]);
+  for(const [key,value] of Object.entries({leads:250,qualified:100,bookings:50,attendance:40,closes:10}))expect(resolved(result,key),method+" "+key).toBeCloseTo(value);
+ }
+ const partial=solveTargetSales({}, {change:10000,average:1000,rates:{leadClose:5,attendanceClose:25}}, "Revenue","Full sales process");
+ expect(resolved(partial,"leads")).toBeCloseTo(200);expect(resolved(partial,"attendance")).toBeCloseTo(40);expect(resolved(partial,"qualified")).toBeUndefined();
+ const reverse=solveTargetSales({bookings:"50"},{change:undefined,average:1000,rates},"Revenue","Leads");
+ expect(resolved(reverse,"change")).toBeCloseTo(10000);expect(resolved(reverse,"leads")).toBeCloseTo(250);
+ const implied=solveTargetSales({}, {change:563234,average:undefined,current:5677908,target:6241142,currentCloses:12,rates:{leadQualified:2354/5678*100,qualifiedBooking:345/2354*100,bookingAttendance:78/345*100,attendanceClose:12/78*100}}, "Revenue","Full sales process");
+ expect(implied.errors).toEqual([]);expect(resolved(implied,"average")).toBeCloseTo(473159);expect(resolved(implied,"leads")).toBeCloseTo(5678*563234/5677908);
+ const combined=solveTargetSales({closes:"10"},{change:undefined,average:undefined,target:60000,currentCloses:50,rates},"Revenue","Full sales process");
+ expect(combined.errors).toEqual([]);expect(resolved(combined,"average")).toBeCloseTo(1000);expect(resolved(combined,"change")).toBeCloseTo(10000);
+});
+
+test("browser: target requirements transfer immediately without changing independent solution results",async({page})=>{
+ test.setTimeout(90000);
+ await page.goto("/quantification");
+ const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ for(const [name,value] of [["Current leads","1000"],["Current qualified leads","400"],["Current bookings","200"],["Current attendance","160"],["Current closes","40"]])await now.getByLabel(name,{exact:true}).filter({visible:true}).first().fill(value);
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
+ await target.getByLabel("Target revenue",{exact:true}).fill("50000");await target.getByLabel("Increase needed",{exact:true}).fill("10000");
+ await target.getByRole("button",{name:"Method",exact:true}).click();
+ const stages=[["leads","solutionLeads","250","Leads"],["qualified","solutionQualified","100","Leads"],["bookings","solutionBookings","50","Bookings"],["attendance","solutionAttendance","40","Appointments"],["closes","solutionCloses","10","Closes"]] as const;
+ for(const [key,,value] of stages)await expect(target.locator('[data-investment-quantity="method:Revenue:'+key+'"]')).toHaveValue(value);
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ for(const [,key,value,unit] of stages){await expect(inv.locator('[data-comparison-for="'+key+'"] [data-target-requirement]')).toContainText(value+" "+unit);await expect(inv.locator('[data-investment-quantity="'+key+'"]')).toHaveValue("");}
+ await target.getByRole("combobox",{name:"Revenue method",exact:true}).click();await target.getByRole("option",{name:"Bookings",exact:true}).click();
+ await expect(inv.locator('[data-comparison-for="solutionLeads"] [data-target-requirement]')).toContainText("250 Leads");
+ await target.getByLabel("Increase needed",{exact:true}).fill("20000");
+ await expect(inv.locator('[data-comparison-for="solutionCloses"] [data-target-requirement]')).toContainText("26.6667 Closes");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
+ await expect(inv.locator("[data-target-requirement]")).toHaveCount(0);
+ await expect(now.getByLabel("Current revenue value",{exact:true})).toHaveValue("");
+});
+
+
+test("historical funnel supplies target rates even if the projected scenario contradicts itself",()=>{
+ const r=solveHistoricalSalesFunnel({currentLeads:"1000",currentQualified:"400",currentBookings:"200",currentAttendance:"160",currentCloses:"40",solutionCloses:"100",afterCloses:"999"},40);
+ expect(r.errors).toEqual([]);expect(resolved(r,"leadClose")).toBeCloseTo(4);expect(resolved(r,"attendanceClose")).toBeCloseTo(25);
+});
