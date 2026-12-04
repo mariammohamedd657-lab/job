@@ -3,6 +3,8 @@ import {useState,type ReactNode} from "react";
 import {problems,problemCategories} from "../discovery/data";
 import {branches,evidence,cases,paymentMethod} from "./method-data";
 import "./presentation.css";
+import Product from "./Product";
+import type {ActivitySelections} from "../discovery/problem-scopes";
 
 type Goal="closes"|"revenue"|"profit"|"costs"|"workload"|"expansion"|"cash";
 const goalOptions:[Goal,string][]=[["closes","More closes"],["revenue","More revenue"],["profit","More profit"],["costs","Lower operating costs"],["workload","Less employee workload"],["expansion","Business expansion"],["cash","Better cash collection"]];
@@ -20,11 +22,12 @@ function Chevron({open}:{open:boolean}){return <svg className="pr-chevron" viewB
 function Check(){return <svg className="pr-green" viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>}
 function Screen(){return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 3h18M4 3v13h16V3M12 16v5m-4 0 4-5 4 5M8 8h8m-8 4h5"/></svg>}
 function inferredGoal(target:string):Goal{const t=target.toLowerCase();return t.includes("closes")?"closes":t.includes("profit")?"profit":t.includes("operating costs")?"costs":t.includes("cash")?"cash":t.includes("revenue")?"revenue":"closes";}
-export default function Presentation({confirmed,target,employeeCauses}:{confirmed:Record<string,boolean>;target:string;employeeCauses:string[]}){
+export default function Presentation({confirmed,target,employeeCauses,activities={},operational={},financial={}}:{confirmed:Record<string,boolean>;target:string;employeeCauses:string[];activities?:ActivitySelections;operational?:Record<string,string[]>;financial?:Record<string,string[]>}){
  const selected=problemCategories.flatMap(category=>category.problemIds).map(id=>problems.find(p=>p.id===id)).filter((p):p is (typeof problems)[number]=>!!p&&!!confirmed[p.id]&&!!branches[p.id]);
  const [currentId,setCurrentId]=useState("");
  const current=selected.findIndex(p=>p.id===currentId);const index=current<0?0:current;
  const problem=selected[index];const branch=problem&&branches[problem.id];
+ const [section,setSection]=useState<"method"|"product">("method");
  const [method,setMethod]=useState(false);
  const [openEvidence,setOpenEvidence]=useState<Record<string,number[]>>({});
  const [openCases,setOpenCases]=useState<Record<string,number[]>>({});
@@ -47,7 +50,8 @@ export default function Presentation({confirmed,target,employeeCauses}:{confirme
  const eOpen=problem?(openEvidence[problem.id]??evidenceIds):[];const cOpen=problem?(openCases[problem.id]??[]):[];
  return <main className="pr-page"><div className="pr-content"><section className="pr-card">
  <header className="pr-header"><h1><Screen/>Presentation</h1></header>
- <div className="pr-panel"><div className="pr-row pr-start"><svg className="pr-green" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><div><div className="pr-green pr-medium">Method — Underlying thesis</div></div></div></div>
+ <div className="pr-tabbar" role="group" aria-label="Presentation section">{(["method","product"] as const).map(item=><button key={item} className="pr-panel pr-tab pr-green pr-medium" aria-pressed={section===item} onClick={()=>setSection(item)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>{item==="method"?"Method — Underlying thesis":"Product — Technical vehicle"}</button>)}</div>
+ <div className="pr-method" hidden={section!=="method"}>
  <div className="pr-panel"><button className="pr-toggle pr-yellow" aria-expanded={method} onClick={()=>setMethod(!method)}><span>A. Explain what the method is</span><Chevron open={method}/></button>{method&&<Quote>AI voice automation uses artificial intelligence to speak to customers and complete tasks that employees would otherwise have to do manually, such as answering calls, contacting leads, answering questions and arranging appointments.</Quote>}</div>
  <small>Selected problems</small>
  {!problem||!branch?<div className="pr-panel"><small>Confirm a problem in Discovery to see its presentation here.</small></div>:<>
@@ -68,5 +72,6 @@ export default function Presentation({confirmed,target,employeeCauses}:{confirme
  <Quote>So based on what we've gone through, can you see why {branch.confirm}?</Quote>{paymentSelected&&<Quote>Can you see why {paymentMethod.confirm}?</Quote>}
  <hr/><footer className="pr-footer"><button disabled={index===0} onClick={()=>setCurrentId(selected[index-1].id)}>← Previous problem</button><button disabled={index===selected.length-1} onClick={()=>setCurrentId(selected[index+1].id)}>Next problem →</button></footer>
  </div></>}
+ </div><div hidden={section!=="product"}><Product confirmed={confirmed} activities={activities} employeeCauses={employeeCauses} operational={operational} financial={financial} goal={goal} amount={amount} period={period} desired={desired} verb={verb} combined={combined} businessGoal={businessGoal} setGoal={setGoalOverride} setAmount={v=>setTargets(old=>({...old,[goal]:v}))} setCombined={setCombined} setBusinessGoal={setBusinessGoal} seen={seen} seenCases={seenCases} toggleEvidence={id=>setSeen(old=>toggle(old,id))} toggleCase={id=>setSeenCases(old=>toggle(old,id))}/></div>
  </section></div></main>;
 }
