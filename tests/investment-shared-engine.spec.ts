@@ -419,20 +419,22 @@ test("browser: target comparison is read-only, right-aligned and respects indepe
  await inv.getByLabel("Total new operating costs value",{exact:true}).fill("40000");
  await target.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
  await target.getByLabel("Target operating costs",{exact:true}).fill("45000");
- const value=inv.getByLabel("Total new operating costs value",{exact:true});
+ const value=inv.locator('[data-investment-quantity="businessCostsAfter"]');
  const notes=inv.locator('[data-comparison-for="businessCostsAfter"]');
  await expect(notes).toHaveCount(0);
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await expect(notes.locator(".inv-comparison-comment")).toHaveText("Below target by 5,000 AED");
  await expect(notes).toHaveCSS("text-align","right");
- await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
+ await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(45000);
  await target.getByLabel("Target operating costs",{exact:true}).fill("35000");
  await expect(notes.locator(".inv-comparison-comment")).toHaveText("Exceeds target by 5,000 AED");
- await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
+ await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(35000);
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(notes).toHaveCount(0);
  await expect.poll(async()=>Number((await value.inputValue()).replaceAll(",",""))).toBe(40000);
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await target.getByRole("checkbox",{name:"Operating costs",exact:true}).uncheck();
  await expect(notes).toHaveCount(0);
 });
@@ -442,8 +444,9 @@ test("browser: unknown primary comparison does not invent a solution result",asy
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
  await target.getByLabel("Target revenue",{exact:true}).fill("100000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="salesRevenue"] .inv-comparison-comment')).toHaveText("Insufficient information");
- await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("");
+ await expect(inv.getByLabel("Extra monthly revenue from closes only needed value",{exact:true})).toHaveValue("");
  await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toHaveCount(0);
 });
@@ -498,8 +501,10 @@ test("browser: target-only inferred closes do not populate Numbers now or expect
  await expect(now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first()).toHaveValue("");
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Falls short by 25 closes");
  await target.getByLabel("Target closes",{exact:true}).fill("60");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.getByLabel("Closes after solution",{exact:true})).toHaveValue("75");
  await expect(now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first()).toHaveValue("");
 });
@@ -522,13 +527,27 @@ test("browser: all six primary targets, periods, currency and independent soluti
  await fill(target,"target:Revenue:target","4200000");await fill(target,"target:Profit from sales:target","160000");
  await fill(target,"target:Monthly costs:target","45000");await fill(target,"target:Buyers:target","70");
  await fill(target,"targetPayback","4");await fill(target,"roiTarget","200");
+ const values=async()=>Promise.all(["solutionCloses","salesRevenue","profit","businessCostsAfter","gain","net","roi"].map(key=>inv.locator('[data-investment-quantity="'+key+'"]:visible').first().inputValue()));
+ const originalProjection=await values();
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
  const note=(key:string)=>inv.locator('[data-comparison-for="'+key+'"] .inv-comparison-comment').first();
  for(const [key,message] of [["salesRevenue","Above target by 25,000 AED"],["profit","Falls short by 10,000 AED"],["businessCostsAfter","Below target by 5,000 AED"],["solutionCloses","Above target by 5 closes"],["payback","Earlier than target by 1 month"]])await expect(note(key)).toHaveText(message);
  await expect(note("roi")).toContainText("Falls short by 41.1765 percentage points");
- const values=async()=>Promise.all(["solutionCloses","salesRevenue","profit","businessCostsAfter","gain","net","roi"].map(key=>inv.locator('[data-investment-quantity="'+key+'"]:visible').first().inputValue()));
+
  const original=await values();
+ const transferred=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
+ await expect(transferred("salesRevenue")).toHaveValue("100,000");
+ await expect(transferred("profit")).toHaveValue("60,000");
+ await expect(transferred("businessCostsAfter")).toHaveValue("45,000");
+ await expect(transferred("removed")).toHaveValue("5,000");
+ await expect(transferred("payback")).toHaveValue("4");
+ await expect(transferred("roi")).toHaveValue("200");
+ await inv.getByLabel("Requirement source for solutionCloses",{exact:true}).selectOption("Profit from sales");
+ await expect(transferred("solutionCloses")).toHaveValue("30");
+ await inv.getByLabel("Requirement source for solutionCloses",{exact:true}).selectOption("Revenue");
+ await expect(transferred("solutionCloses")).toHaveValue("20");
  for(const [period,amount] of [["Daily",350000*12/365],["Weekly",350000*12/52],["Monthly",350000],["Yearly",4200000]] as const){
   await select(target,"Revenue period",period);await fill(target,"target:Revenue:target",String(amount));
   await expect(note("salesRevenue")).toHaveText("Above target by 25,000 AED");
@@ -538,7 +557,7 @@ test("browser: all six primary targets, periods, currency and independent soluti
  await expect(note("salesRevenue")).toContainText("USD");await expect(note("solutionCloses")).toHaveText("Above target by 5 closes");
  await select(inv,"Investment currency","AED");expect(await values()).toEqual(original);
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
- await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(["25",...original.slice(1)]);
+ await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(originalProjection);
 });
 
 test("current conversion rates and actual funnel counts use one independent solver in both directions",()=>{
@@ -570,6 +589,7 @@ test("browser: supporting comparisons calculate historical rates from the curren
  await inv.getByLabel("Extra leads value",{exact:true}).fill("300");
  await inv.getByLabel("Extra closes value",{exact:true}).fill("25");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toContainText("Falls short by 100 leads");
  await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above target by 5 closes");
 });
@@ -900,6 +920,7 @@ test("browser: target requirements transfer immediately without changing indepen
  const stages=[["leads","solutionLeads","250","Leads"],["qualified","solutionQualified","100","Leads"],["bookings","solutionBookings","50","Bookings"],["attendance","solutionAttendance","40","Appointments"],["closes","solutionCloses","10","Closes"]] as const;
  for(const [key,,value] of stages)await expect(target.locator('[data-investment-quantity="method:Revenue:'+key+'"]')).toHaveValue(value);
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  for(const [,key,value,unit] of stages){await expect(inv.locator('[data-comparison-for="'+key+'"] [data-target-requirement]')).toContainText(value+" "+unit);await expect(inv.locator('[data-investment-quantity="'+key+'"]')).toHaveValue(value);}
  await target.getByRole("combobox",{name:"Revenue method",exact:true}).click();await target.getByRole("option",{name:"Bookings",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="solutionLeads"] [data-target-requirement]')).toContainText("250 Leads");
@@ -937,7 +958,7 @@ test("browser: target bounds update without moving fields and panels toggle once
  await now.getByLabel("Current revenue value",{exact:true}).fill("3456463");await now.getByLabel("Current revenue value",{exact:true}).blur();
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Target revenue",{exact:true}).fill("43491006");
  await expect(target.locator(".q-limits")).toContainText(["Min: > 3,456,463","Min: > 0"]);
- const current=now.getByLabel("Current revenue value",{exact:true}).locator("xpath=ancestor::section[contains(@class,'inv-result')][1]");await expect(current).toContainText("Max: < 43,491,006");
+ const current=now.getByLabel("Current revenue value",{exact:true}).locator("xpath=ancestor::section[contains(@class,'inv-result')][1]");await expect(current).toContainText("Min: 0");await expect(current).not.toContainText("Max: < 43,491,006");
  const button=now.getByRole("button",{name:"Average deal size",exact:true});await button.click();await expect(button).toHaveAttribute("aria-expanded","true");await button.click();await expect(button).toHaveAttribute("aria-expanded","false");
 });
 
@@ -962,6 +983,7 @@ test("browser: comparison displays shared target quantities and bounds without a
  const field=(k:string)=>inv.locator('[data-investment-quantity="'+k+'"]');
  await field("solutionCloses").fill("2");await field("solutionCloses").blur();
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  expect(Number((await field("solutionCloses").inputValue()).replaceAll(",",""))).toBeCloseTo(234/234235,10);
  await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above requirement");
  await expect(field("solutionCloses").locator("xpath=ancestor::section[1]")).toHaveClass(/inv-comparison-met/);
@@ -970,4 +992,21 @@ test("browser: comparison displays shared target quantities and bounds without a
  await expect(attendance.locator("xpath=ancestor::section[1]")).toContainText("Max: 0.002854");
  await attendance.fill("0.002");await attendance.blur();await expect(target.locator('[data-investment-quantity="method:Revenue:attendance"]')).toHaveValue("0.002");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();await expect(field("solutionCloses")).toHaveValue("2");await expect(attendance).toHaveValue("");
+});
+
+
+test("browser: comparison is a transfer-only view by default with an independent commentary toggle",async({page})=>{
+ await page.goto("/quantification");const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
+ await now.getByLabel("Current revenue value",{exact:true}).fill("10000");await now.getByLabel("Current revenue value",{exact:true}).blur();
+ await now.getByLabel("Average deal size value",{exact:true}).fill("500");await now.getByLabel("Average deal size value",{exact:true}).blur();
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Increase needed",{exact:true}).fill("5000");
+ await field("solutionCloses").fill("15");await field("solutionCloses").blur();
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ await expect(field("salesRevenue")).toHaveValue("5,000");await expect(field("solutionCloses")).toHaveValue("10");
+ await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
+ await target.getByRole("button",{name:"Compare",exact:true}).click();await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above requirement by 5 closes");
+ await target.getByRole("button",{name:"Compare",exact:true}).click();await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
+ await field("salesRevenue").fill("6000");await field("salesRevenue").blur();await expect(target.getByLabel("Increase needed",{exact:true})).toHaveValue("6000");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();await expect(field("solutionCloses")).toHaveValue("15");await expect(field("salesRevenue")).toHaveValue("7,500");
 });

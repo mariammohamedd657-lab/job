@@ -56,11 +56,13 @@ test("editable targets, independent monthly results, comparison toggle and reset
  await expect(inv.locator('[data-investment-quantity="solutionCloses"]')).toHaveValue("");
  await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Insufficient information");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await inv.locator('[data-investment-quantity="solutionCloses"]').fill("15");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
- await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
+ await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("");
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Above target by 2,500 AED");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
@@ -108,13 +110,14 @@ test("approved investment layout preserves controls and converts currency and ta
  await target.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
  await target.getByLabel("Target operating costs",{exact:true}).fill("30000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ if(await target.getByRole("button",{name:"Compare",exact:true}).getAttribute("aria-pressed")==="false")await target.getByRole("button",{name:"Compare",exact:true}).click();
  const note=inv.locator('[data-comparison-for="businessCostsAfter"]');
  await expect(note.locator(".inv-comparison-comment")).toHaveText("Target met");
  const targetValue=target.getByLabel("Target operating costs",{exact:true});
  for(const period of ["Yearly","Daily","Weekly","Monthly"] as const){
   await select(target,"Monthly costs period",period);
   expect(Number(await targetValue.inputValue())).toBeCloseTo(30000/monthlyFactor(period),6);
-  await expect(note.locator(".inv-comparison-comment")).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("3,350");
+  await expect(note.locator(".inv-comparison-comment")).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("");
  }
  await select(inv,"Investment currency","USD");
  expect(Number(await field("running").inputValue())).toBeCloseTo(16650/3.6725);
