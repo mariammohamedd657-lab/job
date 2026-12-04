@@ -95,7 +95,7 @@ body { background: #181818; color: #f4f4f4; }
 .cost-type-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;}
 
 /* Same compact pink selector beside the employee problem name. */
-.employee-cause-header{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
+.employee-cause-header{flex:1;min-width:0;display:flex;align-items:center;gap:6px;cursor:pointer;}
 .employee-cause-header .problem-confirm{flex:0 1 auto;}
 .employee-cause-header .cost-types-popover{right:auto;left:0;}
 @media(max-width:600px){.employee-cause-header .cost-types-popover{left:auto;right:0;}}
