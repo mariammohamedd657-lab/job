@@ -1,5 +1,5 @@
 // Method scripts: provider-neutral comparisons, shared evidence and case studies.
-export type MethodBranch={works:string;better:string;comparisons:[string,string][];action:string;benefit:string;confirm:string;e:number[];c:number[]};
+export type MethodBranch={works:string;better:string;comparisons:[string,string][];action:string;benefit:string;confirm:string;outcomes:Partial<Record<string,string>>;e:number[];c:number[]};
 export type Evidence={name:string;type:string;script:string;source:string;note?:string;url?:string;stats?:[string,string][]};
 export type MethodCase={name:string;industry:string;stats:[string,string][];challenge:string;solution:string;results:string;source:string;url?:string};
 export const branches:Record<string,MethodBranch>={
@@ -31,7 +31,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automating your incoming calls",
     "benefit": "speak to more of the people who are already trying to contact you",
-    "confirm": "automating your incoming calls could be a better way of handling your call volume"
+    "confirm": "automating your incoming calls could be a better way of handling your call volume",
+    "outcomes": {
+      "closes": "By automating your incoming calls, your business can speak to more of the people who are already trying to contact you. That gives your sales team more opportunities to reach that target."
+    }
   },
   "problem-2": {
     "works": "Your employees finish working at a certain time, but your customers can still have questions or want to make bookings after that time.\n\nAn AI voice system doesn't need an employee to be present to answer a call. It can continue answering questions and arranging appointments after your business closes.",
@@ -59,7 +62,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "answering enquiries outside your normal working hours",
     "benefit": "speak to potential customers it might otherwise miss",
-    "confirm": "using AI to answer calls outside your working hours could help you serve more customers without extending your employees' working hours"
+    "confirm": "using AI to answer calls outside your working hours could help you serve more customers without extending your employees' working hours",
+    "outcomes": {
+      "revenue": "By answering enquiries outside your normal working hours, your business can speak to potential customers it might otherwise miss."
+    }
   },
   "problem-3": {
     "works": "When a customer tells you during a call that they want to book an appointment, you already have that person on the phone.\n\nIf you end the conversation and arrange the booking later, you need to contact that person again.\n\nAI can check your calendar, discuss the available times with the customer and book the appointment before the call ends.",
@@ -70,7 +76,8 @@ export const branches:Record<string,MethodBranch>={
     ],
     "c": [
       3,
-      2
+      2,
+      6
     ],
     "comparisons": [
       [
@@ -88,7 +95,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "arranging appointments during customer conversations",
     "benefit": "give your sales team more opportunities to speak to interested customers",
-    "confirm": "completing the booking during the first conversation could be a more effective way of turning interested leads into appointments"
+    "confirm": "completing the booking during the first conversation could be a more effective way of turning interested leads into appointments",
+    "outcomes": {
+      "closes": "By arranging appointments during customer conversations, AI automation can give your sales team more opportunities to speak to interested customers."
+    }
   },
   "problem-4": {
     "works": "When a customer calls your business, someone needs to understand why they're calling and identify who can help them.\n\nAI can ask the customer what they need, check the business's transfer rules and send the call to the appropriate person. If that person is unavailable, the system can follow another agreed procedure.",
@@ -98,7 +108,8 @@ export const branches:Record<string,MethodBranch>={
       5
     ],
     "c": [
-      0
+      0,
+      8
     ],
     "comparisons": [
       [
@@ -116,7 +127,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automating routine call transfers",
     "benefit": "help customers reach the appropriate employees",
-    "confirm": "allowing AI to understand a customer's enquiry before transferring them could be more useful than asking every customer to navigate a fixed phone menu"
+    "confirm": "allowing AI to understand a customer's enquiry before transferring them could be more useful than asking every customer to navigate a fixed phone menu",
+    "outcomes": {
+      "workload": "By automating routine call transfers, AI can help customers reach the right employees without requiring someone to manually direct every call."
+    }
   },
   "problem-5": {
     "works": "When someone fills in a form on your website, an employee normally needs to notice that enquiry, finish whatever they're doing and call the person.\n\nAI automation allows the submitted form to trigger the call itself. The customer doesn't need to wait for an employee to become available. The business can attempt to reach them while they're still interested.",
@@ -146,7 +160,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "calling new leads sooner",
     "benefit": "speak to more potential customers while they're still interested",
-    "confirm": "automating your initial calls could be a more effective way of reaching your leads while they're still interested"
+    "confirm": "automating your initial calls could be a more effective way of reaching your leads while they're still interested",
+    "outcomes": {
+      "closes": "By calling new leads sooner, AI automation can help your business speak to more potential customers while they're still interested and give your sales team more opportunities to close deals."
+    }
   },
   "problem-6": {
     "works": "Receiving a lead and calling that lead are two separate tasks when you handle them manually. Someone needs to notice the enquiry and remember to call the person.\n\nWith automation, the enquiry can trigger a call automatically. The business no longer depends entirely on an employee remembering to make the first contact attempt.",
@@ -178,7 +195,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically calling eligible new leads",
     "benefit": "give more of those leads an opportunity to become customers",
-    "confirm": "automating those initial calls could help you make better use of the leads you're already paying for"
+    "confirm": "automating those initial calls could help you make better use of the leads you're already paying for",
+    "outcomes": {
+      "revenue": "By automatically calling the eligible leads you're already receiving, your business can give more of those leads an opportunity to become customers."
+    }
   },
   "problem-7": {
     "works": "Not everyone who contacts your business meets your requirements. But your employees may need to spend time speaking to them before they find that out.\n\nAI can ask customers your qualification questions during the first conversation. It can collect information about their needs, budget and circumstances, and check that information against your requirements.\n\nYour employees can then spend more time speaking to people who meet those requirements.",
@@ -190,7 +210,9 @@ export const branches:Record<string,MethodBranch>={
       2
     ],
     "c": [
-      2
+      2,
+      6,
+      5
     ],
     "comparisons": [
       [
@@ -208,7 +230,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "collecting qualification information before your sales team speaks to a lead",
     "benefit": "give your representatives more time to speak to suitable customers",
-    "confirm": "automating the initial qualification could help your sales representatives spend more time speaking to the right customers"
+    "confirm": "automating the initial qualification could help your sales representatives spend more time speaking to the right customers",
+    "outcomes": {
+      "closes": "By collecting qualification information before your sales team speaks to a lead, AI automation can give your representatives more time to speak to suitable customers and close deals."
+    }
   },
   "problem-8": {
     "works": "Some of your leads won't answer the first time you call them. They might be working, driving or dealing with something else.\n\nAI automation can record the outcome of that first call and arrange another contact attempt at an appropriate time. Your employees don't need to remember which people still need to be contacted.",
@@ -235,7 +260,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically following up with leads who didn't answer the first time",
     "benefit": "create more opportunities from the leads it already has",
-    "confirm": "automating follow-up could help your business contact more of the leads that would otherwise be forgotten"
+    "confirm": "automating follow-up could help your business contact more of the leads that would otherwise be forgotten",
+    "outcomes": {
+      "closes": "By automatically following up with leads who didn't answer the first time, your business can create more opportunities from the leads it already has."
+    }
   },
   "problem-9": {
     "works": "Someone who couldn't buy from you six months ago might be ready to buy from you today. Their budget, circumstances or requirements may have changed.\n\nAI automation allows businesses to contact eligible previous leads, ask whether they're still interested and identify the people who are ready to speak to the sales team again.",
@@ -260,7 +288,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "using AI to revisit eligible previous leads",
     "benefit": "find additional sales opportunities without relying entirely on new advertising campaigns",
-    "confirm": "automating those initial conversations could help you generate more opportunities from the database you already have"
+    "confirm": "automating those initial conversations could help you generate more opportunities from the database you already have",
+    "outcomes": {
+      "revenue": "By using AI to revisit your previous leads, your business can find additional sales opportunities without relying entirely on new advertising campaigns."
+    }
   },
   "problem-11": {
     "works": "When a previous lead tells you they're interested again, they might still need time before they're ready to buy.\n\nAI can record what the person said, arrange another contact attempt and follow up when appropriate. That allows the business to continue speaking to that person instead of losing the opportunity again.",
@@ -285,7 +316,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically following up with leads who become interested again",
     "benefit": "continue working with those opportunities instead of losing them for a second time",
-    "confirm": "automating follow-up after reactivation could help you retain more of the opportunities you've already recovered"
+    "confirm": "automating follow-up after reactivation could help you retain more of the opportunities you've already recovered",
+    "outcomes": {
+      "closes": "By automatically following up with leads who become interested again, your business can continue working with those opportunities instead of losing them for a second time."
+    }
   },
   "problem-12": {
     "works": "A customer might book an appointment several days before they're supposed to attend it. During those days, the customer might forget about the appointment or realise they can no longer attend.\n\nAutomation can contact the customer before the appointment. AI can also ask whether they're still planning to attend, answer their questions and help them arrange another time if necessary.",
@@ -293,7 +327,9 @@ export const branches:Record<string,MethodBranch>={
     "e": [
       12
     ],
-    "c": [],
+    "c": [
+      7
+    ],
     "comparisons": [
       [
         "Manual reminder calls",
@@ -310,7 +346,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "reminding customers about their appointments and checking whether they still plan to attend",
     "benefit": "turn more of its existing bookings into attended appointments",
-    "confirm": "automating your appointment reminders and confirmations could help you make better use of the appointments you're already booking"
+    "confirm": "automating your appointment reminders and confirmations could help you make better use of the appointments you're already booking",
+    "outcomes": {
+      "closes": "By reminding customers about their appointments and finding out whether they still plan to attend, automation can help you turn more of your existing bookings into attended appointments."
+    }
   },
   "problem-15": {
     "works": "When someone can no longer attend an appointment, it doesn't necessarily mean they no longer want to buy from you. They might simply need another time.\n\nAI can check your calendar, offer other available times and arrange another appointment during the same conversation. The customer doesn't need to wait for someone to call them back.",
@@ -335,7 +374,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically helping customers arrange another time",
     "benefit": "preserve bookings that might otherwise be cancelled completely",
-    "confirm": "automating rescheduling could help you retain more of the appointments you've already arranged"
+    "confirm": "automating rescheduling could help you retain more of the appointments you've already arranged",
+    "outcomes": {
+      "closes": "By automatically helping customers arrange another time, your business can preserve bookings that might otherwise be cancelled completely."
+    }
   },
   "problem-18": {
     "works": "Many of the questions your customers ask are about information your business already has, such as your prices, services, opening hours and policies.\n\nWith a manual process, customers still need to wait for someone to give them that information.\n\nAI can use the information your business has approved to answer those questions directly. Your employees can remain available for questions that require their knowledge or judgement.",
@@ -346,7 +388,8 @@ export const branches:Record<string,MethodBranch>={
       4
     ],
     "c": [
-      0
+      0,
+      6
     ],
     "comparisons": [
       [
@@ -364,7 +407,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automating answers to routine questions",
     "benefit": "help more customers while keeping employees available for other work",
-    "confirm": "using AI to answer routine questions could help your business provide faster customer support"
+    "confirm": "using AI to answer routine questions could help your business provide faster customer support",
+    "outcomes": {
+      "workload": "By automating answers to routine questions, your business can help more customers while keeping employees available for other work."
+    }
   },
   "problem-21": {
     "works": "Some customers don't simply want an answer to a question. They want your business to do something, such as change an appointment, update their contact details or submit a service request.\n\nAI can understand what the customer wants and perform supported actions in the business's systems. If the request requires an employee, the AI can collect the relevant information and pass it to that employee.",
@@ -374,7 +420,9 @@ export const branches:Record<string,MethodBranch>={
       13,
       4
     ],
-    "c": [],
+    "c": [
+      6
+    ],
     "comparisons": [
       [
         "Handling every request manually",
@@ -391,7 +439,11 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automating routine customer requests",
     "benefit": "complete more tasks while leaving employees available for complicated requests",
-    "confirm": "allowing AI to complete routine customer requests could be a more efficient way of managing your employees' workload"
+    "confirm": "allowing AI to complete routine customer requests could be a more efficient way of managing your employees' workload",
+    "outcomes": {
+      "workload": "By automating routine customer requests, your business can complete more tasks while leaving your employees available for complicated requests.",
+      "expansion": "By automating routine customer requests, your business can complete more tasks while leaving your employees available for complicated requests."
+    }
   },
   "problem-24": {
     "works": "Once your employees finish serving a customer, they normally move on to the next one. Asking the previous customer for a review becomes another task they need to remember.\n\nAutomation allows the completion of a purchase or service to trigger a review request at an appropriate time. AI can also ask customers about their experience and collect their feedback.",
@@ -416,7 +468,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically requesting genuine reviews from customers",
     "benefit": "give more buyers an opportunity to share their experiences",
-    "confirm": "automating review requests could help you collect customer feedback more consistently without adding another task to your employees' workload"
+    "confirm": "automating review requests could help you collect customer feedback more consistently without adding another task to your employees' workload",
+    "outcomes": {
+      "expansion": "By automatically requesting genuine reviews from customers, your business can give more buyers an opportunity to share their experiences and help prospective customers learn about your business."
+    }
   },
   "problem-25": {
     "works": "If you don't have a record of your employees' conversations with customers, you may not know what customers asked, what your employees told them or why certain customers didn't buy.\n\nAI can turn recorded conversations into written transcripts. It can identify information from those conversations and compare them against the standards your business has set.\n\nYour business can then review what actually happened during those conversations, subject to recording permissions.",
@@ -444,7 +499,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically documenting and analysing conversations",
     "benefit": "identify where customers are experiencing problems and where its current process needs improvement",
-    "confirm": "automatically recording and analysing conversations could give you a better understanding of what's happening in your business than relying only on employee reports"
+    "confirm": "automatically recording and analysing conversations could give you a better understanding of what's happening in your business than relying only on employee reports",
+    "outcomes": {
+      "workload": "By automatically documenting and analysing conversations, AI can help you identify where customers are experiencing problems and where your current process needs improvement."
+    }
   },
   "problem-26": {
     "works": "After speaking to a customer, your employees need to remember what the customer said, open your CRM and enter that information into the correct fields.\n\nAI can collect information from the conversation itself, such as the customer's requirements, contact details and agreed next steps, and transfer that information into the CRM.\n\nYour employees don't need to manually enter all of that information again.",
@@ -472,7 +530,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automatically transferring customer information into your CRM",
     "benefit": "reduce the amount of time employees spend updating records and help them keep track of customers' next steps",
-    "confirm": "collecting information directly from customer conversations could be more efficient than asking employees to manually enter that information afterwards"
+    "confirm": "collecting information directly from customer conversations could be more efficient than asking employees to manually enter that information afterwards",
+    "outcomes": {
+      "workload": "By automatically transferring customer information into your CRM, AI can reduce the amount of time employees spend updating records and help them keep track of their customers' next steps."
+    }
   },
   "problem-28": {
     "works": "Your employees only have a certain number of working hours each day. Every hour they spend answering routine questions, following up with leads or arranging appointments is an hour they can't spend doing something else.\n\nAI automation allows your business to separate tasks that require an employee from tasks that an automated system can perform.\n\nYour employees can spend more of their working hours on tasks that require their skills.",
@@ -507,7 +568,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "automating some of the repetitive tasks your employees currently perform",
     "benefit": "give your employees more time to complete the tasks that require their involvement",
-    "confirm": "reducing the amount of repetitive work your employees need to perform could be a more effective approach than continually hiring more employees"
+    "confirm": "reducing the amount of repetitive work your employees need to perform could be a more effective approach than continually hiring more employees",
+    "outcomes": {
+      "workload": "By using AI to complete some of the repetitive tasks your employees currently perform, your business can give them more time to focus on tasks that require their involvement."
+    }
   },
   "problem-29": {
     "works": "Some of the concerns customers raise require a salesperson to understand their individual circumstances. But other concerns relate to questions your business has already answered many times.\n\nAI can identify those common concerns and use information your business has approved to address them. If the customer needs a more detailed explanation, the AI can involve an employee.",
@@ -532,7 +596,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "allowing AI to address routine concerns and involve employees when customers need more help",
     "benefit": "give more potential customers the information they need to make a decision",
-    "confirm": "automating responses to common concerns could help your business provide more consistent information while keeping your employees available for complicated sales conversations"
+    "confirm": "automating responses to common concerns could help your business provide more consistent information while keeping your employees available for complicated sales conversations",
+    "outcomes": {
+      "closes": "By allowing AI to address routine concerns and involve employees when customers need more help, your business can give more potential customers the information they need to make a decision."
+    }
   },
   "problem-30": {
     "works": "If a customer calls your business and speaks a language your available employees don't understand, your employees might not be able to help that person.\n\nMultilingual AI can recognise what the customer says and respond in a supported language. The business doesn't necessarily need to find another employee who speaks that language before it can help the customer.",
@@ -557,7 +624,10 @@ export const branches:Record<string,MethodBranch>={
     ],
     "action": "using multilingual AI to communicate with customers in additional supported languages",
     "benefit": "help people its existing employees might otherwise struggle to assist",
-    "confirm": "multilingual AI could help your business serve a wider range of customers without necessarily hiring additional employees for every language"
+    "confirm": "multilingual AI could help your business serve a wider range of customers without necessarily hiring additional employees for every language",
+    "outcomes": {
+      "expansion": "By using multilingual AI to communicate with customers in additional supported languages, your business can help people that your existing employees might otherwise struggle to assist."
+    }
   }
 };
 export const evidence:Evidence[]=[
@@ -863,5 +933,67 @@ export const cases:MethodCase[]=[
     "results": "CloudTalk's published experiment reported more than 70 sales-qualified opportunities. It did not publish a controlled comparison of CRM error rates.",
     "source": "CloudTalk — published field experiments",
     "url": "https://www.cloudtalk.io/research-and-reports/ai-voice-agents/"
+  },
+  {
+    "name": "Brickhouse Properties — call demonstration",
+    "industry": "Real estate · Demonstration, not measured client results",
+    "stats": [],
+    "challenge": "A property investor wanted information about buying additional properties in Dubai and Abu Dhabi.",
+    "solution": "In the Brickhouse Properties call demonstration included in Precision Talks' sales materials, an AI voice agent asked the investor about his investment goals, budget and preferred locations and answered his questions about property prices and running costs.",
+    "results": "The demonstration shows the AI booking a video consultation and sending the appointment details through WhatsApp. It demonstrates qualification, answering questions and completing a supported task; it does not measure additional sales.",
+    "source": "Precision Talks Sales Brochure — page 2"
+  },
+  {
+    "name": "Automated appointment reminders — healthcare study",
+    "industry": "Healthcare · Conventional automation, not AI voice",
+    "stats": [
+      [
+        "54,066",
+        "Patients studied"
+      ],
+      [
+        "4.4%",
+        "Missed appointments with two reminders"
+      ]
+    ],
+    "challenge": "Patients sometimes missed their scheduled appointments.",
+    "solution": "The study published in the American Journal of Managed Care in 2018 compared automated appointment reminder schedules using telephone calls and text messages.",
+    "results": "The researchers reported that 4.4% of patients who received two reminders missed their appointments, compared with 5.8% and 5.3% in the groups receiving one reminder. This demonstrates the value of automated reminders, not that conversational AI is better than SMS.",
+    "source": "Optimizing Number and Timing of Appointment Reminders: A Randomized Trial",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30130032/"
+  },
+  {
+    "name": "Country club — call transfers",
+    "industry": "Golf & hospitality · Inbound",
+    "stats": [
+      [
+        "52,884",
+        "Calls handled"
+      ],
+      [
+        "78%",
+        "Warm transfers to staff"
+      ]
+    ],
+    "challenge": "Customers called the business with enquiries that sometimes required staff assistance.",
+    "solution": "The country club used AI voice automation to handle incoming conversations and transfer calls to employees when appropriate.",
+    "results": "According to Precision Talks' country club case study, the system handled 52,884 calls at one location and 78% were warm transfers to staff. This is the proportion of calls transferred, not a successful-transfer rate.",
+    "source": "Precision Talks Case Studies — page 8"
   }
 ];
+export const paymentMethod={
+  "works": "Your business already knows when its invoices are due and which customers haven't paid. But your employees still need to check that information and contact those customers.\n\nAutomation allows the payment due date or outstanding balance to trigger a reminder. AI can also speak to customers, establish why they haven't paid and refer complicated cases to an employee.",
+  "comparisons": [
+    [
+      "Manual payment follow-up",
+      "An employee needs to check each outstanding invoice and contact the customer individually. Automation allows routine reminders to happen without requiring an employee to check every invoice."
+    ],
+    [
+      "Automatic payment messages",
+      "A payment message tells the customer that a payment is due. AI can also ask why the customer hasn't paid, answer supported questions and identify cases that require an employee."
+    ]
+  ],
+  "e": 18,
+  "outcome": "By automating routine payment reminders and follow-ups, your business can contact customers about outstanding invoices more consistently and potentially collect more of the cash it's owed.",
+  "confirm": "automating routine payment follow-up could help you collect outstanding payments without requiring your employees to contact every customer manually"
+};
