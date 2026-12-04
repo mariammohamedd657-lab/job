@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {editTarget,targetValues,monthlyFactor} from "../app/quantification/investment-model";
-import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveHistoricalSalesFunnel} from "../app/quantification/investment-equations";
+import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveHistoricalSalesFunnel,solveTargetGoal} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
@@ -442,7 +442,7 @@ test("browser: unknown primary comparison does not invent a solution result",asy
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
  await target.getByLabel("Target revenue",{exact:true}).fill("100000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
- await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toHaveText("Insufficient information");
+ await expect(inv.locator('[data-comparison-for="salesRevenue"] .inv-comparison-comment')).toHaveText("Insufficient information");
  await expect(inv.getByLabel("Extra monthly revenue from closes only value",{exact:true})).toHaveValue("");
  await inv.getByRole("checkbox",{name:"Compare supporting requirements",exact:true}).uncheck();
  await expect(inv.locator('[data-comparison-for="solutionLeads"]')).toHaveCount(0);
@@ -914,4 +914,28 @@ test("browser: target requirements transfer immediately without changing indepen
 test("historical funnel supplies target rates even if the projected scenario contradicts itself",()=>{
  const r=solveHistoricalSalesFunnel({currentLeads:"1000",currentQualified:"400",currentBookings:"200",currentAttendance:"160",currentCloses:"40",solutionCloses:"100",afterCloses:"999"},40);
  expect(r.errors).toEqual([]);expect(resolved(r,"leadClose")).toBeCloseTo(4);expect(resolved(r,"attendanceClose")).toBeCloseTo(25);
+});
+
+
+test("goal equations share the solver and calculate in all directions",()=>{
+ expect(solveTargetGoal("Revenue",{target:"43491006"},3456463).change).toBeCloseTo(40034543);
+ expect(solveTargetGoal("Revenue",{target:"12000",rate:"20"},undefined).current).toBeCloseTo(10000);
+ expect(solveTargetGoal("Revenue",{change:"2000",rate:"20"},undefined).target).toBeCloseTo(12000);
+ expect(solveTargetGoal("Revenue",{target:"900"},1000).conflict).toBe(true);
+ expect(solveTargetGoal("Revenue",{target:"100"},0).change).toBe(100);
+ expect(solveTargetGoal("Revenue",{target:"100"},0).rate).toBeUndefined();
+ expect(solveTargetGoal("Monthly costs",{target:"800"},1000).change).toBe(200);
+ expect(solveTargetGoal("Monthly costs",{target:"1200"},1000).conflict).toBe(true);
+ const estimated=solveDealProfit({dealTotalRevenue:"3456463",averageRevenue:"34533"});
+ expect(estimated.errors).toEqual([]);expect(resolved(estimated,"dealCloses")).toBeCloseTo(3456463/34533);expect(estimated.estimated.has("dealCloses")).toBe(true);
+ expect(solveDealProfit({dealCloses:"1.5"}).errors.length).toBeGreaterThan(0);
+});
+
+test("browser: target bounds update without moving fields and panels toggle once",async({page})=>{
+ await page.goto("/quantification");const target=page.locator(".inv-target"),now=page.locator(".inv-numbers");
+ await now.getByLabel("Current revenue value",{exact:true}).fill("3456463");await now.getByLabel("Current revenue value",{exact:true}).blur();
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Target revenue",{exact:true}).fill("43491006");
+ await expect(target.locator(".q-limits")).toContainText(["Min: > 3,456,463","Min: > 0"]);
+ const current=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current revenue",exact:true})});await expect(current).toContainText("Max: < 43,491,006");
+ const button=now.getByRole("button",{name:"Average deal size",exact:true});await button.click();await expect(button).toHaveAttribute("aria-expanded","true");await button.click();await expect(button).toHaveAttribute("aria-expanded","false");
 });

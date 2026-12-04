@@ -52,11 +52,13 @@ export function solveDealProfit(raw:Values,facts:Record<string,Num>={},normalize
  const opts:GraphOptions={
   labels:{averageProfit:"Average profit per deal",averageRevenue:"Average revenue per deal",dealMargin:"Profit margin",dealCost:"Average direct cost per deal",dealTotalProfit:"Total profit from sales",dealCloses:"Current closes",dealTotalRevenue:"Total revenue from sales",dealTotalCost:"Total direct costs of closes",dealLow:"Lowest deal size",dealHigh:"Highest deal size"},
   signed:["averageProfit","dealMargin","dealTotalProfit"],rates:["dealMargin"],
-  actualIntegerKeys:normalizedCount?[]:["dealCloses"],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
+  actualIntegerKeys:!normalizedCount&&raw.dealCloses?.trim()?["dealCloses"]:[],denominators:[{rate:"dealMargin",denominator:"averageRevenue"}],
   extraFields:["dealLow","dealHigh","dealTotalRevenue","dealTotalProfit","dealTotalCost","dealCloses"],
   subsets:[{population:"dealHigh",member:"dealLow",label:"Lowest deal size cannot exceed highest deal size"},{population:"averageRevenue",member:"dealLow",label:"Average revenue cannot be below the lowest deal size"},{population:"dealHigh",member:"averageRevenue",label:"Average revenue cannot exceed the highest deal size"}]
  };
  const actual=graph(raw,facts,relations,opts);
+ const inferredCloses=resolved(actual,"dealCloses");
+ if(inferredCloses!==undefined&&!Number.isInteger(inferredCloses))actual.estimated.add("dealCloses");
  // The midpoint is a fallback estimate, not an identity between real deal
  // extrema and the actual average. Never force actual historical counts to
  // match an approximate average. The real historical route takes priority.
@@ -108,7 +110,9 @@ const currentRateEdges=[
 export function solveHistoricalSalesFunnel(raw:Values,currentCloses:Num){
  const relations=currentRateEdges.map(([downstream,upstream,rate])=>p(downstream,upstream,rate,.01));
  relations.push(p("bookingClose","bookingAttendance","attendanceClose",.01),p("qualifiedClose","qualifiedBooking","bookingClose",.01),p("leadClose","leadQualified","qualifiedClose",.01));
- return graph(raw,{currentCloses},relations,{rates:currentRateEdges.map(edge=>edge[2]),denominators:currentRateEdges.map(([,denominator,rate])=>({denominator,rate})),bounds:false});
+ const result=graph(raw,{currentCloses},relations,{rates:currentRateEdges.map(edge=>edge[2]),denominators:currentRateEdges.map(([,denominator,rate])=>({denominator,rate})),subsets:solutionStages.slice(1).map((stage,i)=>({population:solutionStages[i].current,member:stage.current,label:"Current "+stage.label+" cannot exceed current "+solutionStages[i].label})),bounds:true});
+ for(const stage of solutionStages){const value=resolved(result,stage.current);if(value!==undefined&&!Number.isInteger(value))result.estimated.add(stage.current);}
+ return result;
 }
 export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export const runningReferenceRates={minuteCost:"1.40",lines:"2850",whatsappPerLead:"0.15"} as const;
@@ -230,6 +234,26 @@ export function solveTargetSales(raw:Values,facts:TargetSalesFacts,name:string,_
  for(const [, ,rate] of edges)fixed[rate]=facts.rates[rate];
  return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),extraFields:[...targetStageKeys],signed:["change",...(name==="Profit from sales"?["average","baselineAmount","targetAmount"]:[])],bounds:true});
 }
+// Goal quantities use the same solver, including inverse relationships and
+// numerical bounds. The baseline inferred inside a goal is not an actual input.
+export function solveTargetGoal(name:string,raw:Values,linked:Num){
+ const saving=name==="Monthly costs",sign=saving?-1:1;
+ const facts={current:linked};
+ const relations=[linear("Target = current amount "+(saving?"− savings":"+ increase"),{target:1,current:-1,change:-sign})];
+ const options:GraphOptions={extraFields:["rate"],signed:name==="Profit from sales"?["current","target","rate"]:[],unboundedRates:saving?[]:["rate"],bounds:true};
+ if(saving)options.rates=["rate"];
+ const base=graph(raw,facts,relations,options);
+ const current=resolved(base,"current");
+ // A percentage of zero is undefined, not a zero increase.
+ const r=current===0&&readNumber(raw.rate)===undefined?base:graph(raw,facts,[...relations,p("change","current","rate",.01)],{...options,denominators:[{rate:"rate",denominator:"current"}]});
+ const value=(key:string)=>key==="current"&&linked!==undefined?linked:readNumber(raw[key])??resolved(r,key);
+ const result={current:value("current"),target:value("target"),change:value("change"),rate:value("rate"),deadline:readNumber(raw.deadline),conflict:r.errors.length>0,bounds:r.bounds,blocked:r.blocked};
+ if(result.current!==undefined&&result.target!==undefined&&(saving?result.target>=result.current:result.target<=result.current))result.conflict=true;
+ if(result.change!==undefined&&result.change<=0)result.conflict=true;
+ if(current===0&&readNumber(raw.rate)!==undefined)result.conflict=true;
+ return result;
+}
+const readNumber=(v:string|undefined):Num=>v!==undefined&&v.trim()!==""&&Number.isFinite(Number(v))?Number(v):undefined;
 export function solveTargetCosts(raw:Values,change:Num,average:Num){
  return graph(raw,{change,average},[p("change","decrease","average")],{signed:["change"],bounds:true});
 }
@@ -246,5 +270,6 @@ export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:bo
 
 /** Only link buyer totals to per-close figures after confirming their populations match. */
 export function solveCurrentSales(raw:Values,facts:Record<string,Num>,samePopulation:boolean,normalizedCount=false){
- return graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit"),p("deliveryCosts","buyers","averageCost"),linear("Current revenue = current contribution profit + current delivery costs",{revenue:1,profit:-1,deliveryCosts:-1}),linear("Average revenue = average contribution profit + average delivery cost",{averageRevenue:1,averageProfit:-1,averageCost:-1}),p("profit","revenue","dealMargin",.01),p("averageProfit","averageRevenue","dealMargin",.01)]:[],{signed:["profit","averageProfit","dealMargin"],rates:["dealMargin"],extraFields:["revenue","profit","buyers"],actualIntegerKeys:normalizedCount?[]:["buyers"],bounds:samePopulation});
+ const result=graph(raw,facts,samePopulation?[p("revenue","buyers","averageRevenue"),p("profit","buyers","averageProfit"),p("deliveryCosts","buyers","averageCost"),linear("Current revenue = current contribution profit + current delivery costs",{revenue:1,profit:-1,deliveryCosts:-1}),linear("Average revenue = average contribution profit + average delivery cost",{averageRevenue:1,averageProfit:-1,averageCost:-1}),p("profit","revenue","dealMargin",.01),p("averageProfit","averageRevenue","dealMargin",.01)]:[],{signed:["profit","averageProfit","dealMargin"],rates:["dealMargin"],extraFields:["revenue","profit","buyers"],actualIntegerKeys:!normalizedCount&&raw.buyers?.trim()?["buyers"]:[],bounds:samePopulation});
+ const buyers=resolved(result,"buyers");if(buyers!==undefined&&!Number.isInteger(buyers))result.estimated.add("buyers");return result;
 }

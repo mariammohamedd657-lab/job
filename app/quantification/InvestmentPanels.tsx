@@ -1,10 +1,10 @@
 "use client";
-import {useEffect,useState,type ReactNode} from "react";
-import {targetNames,targetValues,editTarget,targetPeriods,monthlyFactor,packageRecommendation,type TargetPeriod,packages,paymentFinance,read,add,sub,mul,div,max,nonnegative,ceil,fmt,type Num,type TargetName,type Values} from "./investment-model";
+import {useEffect,useMemo,useState,type ReactNode} from "react";
+import {targetNames,editTarget,targetPeriods,monthlyFactor,packageRecommendation,type TargetPeriod,packages,paymentFinance,read,add,sub,mul,div,max,nonnegative,ceil,fmt,type Num,type TargetName,type Values} from "./investment-model";
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
 import NumericalInput from "./NumericalInput";
-import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes,targetStageKeys,solveHistoricalSalesFunnel} from "./investment-equations";
+import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes,targetStageKeys,solveHistoricalSalesFunnel,solveTargetGoal} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
 type Props={onPitchTargetChange?:(value:string)=>void;result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
@@ -60,10 +60,20 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const [costPeriod,setCostPeriod]=useState<TargetPeriod>("Monthly");
  const [sameSalesPopulation,setSameSalesPopulation]=useState(false);
 
+ // Cache the pure numerical graphs by their actual inputs, not by visual
+ // state. Opening a panel must not rerun the numerical solver.
+ const numericalCache=useMemo(()=>new Map<string,unknown>(),[raw,problemId]);
+ const cached=<Args extends unknown[],T,>(fn:(...args:Args)=>T,...args:Args):T=>{
+  const key=fn.name+":"+JSON.stringify(args);
+  if(numericalCache.has(key))return numericalCache.get(key) as T;
+  const value=fn(...args);
+  if(numericalCache.size>=128)numericalCache.delete(numericalCache.keys().next().value!);
+  numericalCache.set(key,value);return value;
+ };
  const methodRaw=(scope:string)=>Object.fromEntries(Object.entries(raw).filter(([k])=>k.startsWith(scope+":")).map(([k,val])=>[k.slice(scope.length+1),val]));
  const baselineInput={...methodRaw("now"),currentCosts:raw[targetKey("Monthly costs","current")]??""};
- let baseline=solveBusinessBaseline(baselineInput);
- const callVolume=solveCallVolume(methodRaw("now:call-volume"));
+ let baseline=cached(solveBusinessBaseline,baselineInput);
+ const callVolume=cached(solveCallVolume,methodRaw("now:call-volume"));
  const fx=currency==="USD"?1/3.6725:1;
  const packageDisplay=(v:Num):Num=>v===undefined?undefined:v*fx;
  const periodFor=(name:TargetName)=>targetPeriodsByName[name]??"Monthly";
@@ -89,19 +99,19 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  };
  const dealInput:Values=Object.fromEntries(dealFields.map(key=>{const history=historicalKey(key);const currentTotal=key==="dealTotalRevenue"?read(raw[targetKey("Revenue","current")]):key==="dealTotalProfit"?read(raw[targetKey("Profit from sales","current")]):undefined;if(currentTotal!==undefined)return [key,String(currentTotal)];const value=history?read(historicalRegistry.raw[history])??known(history):read(raw[keyFor(key)]);return [key,value===undefined?"":String(history&&dealPeriodTotals.has(key)?value/historyMonths:value)];}));
  const dealHistoricalConflict=dealFields.some(key=>{const history=historicalKey(key);return !!history&&result.blocked.has(history);});
- let dealBase=solveDealProfit(dealInput,{},salesFactor!==1);
+ let dealBase=cached(solveDealProfit,dealInput,{},salesFactor!==1);
  let baseDealProfit=dealHistoricalConflict?undefined:resolved(dealBase,"averageProfit");
  const currentSaleKeys:Record<string,string>={"Revenue":"revenue","Profit from sales":"profit","Buyers":"buyers"};
  const historicalCurrent=(name:TargetName):Num=>!sameSalesPopulation?undefined:name==="Revenue"?monthly("fin:buyer-scope-revenue"):name==="Profit from sales"?monthly("fin:buyer-total-profit"):name==="Buyers"?monthly("fin:total-buyers"):undefined;
  const currentSalesInput=Object.fromEntries(targetNames.filter(x=>x!=="Monthly costs").map(x=>[currentSaleKeys[x],raw[targetKey(x,"current")]??""]));
  const currentSalesFacts={revenue:read(currentSalesInput.revenue)===undefined?historicalCurrent("Revenue"):undefined,profit:read(currentSalesInput.profit)===undefined?historicalCurrent("Profit from sales"):undefined,buyers:read(currentSalesInput.buyers)===undefined?(resolved(dealBase,"dealCloses")??historicalCurrent("Buyers")):undefined,averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageProfit:baseDealProfit,averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),dealMargin:dealHistoricalConflict?undefined:resolved(dealBase,"dealMargin")};
- let currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
+ let currentSales=cached(solveCurrentSales,currentSalesInput,currentSalesFacts,true,salesFactor!==1);
  // Current closes and per-deal economics are one current sales population.
  // Only external historical buyer totals require population confirmation.
  // Feed missing current facts, never target or hypothetical solution values.
  const inferredDealFacts:Record<string,Num>={};
  const synchronizeDealFacts=()=>{
- if(!dealHistoricalConflict&&!currentSales.errors.length){
+ if(!dealHistoricalConflict){
   const inferred:Record<string,Num>={};
   const links=[["dealCloses","buyers"],["averageRevenue","averageRevenue"],["averageProfit","averageProfit"],["dealCost","averageCost"],["dealMargin","dealMargin"]];
   for(const [deal,sales] of links){
@@ -110,14 +120,14 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   }
   if(Object.keys(inferred).length){
    Object.assign(inferredDealFacts,inferred);
-   dealBase=solveDealProfit(dealInput,inferredDealFacts,salesFactor!==1);
+   dealBase=cached(solveDealProfit,dealInput,inferredDealFacts,salesFactor!==1);
    baseDealProfit=resolved(dealBase,"averageProfit");
    currentSalesFacts.averageRevenue=resolved(dealBase,"averageRevenue");
    currentSalesFacts.averageProfit=baseDealProfit;
    currentSalesFacts.averageCost=resolved(dealBase,"dealCost");
    currentSalesFacts.dealMargin=resolved(dealBase,"dealMargin");
    currentSalesFacts.buyers=resolved(dealBase,"dealCloses")??currentSalesFacts.buyers;
-   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
+   currentSales=cached(solveCurrentSales,currentSalesInput,currentSalesFacts,true,salesFactor!==1);
    return true;
   }
  }
@@ -127,7 +137,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  let inferredCurrentCloses:Num,inferredCurrentCosts:Num;
  const independentCurrent=(name:TargetName):Num=>name==="Monthly costs"?resolved(baseline,"currentCosts"):resolved(currentSales,currentSaleKeys[name]);
  const linkCurrent=(name:TargetName):Num=>independentCurrent(name)??(name==="Buyers"?inferredCurrentCloses:name==="Monthly costs"?inferredCurrentCosts:undefined);
- const targets=Object.fromEntries(targetNames.map(name=>[name,targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),linkCurrent(name))])) as Record<TargetName,ReturnType<typeof targetValues>>;
+ const targets=Object.fromEntries(targetNames.map(name=>[name,cached(solveTargetGoal,name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),linkCurrent(name))])) as Record<TargetName,ReturnType<typeof solveTargetGoal>>;
  const active=selected.includes(main)?main:selected[0];let target=active?targets[active]:undefined;
  const recurringKey=(k:string)=>k==="removed"||k==="after-costs"||k==="target-costs"||k==="savings"||k.startsWith("remove-")||k.startsWith("pool:")||["expectedRecovered","expectedBuyers","expectedProfit","expected-revenue","used-buyers","used-recovered","gain-profit","gain-saved","invoices","otherLost"].includes(k)||/^(tb|tr|tc|trev|tprofit|pb|pr|pg|pp|bb|br):/.test(k);
  const displayNumber=(v:Num,scale:number)=>{
@@ -160,11 +170,25 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const stored=k==="launch"&&timeline==="Standard roadmap"?1:lockedNow?sharedValue:manual??sharedValue;
   const limitKey=dealField??historical??boundKey;
   const range=limitKey?source.bounds?.[limitKey]:undefined,blocked=!!limitKey&&source.blocked.has(limitKey);
-  const hint=range&&(stored===undefined||blocked)?[range.min!==undefined?"Min: "+(range.minExclusive?"> ":"")+fmt(range.min*scale):"",range.max!==undefined?"Max: "+(range.maxExclusive?"< ":"")+fmt(range.max*scale):""].filter(Boolean).join(" · "):"";
+  let hint=range&&(stored===undefined||blocked)?[range.min!==undefined?"Min: "+(range.minExclusive?"> ":"")+fmt(range.min*scale):"",range.max!==undefined?"Max: "+(range.maxExclusive?"< ":"")+fmt(range.max*scale):""].filter(Boolean).join(" · "):"";
+  if(dealField==="dealLow"||dealField==="dealHigh"){
+   const candidates=(dealField==="dealLow"?["averageRevenue","dealHigh"]:["averageRevenue","dealLow"]).map(key=>read(dealInput[key])??resolved(dealResult,key)).filter((x):x is number=>x!==undefined);
+   if(candidates.length)hint=(dealField==="dealLow"?"Max: "+fmt(Math.min(...candidates)*scale):"Min: "+fmt(Math.max(...candidates)*scale));
+  }
   const upfrontInfo=k==="otherUpfront",FieldWrapper=upfrontInfo?"div":"label";
   return <div className="q-field inv-field" key={k+label}><FieldWrapper className={upfrontInfo?"inv-upfront-field-row":undefined}>{upfrontInfo?<span className="inv-upfront-label"><span>{label}</span><button type="button" className="inv-upfront-info-button" aria-label="Possible other upfront payments" aria-expanded={upfrontInfoOpen} aria-controls="inv-upfront-info" onClick={()=>setUpfrontInfoOpen(v=>!v)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none"/></svg></button></span>:<span>{label}</span>}{dealField?<NumericalInput aria-label={label} data-investment-quantity={k} data-quantity-source={manual!==undefined?"manual":stored!==undefined?"calculated":"unknown"} data-shared-historical-quantity={historical} aria-invalid={blocked||undefined} step="any" value={displayNumber(stored,scale)} className={manual===undefined&&stored!==undefined?"q-calculated":""} placeholder="—" onValueChange={next=>update(k,next===""?"":String(Number(next)/scale))}/>:<input aria-label={label} data-investment-quantity={k} data-quantity-source={manual!==undefined?"manual":stored!==undefined?"calculated":"unknown"} data-shared-historical-quantity={historical} aria-invalid={blocked||undefined} type={text!==undefined?"text":"number"} step="any" value={text??displayNumber(stored,scale)} readOnly={lockedNow} className={lockedNow?"inv-locked":manual===undefined&&stored!==undefined?"q-calculated":""} placeholder="—" onChange={e=>{if(!lockedNow)update(k,e.target.value===""?"":String(Number(e.target.value)/scale));}}/>}<span className="q-unit">{shownUnit}</span></FieldWrapper>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}{show&&formula&&<div className="q-formula">{formula} = {fmt(mul(stored,scale))} {shownUnit}</div>}</div>;
  };
- const periodRow=(label:string,name:TargetName,field:string,value:Num,locked=false)=>{const key=targetKey(name,field),factor=monthlyFactor(periodFor(name)),display=value===undefined?"":String(Number((value/factor).toPrecision(12)));return <div className="q-field inv-field" key={key}><label><span>{label}</span><input type="number" step="any" aria-label={label} data-investment-quantity={key} value={display} readOnly={locked} className={locked?"inv-locked":""} placeholder="—" onChange={e=>update(key,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{amountUnit(name)}</span></label></div>;};
+ const targetHint=(name:TargetName,field:string,factor:number)=>{
+  const t=targets[name],saving=name==="Monthly costs",bound=field==="target"?t.current:field==="current"?t.target:undefined;
+  if(bound!==undefined)return (field==="target"?!saving:saving)?"Min: > "+fmt(bound/factor):"Max: < "+fmt(bound/factor);
+  if(field==="change")return "Min: > 0";
+  return "";
+ };
+ const periodRow=(label:string,name:TargetName,field:string,value:Num,locked=false)=>{
+  const key=targetKey(name,field),factor=monthlyFactor(periodFor(name)),display=value===undefined?"":String(Number((value/factor).toPrecision(12)));
+  const manual=read(raw[key]),blocked=targets[name].conflict&&manual!==undefined,hint=targetHint(name,field,factor);
+  return <div className="q-field inv-field" key={key}><label><span>{label}</span><input type="number" step="any" aria-label={label} data-investment-quantity={key} data-quantity-source={manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} value={display} readOnly={locked} className={locked?"inv-locked":manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" onChange={e=>update(key,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{amountUnit(name)}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
+ };
  const calc=(label:string,k:string,value:Num,unit="AED",formula?:string)=>row(label,k,unit,value,true,formula);
  const choices=(options:readonly string[],value:string,onChange:(v:string)=>void,display:(v:string)=>string=v=>v)=><div className="inv-options">{options.map(x=><button key={x} type="button" aria-pressed={value===x} onClick={()=>onChange(x)}>{display(x)}</button>)}</div>;
  const dropdown=(label:string,options:readonly string[],value:string,onChange:(v:string)=>void)=><ScenarioDropdown label={label} options={options} value={value} onChange={onChange}/>;
@@ -180,7 +204,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const solutionFacts={averageRevenue:dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue"),averageCost:dealHistoricalConflict?undefined:resolved(dealBase,"dealCost"),averageProfit:baseDealProfit,currentCloses:independentCurrent("Buyers")};
  const facts={packageFee:fixedFee??n(upKey),subscription:payment==="Ownership"?0:fixed?.monthly??n("enterpriseMonthly"),launch:timeline==="Standard roadmap"?1:undefined,period:undefined,profit:undefined,currentCosts:independentCurrent("Monthly costs"),invoices:optional.invoices?undefined:0,otherLost:optional.otherLost?undefined:0};
  const coreRaw={...raw};for(const key of solutionKeys)coreRaw[key]=raw[keyFor(key)]??"";for(const stage of solutionStages)coreRaw[stage.current]=stage.current==="currentCloses"&&currentSales.blocked.has("buyers")?"":raw[currentStageStore(stage.current)]??"";for(const key of baselineRates)coreRaw[key]=raw["now:"+key]??"";for(const key of ["averageRevenue","averageCost","averageProfit"])delete coreRaw[key];
- let core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts,true);
+ let core=cached(solveInvestmentCore,coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts,true);
  // Re-enter the actual current sales and deal graphs when the funnel supplies
  // a missing current count. Rebuild every render from original manual facts.
  for(let pass=0;pass<5;pass++){
@@ -189,7 +213,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:resolved(core,"currentCosts");
   if(inferredCurrentCloses!==undefined&&resolved(currentSales,"buyers")===undefined&&!currentSales.blocked.has("buyers")){
    currentSalesFacts.buyers=inferredCurrentCloses;
-   currentSales=solveCurrentSales(currentSalesInput,currentSalesFacts,true,salesFactor!==1);
+   currentSales=cached(solveCurrentSales,currentSalesInput,currentSalesFacts,true,salesFactor!==1);
    changed=true;
   }
   if(synchronizeDealFacts()){
@@ -203,21 +227,21 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
    solutionFacts.currentCloses=currentCloses;changed=true;
   }
   if(inferredCurrentCosts!==undefined&&resolved(baseline,"currentCosts")===undefined&&!baseline.blocked.has("currentCosts")){
-   baseline=solveBusinessBaseline({...baselineInput,currentCosts:String(inferredCurrentCosts)});
+   baseline=cached(solveBusinessBaseline,{...baselineInput,currentCosts:String(inferredCurrentCosts)});
    facts.currentCosts=resolved(baseline,"currentCosts");changed=true;
   }
   if(!changed)break;
-  core=solveInvestmentCore(coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts,true);
+  core=cached(solveInvestmentCore,coreRaw,facts,runningMode==="Cost breakdown",true,solutionFacts,true);
  }
  const v=(key:string)=>resolved(core,key);
- const historicalFunnel=solveHistoricalSalesFunnel(coreRaw,independentCurrent("Buyers"));
+ const historicalFunnel=cached(solveHistoricalSalesFunnel,coreRaw,independentCurrent("Buyers"));
  const baselineRateValues=Object.fromEntries(baselineRates.map(k=>[k,resolved(historicalFunnel,k)]));
  const b=v;
  inferredCurrentCloses=currentSales.blocked.has("buyers")?undefined:v("currentCloses");
  inferredCurrentCosts=baseline.blocked.has("currentCosts")?undefined:v("currentCosts");
  for(const name of targetNames){
   const actual=linkCurrent(name);
-  if(actual!==undefined)targets[name]=targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),actual);
+  if(actual!==undefined)targets[name]=cached(solveTargetGoal,name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),actual);
  }
  const dealResult=dealBase;
  const avgRevenue=dealHistoricalConflict?undefined:resolved(dealResult,"averageRevenue"),avgProfit=dealHistoricalConflict?undefined:resolved(dealResult,"averageProfit");
@@ -232,7 +256,10 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const dealGuidance=(key:string,blocked:boolean,children:readonly [string,string,number][],fallback:string)=>{
   const hint=limitHint(dealResult,key,fx);
   const childHints=blocked?children.filter(([k])=>dealResult.blocked.has(k)).map(([k,label,scale])=>{const h=limitHint(dealResult,k,scale);return h?label+": "+h:"";}).filter(Boolean):[];
-  const guidance=blocked&&(!dealResult.blocked.has(key)||!hint)?childHints.join(" · ")||fallback:hint;
+  const amount=(k:string)=>read(dealInput[k])??resolved(dealResult,k);
+  const low=amount("dealLow"),high=amount("dealHigh"),average=amount("averageRevenue");
+  const rangeGuidance=key==="averageRevenue"?[low!==undefined?"Min: "+fmt(low*fx):"",high!==undefined?"Max: "+fmt(high*fx):"",low!==undefined&&high!==undefined&&low>high?"Lowest deal size exceeds highest deal size.":"",average!==undefined&&high!==undefined&&average>high?"Average deal size exceeds highest deal size.":"",average!==undefined&&low!==undefined&&average<low?"Average deal size is below lowest deal size.":""].filter(Boolean).join(" · "):"";
+  const guidance=[blocked&&(!dealResult.blocked.has(key)||!hint)?childHints.join(" · ")||(!rangeGuidance?fallback:""):hint,rangeGuidance].filter(Boolean).join(" · ");
   return (guidance||hint)?<div className="inv-body"><div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{guidance||hint}</div></div>:null;
  };
  const upfront=b("upfront"),monthlyCost=b("monthlyCost"),launch=b("launch"),period=b("period"),removed=b("removed"),saved=b("saved"),extras=b("extras");
@@ -245,7 +272,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const avg=name==="Revenue"?(dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue")):baseDealProfit;
   const currentCloses=!currentSales.blocked.has("buyers")&&!historicalFunnel.blocked.has("currentCloses")?resolved(historicalFunnel,"currentCloses")??independentCurrent("Buyers"):undefined;
   const safeEconomics=!dealHistoricalConflict&&!dealBase.blocked.has(name==="Revenue"?"averageRevenue":"averageProfit")&&!currentSales.blocked.has(currentSaleKeys[name]);
-  const solveMethod=(goal:typeof t)=>name==="Monthly costs"?solveTargetCosts(methodRaw(scope),goal.conflict?undefined:goal.change,resolved(baseline,costSpec.average)):solveTargetSales(methodRaw(scope),{change:goal.conflict?undefined:goal.change,average:avg,rates:baselineRateValues,current:goal.conflict?undefined:goal.current,target:goal.conflict?undefined:goal.target,currentCloses:goal.conflict||!safeEconomics?undefined:currentCloses},name,salesRoute(name));
+  const solveMethod=(goal:typeof t)=>name==="Monthly costs"?cached(solveTargetCosts,methodRaw(scope),goal.conflict?undefined:goal.change,resolved(baseline,costSpec.average)):cached(solveTargetSales,methodRaw(scope),{change:goal.conflict?undefined:goal.change,average:avg,rates:baselineRateValues,current:goal.conflict?undefined:goal.current,target:goal.conflict?undefined:goal.target,currentCloses:goal.conflict||!safeEconomics?undefined:currentCloses},name,salesRoute(name));
   let r=solveMethod(t);
   if(!t.conflict&&!r.errors.length){
    const inputs=Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""]));
@@ -253,7 +280,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
     const inferred=resolved(r,key);
     if(t[field]===undefined&&inferred!==undefined)inputs[field]=String(inferred);
    }
-   targets[name]=targetValues(name,inputs,linkCurrent(name));
+   targets[name]=cached(solveTargetGoal,name,inputs,linkCurrent(name));
    // Re-enter after the rate/target equations determine additional values.
    r=solveMethod(targets[name]);
   }
@@ -275,9 +302,10 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const requirementCache=new Map<TargetName,ReturnType<typeof makeRequirements>>();
  function makeRequirements(name:TargetName){
   const t=targets[name],targetPayback=optional.payback?n("targetPayback"):undefined,manualNet=n("ng:"+name),manualGross=n("bg:"+name);
-  const solved=solveInvestmentPayback({deadline:targetPayback===undefined?"":String(targetPayback),requiredNet:raw["ng:"+name]??"",requiredGross:raw["bg:"+name]??""},{upfront,monthlyCost,launch,deadline:targetPayback===undefined&&manualNet===undefined&&manualGross===undefined?t.deadline:undefined});
+  const solved=cached(solveInvestmentPayback,{deadline:targetPayback===undefined?"":String(targetPayback),requiredNet:raw["ng:"+name]??"",requiredGross:raw["bg:"+name]??""},{upfront,monthlyCost,launch,deadline:targetPayback===undefined&&manualNet===undefined&&manualGross===undefined?t.deadline:undefined});
   const {deadline,after,netNeeded,gainNeeded,conflict}=solved,total=add(upfront,mul(monthlyCost,after));
-  const targetBuyers=name==="Revenue"?ceil(nonnegative(div(t.change,avgRevenue))):name==="Profit from sales"?buyersForProfit(t.change):name==="Buyers"?ceil(nonnegative(t.change)):0;
+  const requiredMethod=targetMethods.get(name);
+  const targetBuyers=name==="Monthly costs"?0:t.conflict||!requiredMethod?undefined:ceil(nonnegative(resolved(requiredMethod,"closes")));
   const payProfit=conflict?undefined:nonnegative(sub(sub(gainNeeded,removed),extras)),payBuyers=buyersForProfit(payProfit),both=max(targetBuyers,payBuyers);
   
   const targetRemove=name==="Monthly costs"?add(t.change,monthlyCost):undefined,payRemove=nonnegative(sub(gainNeeded,extras));
@@ -297,11 +325,11 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const payRaw={...methodRaw("method:payback"),netMonthly:raw["ng:"+payName]??"",gross:raw["bg:"+payName]??""};
  const payFacts={launch,upfront,monthlyCost,averageProfit:baseDealProfit,otherNetGains:extras};
  const explicitPayback=n("targetPayback");
- let payMethod=solveTargetInvestment(payRaw,{...payFacts,deadline:explicitPayback},false);
+ let payMethod=cached(solveTargetInvestment,payRaw,{...payFacts,deadline:explicitPayback},false);
  if(explicitPayback===undefined&&resolved(payMethod,"deadline")===undefined&&!payMethod.blocked.has("deadline")&&!payMethod.errors.length&&req.deadline!==undefined){
-  payMethod=solveTargetInvestment(payRaw,{...payFacts,deadline:req.deadline},false);
+  payMethod=cached(solveTargetInvestment,payRaw,{...payFacts,deadline:req.deadline},false);
  }
- const roiMethod=solveTargetInvestment(methodRaw("method:roi"),{roi:roiTarget,after:financial.after,totalPayments:financial.total,upfront,monthlyCost,averageProfit:baseDealProfit,otherNetGains:extras},true);
+ const roiMethod=cached(solveTargetInvestment,methodRaw("method:roi"),{roi:roiTarget,after:financial.after,totalPayments:financial.total,upfront,monthlyCost,averageProfit:baseDealProfit,otherNetGains:extras},true);
  const payTargetResolved=resolved(payMethod,"deadline");
  const roiTargetResolved=resolved(roiMethod,"roi");
  const money=(v:Num,recurring=false)=>fmt(mul(v,fx/(recurring?gainFactor:1)))+" "+currency,bad=(x:Num)=>x!==undefined&&x<0;
@@ -406,7 +434,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const manual=read(raw[store]),value=locked?resolved(r,key)??fallback:manual??resolved(r,key)??fallback;
   const bounds=r.bounds?.[key],blocked=r.blocked.has(key);
   const hint=bounds&&!(blocked&&scope==="now"&&(key==="buyers"||key==="currentCloses"))&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+fmt(bounds.min/factor):"",bounds.max!==undefined?"Max: "+fmt(bounds.max/factor):""].filter(Boolean).join(" · "):"";
-  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={locked?"transferred":manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} aria-invalid={blocked||undefined} readOnly={locked} className={locked?"inv-locked":manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
+  return <div key={store+label} className="q-field inv-field"><label><span>{label}</span><input type="number" step="any" aria-label={scope.startsWith("method:")&&(key==="deadline"||key==="roi")?"Method: "+label:label} data-investment-quantity={store} data-quantity-source={locked?"transferred":manual!==undefined?"manual":value!==undefined?r.estimated.has(key)?"estimated":"calculated":"unknown"} aria-invalid={blocked||undefined} readOnly={locked} className={locked?"inv-locked":manual===undefined&&value!==undefined?"q-calculated":""} placeholder="—" value={displayNumber(value,1/factor)} onChange={e=>update(store,e.target.value===""?"":String(Number(e.target.value)*factor))}/><span className="q-unit">{unit}</span></label>{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}</div>;
  };
  const graphErrors=(r:Result)=>r.errors.length>0?<div className="inv-warning inv-red" role="alert">{r.errors.map(x=><p key={x}>{x}</p>)}</div>:null;
  const methodBox=(id:string,body:ReactNode)=> <div className="inv-method">{section(id,"Method",body,false)}</div>;
@@ -429,12 +457,12 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const nowCurrent=(name:TargetName,label:string)=>{
   const factor=monthlyFactor(nowPeriods[name]??"Monthly"),key=targetKey(name,"current"),value=linkCurrent(name),id="now:current:"+name;
   const blocked=currentSales.blocked.has(currentSaleKeys[name]),loss=!blocked&&name==="Profit from sales"&&value!==undefined&&value<0;
-  const hint=limitHint(currentSales,currentSaleKeys[name],1/factor);
+  const hint=[limitHint(currentSales,currentSaleKeys[name],1/factor),selected.includes(name)?targetHint(name,"current",factor):""].filter(Boolean).join(" · ");
   return <div key={id} className={"inv-result-block "+(blocked?"inv-red":loss?"inv-yellow":"")}><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed[id]===false} onClick={()=>setClosed(old=>({...old,[id]:old[id]===false}))}><span>{label}</span><Arrow open={closed[id]===false}/></button><InvestmentValue direct label={label} quantity={key} value={div(read(raw[key])??value,factor)} blocked={currentSales.blocked.has(currentSaleKeys[name])} readOnly={historicalCurrent(name)!==undefined&&read(raw[key])===undefined} onChange={x=>update(key,x===""?"":String(Number(x)*factor))}/><span className="inv-unit">{name==="Buyers"?"Closes":amountUnit(name)}</span></div>{(hint||blocked)&&<div className="inv-body"><div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint||"Check Current closes and "+(name==="Revenue"?"Average deal size.":"Average profit per deal.")}</div></div>}{loss&&<div className="inv-body"><p className="inv-warning">Sales generate a loss of {fmt(-value!/factor)} AED over this period.</p></div>}<div className="inv-body" hidden={closed[id]!==false}><div className="inv-target-period">{dropdown(label+" period",targetPeriods,nowPeriods[name]??"Monthly",x=>setNowPeriods(old=>({...old,[name]:x as TargetPeriod})))}</div>{name!=="Buyers"&&<><label className="inv-check"><input type="checkbox" checked={sameSalesPopulation} onChange={e=>setSameSalesPopulation(e.target.checked)}/>Each buyer represents one close in the same sales population</label></>}</div></section></div>;
  };
  const nowSalesProcess=()=>{
   const factor=monthlyFactor(nowPeriods["Buyers"]??"Monthly");
-  return <div className="inv-now-group">{section("now:sales-process","Current sales process",<><div className="inv-target-period">{dropdown("Current sales process period",targetPeriods,nowPeriods["Buyers"]??"Monthly",x=>setNowPeriods(old=>({...old,Buyers:x as TargetPeriod})))}</div>{solutionStages.map(stage=>graphField("Current "+stage.label,"now",stage.current,stage.unit,core,factor,currentStageStore(stage.current),stage.current==="currentCloses"?linkCurrent("Buyers"):undefined,stage.current==="currentCloses"&&historicalCurrent("Buyers")!==undefined))}</>,false)}</div>;
+  return <div className="inv-now-group">{section("now:sales-process","Current sales process",<><div className="inv-target-period">{dropdown("Current sales process period",targetPeriods,nowPeriods["Buyers"]??"Monthly",x=>setNowPeriods(old=>({...old,Buyers:x as TargetPeriod})))}</div>{solutionStages.map(stage=>graphField("Current "+stage.label,"now",stage.current,stage.unit,historicalFunnel,factor,currentStageStore(stage.current),historicalFunnel.blocked.has(stage.current)?undefined:stage.current==="currentCloses"?linkCurrent("Buyers"):v(stage.current),stage.current==="currentCloses"&&historicalCurrent("Buyers")!==undefined))}</>,false)}</div>;
  };
  const nowCosts=()=>{
   const id="now:costs",factor=monthlyFactor(costPeriod),key=targetKey("Monthly costs","current"),value=linkCurrent("Monthly costs");
@@ -464,7 +492,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  {(["payback","roi"] as const).map(key=>{const label=key==="payback"?"Target payback period":"Target ROI";return <div className="inv-target-item" key={key}><div className="inv-target-head"><label className="inv-check"><input type="checkbox" checked={!!optional[key]} onChange={e=>{toggleTarget(key,e.target.checked);if(e.target.checked)setClosed(old=>({...old,["target:"+key]:false}));}}/><span>{label}</span></label>{optional[key]&&<button type="button" aria-label={"Expand or collapse "+label} onClick={()=>toggle("target:"+key)}><Arrow open={!closed["target:"+key]}/></button>}</div>{optional[key]&&<div className="inv-target-body" hidden={!!closed["target:"+key]}>{key==="payback"?<><div className="q-field inv-field"><label><span>Target payback period</span><input aria-label="Target payback period" data-investment-quantity="targetPayback" type="number" step="any" min="0" value={displayNumber(n("targetPayback")??payTargetResolved,1)} placeholder="—" onChange={e=>update("targetPayback",e.target.value)}/><span className="q-unit">Months</span></label></div>{active&&n("targetPayback")===undefined&&target?.deadline!==undefined&&payTargetResolved===target.deadline&&<p className="inv-note">Uses the selected {targetDisplay(active).toLowerCase()} target deadline unless you enter a different period.</p>}{row("Final extra monthly profit needed","ng:"+(active??main),"AED",resolved(payMethod,"netMonthly"))}{row("Extra monthly profit from closes and operating costs saved needed","bg:"+(active??main),"AED",resolved(payMethod,"gross"))}{(req.conflict||payMethod.errors.length>0)&&<p className="inv-warning inv-red">The entered payback quantities contradict one another.</p>}{payTargetResolved!==undefined&&launch!==undefined&&payTargetResolved<=launch&&<p className="inv-warning inv-red">The payback deadline leaves no time after launch.</p>}</>:<>{row("Target return on investment","roiTarget","%",roiTargetResolved)}<p className="inv-note">Calculated over the payment period in Package.</p></>}{investmentMethod(key)}</div>}</div>})}</section>
   <section className="inv-panel inv-numbers" aria-label="Numbers now"><h3>Numbers now</h3>{nowSalesProcess()}
  {<div className="inv-now-group">{section("now:call-volume","Call volume",<>{graphField("Monthly inbound calls","now:call-volume","inboundCalls","Calls",callVolume)}{graphField("Monthly outbound call attempts","now:call-volume","outboundAttempts","Calls",callVolume)}{graphField("Answered outbound calls","now:call-volume","answeredOutbound","Calls",callVolume)}{graphField("Outbound answer rate","now:call-volume","outboundAnswerRate","%",callVolume)}{graphField("Total monthly call volume","now:call-volume","totalCallVolume","Calls",callVolume)}{graphErrors(callVolume)}{show&&<div className="q-formula">Total monthly call volume = inbound calls + outbound call attempts.<br/>Outbound answer rate = answered outbound calls ÷ outbound call attempts × 100.</div>}</>,false)}</div>}
- {<div className="inv-now-group">{section("now:rates","Current conversion rates",<>{baselineRates.map((key,i)=>graphField(rateLabels[i],"now",key,"%",core))}</>,false)}</div>}
+ {<div className="inv-now-group">{section("now:rates","Current conversion rates",<>{baselineRates.map((key,i)=>graphField(rateLabels[i],"now",key,"%",historicalFunnel))}</>,false)}</div>}
  {<div className={"inv-result-block "+(dealRevenueBlocked?"inv-red":"")} data-deal-revenue-panel><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed.averageRevenue===false} onClick={()=>setClosed(old=>({...old,averageRevenue:old.averageRevenue===false}))}><span>Average deal size</span><Arrow open={closed.averageRevenue===false}/></button><InvestmentValue direct label="Average deal size" quantity="averageRevenue" historical={historicalKey("averageRevenue")} source={read(historicalKey("averageRevenue")?historicalRegistry.raw[historicalKey("averageRevenue")!]:raw.averageRevenue)!==undefined?"manual":avgRevenue!==undefined?dealResult.estimated.has("averageRevenue")?"estimated":"calculated":"unknown"} blocked={dealResult.blocked.has("averageRevenue")||dealHistoricalConflict} value={mul(read(historicalKey("averageRevenue")?historicalRegistry.raw[historicalKey("averageRevenue")!]:raw.averageRevenue)??avgRevenue,fx)} onChange={value=>update("averageRevenue",value===""?"":String(Number(value)/fx))}/><span className="inv-unit">{currency}</span></div>{dealGuidance("averageRevenue",dealRevenueBlocked,[["dealLow","Lowest deal size",fx],["dealHigh","Highest deal size",fx],["dealTotalRevenue","Current revenue",1]],"Check the deal size range, Current revenue and Current closes.")}<div className="inv-body" hidden={closed.averageRevenue!==false}>{row("Lowest deal size","dealLow")}{row("Highest deal size","dealHigh")}<p className="inv-note">The midpoint estimates the average. Actual sales figures take priority. Use the same sales population for the range and average.</p>{dealResult.estimated.has("averageRevenue")&&<p className="inv-note">Estimated average deal size.</p>}{show&&<div className="q-formula">{dealResult.estimated.has("averageRevenue")?"(Lowest deal size + highest deal size) ÷ 2 (estimate)":dealResult.calculated.averageRevenue?.replaceAll("Total revenue from sales","Current revenue")??"Current revenue ÷ Current closes"}</div>}</div></section></div>}
  {<div className={"inv-result-block "+(dealProfitBlocked?"inv-red":avgProfit!==undefined&&avgProfit<0?"inv-yellow":"")} data-deal-profit-panel><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed.averageProfit===false} onClick={()=>setClosed(old=>({...old,averageProfit:old.averageProfit===false}))}><span>Average profit per deal</span><Arrow open={closed.averageProfit===false}/></button><InvestmentValue direct label="Average profit per deal" quantity="averageProfit" source={read(historicalKey("averageProfit")?historicalRegistry.raw[historicalKey("averageProfit")!]:raw.averageProfit)!==undefined?"manual":avgProfit!==undefined?"calculated":"unknown"} blocked={dealResult.blocked.has("averageProfit")||dealHistoricalConflict} value={mul(read(historicalKey("averageProfit")?historicalRegistry.raw[historicalKey("averageProfit")!]:raw.averageProfit)??avgProfit,fx)} onChange={value=>update("averageProfit",value===""?"":String(Number(value)/fx))}/><span className="inv-unit">{currency}</span></div>{dealGuidance("averageProfit",dealProfitBlocked,[["dealMargin","Profit margin",1],["dealTotalProfit","Current profit from sales",1]],"Check Average deal size, Average delivery cost per deal and Profit margin.")}{!dealProfitBlocked&&avgProfit!==undefined&&avgProfit<0&&<div className="inv-body"><p className="inv-warning">The business loses {fmt(-avgProfit*fx)} {currency} per deal.</p></div>}<div className="inv-body" hidden={closed.averageProfit!==false}>{row("Profit margin","dealMargin","%")}<p className="inv-note">Use the same sales population and measurement period for Current profit from sales and Current closes. Existing buyer figures apply when each buyer represents one deal. Exclude solution payments from deal profit.</p>{show&&<div className="q-formula">{dealResult.calculated.averageProfit?.replaceAll("Total profit from sales","Current profit from sales")??"Average deal size × profit margin ÷ 100"}</div>}</div></section></div>}
  {<div className={"inv-result-block "+(dealCostBlocked?"inv-red":"")} data-deal-cost-panel><section className="inv-result"><div className="inv-result-head"><button className="inv-header" type="button" aria-expanded={closed.dealCost===false} onClick={()=>setClosed(old=>({...old,dealCost:old.dealCost===false}))}><span>Average delivery cost per deal</span><Arrow open={closed.dealCost===false}/></button><InvestmentValue direct label="Average delivery cost per deal" quantity="dealCost" historical={historicalKey("dealCost")} source={read(historicalKey("dealCost")?historicalRegistry.raw[historicalKey("dealCost")!]:raw.dealCost)!==undefined?"manual":resolved(dealResult,"dealCost")!==undefined&&!dealHistoricalConflict?dealResult.estimated.has("dealCost")?"estimated":"calculated":"unknown"} blocked={dealResult.blocked.has("dealCost")||dealHistoricalConflict} value={mul(read(historicalKey("dealCost")?historicalRegistry.raw[historicalKey("dealCost")!]:raw.dealCost)??(dealHistoricalConflict?undefined:resolved(dealResult,"dealCost")),fx)} onChange={value=>update("dealCost",value===""?"":String(Number(value)/fx))}/><span className="inv-unit">{currency}</span></div>{dealGuidance("dealCost",dealCostBlocked,[["dealTotalCost","Total direct costs of closes",fx/salesFactor]],"Check Average deal size, Average profit per deal and Total direct costs of closes.")}<div className="inv-body" hidden={closed.dealCost!==false}>{row("Total direct costs of closes","dealTotalCost")}<p className="inv-note">Use direct costs of delivering the same deals. Do not add these costs again to Total current operating costs if already included in the cost breakdown.</p>{show&&<div className="q-formula">{dealResult.calculated.dealCost??"Total direct costs of closes ÷ Current closes"}</div>}</div></section></div>}

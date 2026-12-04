@@ -107,12 +107,12 @@ test("approved investment layout preserves controls and converts currency and ta
  await target.getByLabel("Target operating costs",{exact:true}).fill("30000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  const note=inv.locator('[data-comparison-for="businessCostsAfter"]');
- await expect(note).toHaveText("Target met");
+ await expect(note.locator(".inv-comparison-comment")).toHaveText("Target met");
  const targetValue=target.getByLabel("Target operating costs",{exact:true});
  for(const period of ["Yearly","Daily","Weekly","Monthly"] as const){
   await select(target,"Monthly costs period",period);
   expect(Number(await targetValue.inputValue())).toBeCloseTo(30000/monthlyFactor(period),6);
-  await expect(note).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("3,350");
+  await expect(note.locator(".inv-comparison-comment")).toHaveText("Target met");await expect(field("removed")).toHaveValue("20,000");await expect(field("gain")).toHaveValue("3,350");
  }
  await select(inv,"Investment currency","USD");
  expect(Number(await field("running").inputValue())).toBeCloseTo(16650/3.6725);
