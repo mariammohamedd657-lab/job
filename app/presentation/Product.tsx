@@ -3,6 +3,7 @@ import {useState,type ReactNode} from "react";
 import {agents,problems,problemCategories} from "../discovery/data";
 import {matchedSolutions,initialState,relevantFunctions,type ProblemState} from "../discovery/model";
 import {activityScopes,scopedProblem,type ActivitySelections} from "../discovery/problem-scopes";
+import {personalizedProductSolutions} from "./product-selection";
 import {workflows,actions,problemFunctions,differentiations,phases,previousSolutions,proofs,productCases,confirmations,recordedDemos,recordedDemoPitchUrl} from "./product-data";
 type Goal="closes"|"revenue"|"profit"|"costs"|"workload"|"expansion"|"cash";
 type Props={solutionIdsByProblem?:Record<string,string[]>;confirmed:Record<string,boolean>;employeeCauses:string[];activities:ActivitySelections;operational:Record<string,string[]>;financial:Record<string,string[]>;goal:Goal;desired:string;verb:string;combined:boolean;businessGoal:string;seen:number[];seenCases:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void};
@@ -16,10 +17,19 @@ export default function Product(p:Props){
  const [intro,setIntro]=useState(false);const [id,setId]=useState("");const [collapsedAgents,setCollapsedAgents]=useState<string[]>([]);const [all,setAll]=useState(false);const [b,setB]=useState(true);const [c,setC]=useState(true);const [allDiff,setAllDiff]=useState(false);const [expanded,setExpanded]=useState([2]);const [prevOpen,setPrevOpen]=useState(false);const [prev,setPrev]=useState(0);const [confirmedFailure,setConfirmedFailure]=useState(false);const [openProof,setOpenProof]=useState<number[]>([]);const [openCases,setOpenCases]=useState<number[]>([]);const [ownSeen,setOwnSeen]=useState<number[]>([]);const [openDemos,setOpenDemos]=useState<number[]>([]);const [seenDemos,setSeenDemos]=useState<number[]>([]);
  const selected=problemCategories.flatMap(category=>category.problemIds).map(id=>problems.find(problem=>problem.id===id)!).filter(problem=>problem&&p.confirmed[problem.id]);
  const index=Math.max(0,selected.findIndex(problem=>problem.id===id));const active=selected[index];
- const relations=(active?[active]:[]).flatMap(problem=>{
+ // Use Discovery's exact candidates, then narrow only this Product presentation.
+ const candidates=selected.map(problem=>{
   const scope=activityScopes[problem.id]?p.activities[problem.id]??[]:p.employeeCauses;
   const matching=p.solutionIdsByProblem? (p.solutionIdsByProblem[problem.id]??[]).map(id=>agents[id]).filter(Boolean) : matchedSolutions(problem,agents,scope);
-  return matching.filter(agent=>workflows[agent.id]).map(agent=>{
+  const agentIds=matching.filter(agent=>workflows[agent.id]).map(agent=>agent.id);
+  const explicitlyScoped=activityScopes[problem.id]?scope.length>0:problem.id==="problem-28"&&scope.length>0&&!scope.includes("Other repetitive tasks")&&agentIds.length<problem.solutions.length;
+  return {problemId:problem.id,agentIds,explicitlyScoped};
+ });
+ const pitchSolutions=personalizedProductSolutions(candidates);
+ const relations=(active?[active]:[]).flatMap(problem=>{
+  const scope=activityScopes[problem.id]?p.activities[problem.id]??[]:p.employeeCauses;
+  const matching=(pitchSolutions[problem.id]??[]).map(agentId=>agents[agentId]);
+  return matching.map(agent=>{
    const scoped=scopedProblem(problem,scope,agent.id);
    const checkedOps=p.operational[problem.id]??[],checkedFin=p.financial[problem.id]??[];
    const state:ProblemState={...initialState,confirmed:true,selected:{operational:checkedOps.length?checkedOps:scoped.operationalImpacts.map(i=>i.id),financial:checkedFin.length?checkedFin:scoped.financialImpacts.map(i=>i.id)}};

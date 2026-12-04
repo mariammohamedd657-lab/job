@@ -59,31 +59,51 @@ test("Product uses the confirmed Discovery solution list and existing Method goa
  await expect(product.getByText("50 closes a month",{exact:true})).toBeVisible();
 });
 
-test("multiple solutions remain separate within one problem branch",async({page})=>{
+test("Product narrows broad problems to common agents without changing Discovery",async({page})=>{
  await page.goto("/");
  const discovery=page.locator(".discovery-page:not(.pitch-page)");
  const card=(id:string)=>discovery.locator('[data-problem="'+id+'"]');
- for(const id of ["problem-1","problem-3"]){
-  await card(id).locator(".problem-confirm input").check();
-  await card(id).locator(".problem-toggle").click();
- }
+ const check=(id:string)=>card(id).locator(".problem-confirm input");
+ // First confirm a problem with three possible solutions and no narrower context.
+ await check("problem-3").check();
+ await card("problem-3").locator(".problem-toggle").click();
  const ids=await card("problem-3").locator(".solution-entry").evaluateAll(els=>els.map(el=>el.getAttribute("data-solution")));
  expect(ids).toEqual(["inbound","speed","revival"]);
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
  await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
  const product=page.locator(".pr-product");
+ const shown=()=>product.locator("[data-product-agent]").evaluateAll(els=>els.map(el=>el.getAttribute("data-product-agent")));
+ expect(await shown()).toEqual(ids);
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await check("problem-1").check();
+ await check("problem-5").check();
+ await check("problem-30").check();
+ await card("problem-30").locator(".problem-toggle").click();
+ await expect(card("problem-30").locator(".solution-entry")).toHaveCount(7);
+ await expect(card("problem-3").locator(".solution-entry")).toHaveCount(3);
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ // Language barriers is first in Discovery order.
+ await expect(product.locator(".pr-problem")).toContainText("Language barriers");
+ expect(await shown()).toEqual(["inbound","speed"]);
+ await expect(product.locator("[data-product-outcomes]")).toHaveCount(2);
+ await expect(product.getByRole("button",{name:"Amira Dermatology & Aesthetics — Inbound",exact:false})).toBeVisible();
+ await expect(product.getByRole("button",{name:"Amira Dermatology & Aesthetics — Speed-to-lead",exact:false})).toBeVisible();
+ await product.getByRole("button",{name:"All functions",exact:true}).click();
+ expect(await shown()).toEqual(["inbound","speed"]);
+ await product.getByRole("button",{name:"Personalized",exact:true}).first().click();
+ await product.getByRole("button",{name:"Next problem",exact:false}).click();
  await expect(product.locator(".pr-problem")).toContainText("Missed calls");
- await expect(product.locator("[data-product-agent]")).toHaveCount(1);
+ expect(await shown()).toEqual(["inbound"]);
+ await product.getByRole("button",{name:"Next problem",exact:false}).click();
+ await expect(product.locator(".pr-problem")).toContainText("Slow response to new leads");
+ expect(await shown()).toEqual(["speed"]);
  await product.getByRole("button",{name:"Next problem",exact:false}).click();
  await expect(product.locator(".pr-problem")).toContainText("Missed bookings during calls");
- await expect(product.locator("[data-product-agent]")).toHaveCount(ids.length);
- await expect(product.locator("[data-product-outcomes]")).toHaveCount(ids.length);
- for(const agentId of ids){
-  await expect(product.locator('[data-product-agent="'+agentId+'"]')).toContainText("book");
- }
- await expect(product.locator(".pr-branch")).not.toContainText("Connect and answer incoming calls");
- await expect(product.getByText("book appointments during incoming calls, book appointments with new leads and book appointments with previous leads",{exact:false})).toBeVisible();
- await expect(product.getByRole("button",{name:"Next problem",exact:false})).toBeDisabled();
- await product.getByRole("button",{name:"Previous problem",exact:false}).click();
- await expect(product.locator(".pr-problem")).toContainText("Missed calls");
+ expect(await shown()).toEqual(["inbound","speed"]);
+ await expect(product.locator("[data-product-outcomes]")).toHaveCount(2);
+ await expect(product.locator(".pr-branch")).not.toContainText("book appointments with previous leads");
+ await page.getByRole("link",{name:"Discovery",exact:true}).click();
+ await check("problem-5").uncheck();
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ expect(await shown()).toEqual(["inbound"]);
 });
