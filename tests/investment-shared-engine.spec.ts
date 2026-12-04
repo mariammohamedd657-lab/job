@@ -994,7 +994,6 @@ test("browser: target requirements transfer without a Compare button",async({pag
 test("original target result boxes and complete methods appear once below the corresponding requirements",async({page})=>{
  await page.goto("/quantification");
  const target=page.locator(".inv-target"),inv=page.locator(".inv-investment");
- for(const name of ["Revenue","Profit from sales","Operating costs","Closes"])await target.getByRole("checkbox",{name,exact:true}).check();
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  for(const [key,label] of [["salesRevenue","Increase needed (Revenue)"],["profit","Increase needed (Profit from sales)"],["removed","Savings needed (Operating costs)"],["solutionCloses","Increase needed (Closes)"]]){
   const block=inv.locator(".inv-result-block").filter({has:page.locator('[data-investment-quantity="'+key+'"]')});
@@ -1006,4 +1005,8 @@ test("original target result boxes and complete methods appear once below the co
   await expect(button).toHaveCount(1);await button.click();
   await expect(inv.getByRole("combobox",{name:name==="Operating costs"?"Costs method":name+" method",exact:true})).toBeVisible();
  }
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
+ await expect(inv.locator(".inv-moved-target .inv-target-result")).toHaveCount(1);
+ await expect(inv.getByRole("button",{name:"Method (Revenue)",exact:true})).toBeVisible();
+ await expect(inv.getByRole("button",{name:"Method (Closes)",exact:true})).toHaveCount(0);
 });
