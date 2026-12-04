@@ -25,6 +25,9 @@ import "./quantification.css";
 const frequencyPeriods=["Per day","Per week","Per month","Per year"] as const;
 type FrequencyPeriod=typeof frequencyPeriods[number];
 const frequencyDays:Record<FrequencyPeriod,number>={"Per day":1,"Per week":7,"Per month":365/12,"Per year":365};
+const durationUnits=["Days","Weeks","Months","Years"] as const;
+type DurationUnit=typeof durationUnits[number];
+const durationScale:Record<DurationUnit,number>={Days:365/12,Weeks:365/12/7,Months:1,Years:1/12};
 export function QuantIcon({name}:{name:string}){
  const paths:Record<string,ReactNode>={calculator:<><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m6 0h1M8 15h1m6 0h1M8 18h1m6 0h1"/></>,down:<path d="m3 6 6 6 4-4 8 8m-5 0h5v-5"/>,up:<path d="m3 18 6-6 4 4 8-8m-5 0h5v5"/>,wallet:<><path d="M20 8V5H5a2 2 0 0 0-2 2v12h17v-4M3 8h17"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M17 13h.1"/></>,lock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></>,unlock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7-2"/></>,chevron:<path d="m6 9 6 6 6-6"/>,check:<><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8 12 3 3 5-6" stroke="#181818"/></>};
  return <svg className="q-icon" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -34,6 +37,7 @@ type CalculatorProps={selected:string;setSelected:(id:string)=>void;c:Config;raw
 function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,show,setShow,hideSelector=false}:CalculatorProps){
  const [sectionStates,setSectionStates]=useState<Record<string,Partial<Record<Section,boolean>>>>({});
  const [frequencySelections,setFrequencySelections]=useState<Record<string,FrequencyPeriod>>({});
+ const [durationSelections,setDurationSelections]=useState<Record<string,DurationUnit>>({});
  // Resolve each quantity once per problem. Every occurrence uses the same actual
  // input value, whether entered directly or calculated in another section.
  const displayedValues=Object.fromEntries([...new Set(Object.values(c.fields).flat().map(f=>f.key))].map(key=>[key,resolveQuantity(key,raw,result)]));
@@ -41,7 +45,14 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  const frequencyPeriod=frequencySelections[selected]??"Per day";
  const scale=frequencyDays[frequencyPeriod];
  const frequencyField=c.fields.Frequency.find(f=>f.key==="daily");
- const measurementField=c.fields.Frequency.find(f=>f.key==="days");
+ const durationUnit=durationSelections[selected]??"Days";
+ const durationFactor=durationScale[durationUnit];
+ const durationRow=(f:Field)=>{
+  const {value,computed}=displayedValues[f.key];
+  const bounds=result.bounds?.[f.key];
+  const scaledResult:Result=bounds?{...result,bounds:{...result.bounds,[f.key]:{...bounds,min:bounds.min===undefined?undefined:bounds.min*durationFactor,max:bounds.max===undefined?undefined:bounds.max*durationFactor}}}:result;
+  return <div className="q-field" key={f.key}><label className={f.general?"q-general":""} style={{gridTemplateColumns:"minmax(0,1fr) minmax(65px,94px) minmax(102px,132px)"}}><span>{f.label}</span><NumericalInput key={selected+":"+f.key+":"+durationUnit} step="any" min={0} aria-label={f.label} data-quantity={f.key} displayScale={durationFactor} className={computed?"q-calculated":result.blocked.has(f.key)?"q-invalid":""} value={value} placeholder="—" onValueChange={v=>update(f.key,v)}/><ScenarioDropdown label="Duration unit" options={durationUnits} value={durationUnit} onChange={v=>setDurationSelections(old=>({...old,[selected]:v as DurationUnit}))}/></label><QuantityLimits quantity={f.key} unit={durationUnit} result={scaledResult} value={value} show={show}/>{show&&computed&&<div className="q-formula">{result.calculated[f.key]}{durationFactor!==1?" · Displayed duration = months × "+format(durationFactor):""}</div>}</div>;
+ };
  const affectedLabel=c.fields.Quantity.find(f=>f.key==="affected")?.label??"affected quantity";
  const averageLabel="Average "+affectedLabel.charAt(0).toLowerCase()+affectedLabel.slice(1);
  const frequencyRow=()=>{
@@ -54,7 +65,7 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  const bar=p!==undefined&&u!==undefined&&!result.blocked.has("affectedPct")&&!result.blocked.has("unaffectedPct")&&Math.abs(p+u-100)<.001;
  return <div className="q-calculator">{!hideSelector&&<ProblemSelector selected={selected} statuses={statuses} onChange={setSelected}/>}
  <div className="q-indicators">{sectionOrder.map(s=><span key={s} className={c.fields[s].length?"q-available":"q-locked"}><QuantIcon name={c.fields[s].length?"unlock":"lock"}/>{s}</span>)}</div>
- <div className="q-sections">{sectionOrder.map(s=>{const fields=c.fields[s];const open=sectionStates[selected]?.[s]??true;return <section key={s} className={"q-section "+(!fields.length?"q-disabled":"")} data-section={s}><button type="button" className="q-section-header" disabled={!fields.length} aria-expanded={!!fields.length&&open} onClick={()=>setSectionStates(old=>({...old,[selected]:{...old[selected],[s]:!open}}))}><QuantIcon name={fields.length?"unlock":"lock"}/><span>{s}</span>{fields.length?<span className={"q-arrow "+(open?"q-open":"")}><QuantIcon name="chevron"/></span>:<span className="q-na">Not applicable</span>}</button>{fields.length>0&&<div className="q-fields" hidden={!open}>{s==="Frequency"&&frequencyField?frequencyRow():fields.filter(f=>!(s==="Comparison"&&f.key==="affected"&&c.fields.Quantity.some(quantity=>quantity.key===f.key))).map(row)}{s==="Quantity"&&measurementField&&row(measurementField)}<ContentRoutes key={selected+":"+s} routes={baseSupplementalRoutes(c,s)} {...{raw,result,show,update}}/>{s==="Quantity"&&show&&baseScopeNotes[c.id]&&<div className="q-formula">{baseScopeNotes[c.id]}</div>}{s==="Quantity"&&bar&&<div className="q-percentage" aria-label="Affected and unaffected percentages"><div className="q-percentage-bar"><span style={{width:p+"%"}}/><span style={{width:u+"%"}}/></div><div className="q-meta"><span>{format(p)}% affected</span><span>{format(u)}% unaffected</span></div></div>}</div>}</section>})}</div>
+ <div className="q-sections">{sectionOrder.map(s=>{const fields=c.fields[s];const open=sectionStates[selected]?.[s]??true;return <section key={s} className={"q-section "+(!fields.length?"q-disabled":"")} data-section={s}><button type="button" className="q-section-header" disabled={!fields.length} aria-expanded={!!fields.length&&open} onClick={()=>setSectionStates(old=>({...old,[selected]:{...old[selected],[s]:!open}}))}><QuantIcon name={fields.length?"unlock":"lock"}/><span>{s}</span>{fields.length?<span className={"q-arrow "+(open?"q-open":"")}><QuantIcon name="chevron"/></span>:<span className="q-na">Not applicable</span>}</button>{fields.length>0&&<div className="q-fields" hidden={!open}>{s==="Frequency"&&frequencyField?frequencyRow():fields.filter(f=>!(s==="Comparison"&&f.key==="affected"&&c.fields.Quantity.some(quantity=>quantity.key===f.key))).map(f=>s==="Time"&&f.key==="months"?durationRow(f):row(f))}<ContentRoutes key={selected+":"+s} routes={baseSupplementalRoutes(c,s)} {...{raw,result,show,update}}/>{s==="Quantity"&&show&&baseScopeNotes[c.id]&&<div className="q-formula">{baseScopeNotes[c.id]}</div>}{s==="Quantity"&&bar&&<div className="q-percentage" aria-label="Affected and unaffected percentages"><div className="q-percentage-bar"><span style={{width:p+"%"}}/><span style={{width:u+"%"}}/></div><div className="q-meta"><span>{format(p)}% affected</span><span>{format(u)}% unaffected</span></div></div>}</div>}</section>})}</div>
  {result.errors.length>0&&<div className="q-errors" role="alert">{result.errors.map(e=><div key={e}>{e}</div>)}</div>}
  <div className="q-controls"><label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>Show calculations</label><div><button type="button" onClick={()=>{const next={...raw};for(const field of Object.values(c.fields).flat())delete next[field.key];for(const field of sectionOrder.flatMap(s=>routeFields(baseSupplementalRoutes(c,s))))delete next[field.key];setRaw(next);}}>Reset</button><button type="button" onClick={()=>{const next={...raw};for(const field of Object.values(c.fields).flat())delete next[field.key];setRaw({...next,...c.example});}}>Load example</button></div></div>
  </div>;
