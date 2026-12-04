@@ -1,6 +1,6 @@
 import type {Config} from "./config";
 import {solve,product,type AdditionalEquations,type Relation,type Figures,type Result} from "./solver";
-import type {Num,Values} from "./investment-model";
+import {postLaunchCashPeak,type Num,type Values} from "./investment-model";
 
 // The same solver used by Problem quantification. Use a separate scenario
 // scope: hypothetical results must not write into historical problem data.
@@ -132,7 +132,11 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
   p("accumNet","gain","after"),p("accumGross","gross","after"),
   linear("Total gain after payments = accumulated net gain − upfront payments",{net:1,accumNet:-1,upfront:1}),
   linear("Cash shortfall before launch = upfront + minimum reserve − available cash",{cashDifference:1,upfront:-1,reserve:-1,cash:1}),
-  positive("extraCash","cashDifference","Extra cash needed upfront = positive cash shortfall")
+  positive("extraCash","cashDifference","Extra cash needed upfront = positive cash shortfall"),
+  linear("Peak cash requirement = upfront payment + post-launch peak",{cashPeak:1,upfront:-1,postLaunchPeak:-1}),
+  linear("Cash shortage before applying zero floor = peak requirement + reserve − cash available",{shortageDifference:1,cashPeak:-1,reserve:-1,cash:1}),
+  positive("shortage","shortageDifference","Maximum cash shortage = positive peak cash shortfall"),
+  {keys:["postLaunchPeak","monthlyCost","after","cash-gain"],label:"Post-launch cash peak under start-of-month payments and end-of-month gains",derive:(v,key)=>key==="postLaunchPeak"?postLaunchCashPeak(v.monthlyCost,v.after,v["cash-gain"]):undefined,valid:v=>{const peak=postLaunchCashPeak(v.monthlyCost,v.after,v["cash-gain"]);return peak!==undefined&&close(v.postLaunchPeak,peak);}}
  ];
  if(solution){
   equations.push(
@@ -154,7 +158,7 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  if(breakdown)equations.push(p("callCost","minutes","minuteCost"),
   linear("Running payments = call costs + lines and platform + WhatsApp and summary",{running:1,callCost:-1,lines:-1,whatsapp:-1}));
  if(breakdown&&useReferenceRates)equations.push(p("whatsapp","messageLeads","whatsappPerLead"));
- const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
+ const opts:GraphOptions={signed:["profit","saved","gain","gross","extras","net","accumNet","accumGross","roi","durationDifference","cashDifference","shortageDifference","cash-gain"],unboundedRates:["roi"],positiveParts:[{result:"after",difference:"durationDifference"},{result:"extraCash",difference:"cashDifference"},{result:"shortage",difference:"shortageDifference"}],denominators:[{rate:"roi",denominator:"totalPayments"}],subsets:[{population:"currentCosts",member:"removed",label:"Costs removed cannot exceed current costs"}],bounds:withBounds};
  if(solution){
   opts.signed=[...(opts.signed??[]),"averageProfit","removed","salesRevenue","salesCosts",...solutionStages.map(x=>x.key)];
   opts.rates=[...solutionStages.flatMap(x=>"rate" in x?[x.rate]:[]),...currentRateEdges.map(x=>x[2])];
@@ -177,6 +181,11 @@ export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean
  if(upfront!==0&&(input.payback?.trim()||gain!==undefined&&gain>0)){
   equations.push(linear("Payback period = launch delay + recovery duration",{payback:1,launch:-1,paybackAfter:-1}),p("upfront","gain","paybackAfter"));
  }
+ if(upfront===0)equations.push(linear("No upfront investment means zero payback period",{payback:1}));
+ // Resolve reverse constraints before applying the default cash-gain assumption.
+ r=graph(input,solverFacts,equations,{...opts,bounds:false});
+ if(resolved(r,"after")===0)equations.push(linear("No post-launch months means no additional cash requirement",{postLaunchPeak:1}));
+ if(!input["cash-gain"]?.trim()&&resolved(r,"cash-gain")===undefined&&!r.blocked.has("cash-gain")&&resolved(r,"gain")!==undefined)input["cash-gain"]=String(resolved(r,"gain"));
  const final=graph(input,solverFacts,equations,opts);
  if(resolved(final,"totalPayments")===0&&input.roi?.trim()){final.errors.push("ROI is undefined when total payments are zero.");final.blocked.add("roi");}
  return final;
@@ -265,7 +274,7 @@ export function solveTargetInvestment(raw:Values,facts:Record<string,Num>,roi:bo
  ];
  if(roi)equations.push(p("totalProfit","totalPayments","roi",.01),p("accumulated","netMonthly","after"),linear("Required total profit = accumulated monthly profit − upfront payment",{totalProfit:1,accumulated:-1,upfront:1}));
  else equations.push(linear("Payback deadline = launch delay + months available",{deadline:1,launch:-1,after:-1}),p("upfront","after","netMonthly"));
- return graph(raw,{otherNetGains:0,...facts},equations,{signed:["gross","netMonthly","salesProfit","costReduction","otherNetGains","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],bounds:true});
+ return graph(raw,{otherNetGains:0,...facts},equations,{signed:["gross","netMonthly","salesProfit","costReduction","otherNetGains","totalProfit","accumulated","averageProfit","roi"],unboundedRates:["roi"],denominators:roi?[{rate:"roi",denominator:"totalPayments"}]:undefined,bounds:true});
 }
 
 /** Only link buyer totals to per-close figures after confirming their populations match. */
