@@ -820,3 +820,199 @@ export const confirmations=[
   "Does the way we design, test and monitor the agents address your concerns about having AI speak to your customers?",
   "Is there any part of the system or how we'd implement it that you're still unsure about?"
 ];
+
+// Recordings identified in the official updated Precision Talks pitch (slides 02–06).
+// The pitch link is confirmed; individual audio URLs have not been verified.
+export const recordedDemoPitchUrl="https://www.precisiontalks.com/pitch";
+export const recordedDemos: {title:string;duration:string;slide:string;script:string|null;matches:[string,string,string][]}[]=[
+  {
+    "title": "Amira Dermatology & Aesthetics — Speed-to-lead",
+    "duration": "4:00",
+    "slide": "02",
+    "script": "Let me play you a recorded conversation from our Speed-to-Lead Agent. Taylor submitted a form about skin rejuvenation and laser hair removal. Meeral calls her, qualifies her, answers her questions about the treatments and translates her requested appointment itinerary into Arabic. You can hear how the agent handles a new enquiry.",
+    "matches": [
+      [
+        "problem-5",
+        "speed",
+        "contact"
+      ],
+      [
+        "problem-6",
+        "speed",
+        "contact intent"
+      ],
+      [
+        "problem-7",
+        "speed",
+        "qualify intent"
+      ],
+      [
+        "problem-30",
+        "speed",
+        "language"
+      ],
+      [
+        "problem-28",
+        "speed",
+        "contact qualify questions"
+      ]
+    ]
+  },
+  {
+    "title": "Amira Dermatology & Aesthetics — Inbound",
+    "duration": "3:57",
+    "slide": "03",
+    "script": "Let me play you an incoming call handled by our agent Meeral. The caller starts speaking in English and then switches to Arabic. Meeral continues the conversation in Arabic, answers the caller's questions and handles the booking. You can hear how the agent responds in the caller's preferred language and completes the booking.",
+    "matches": [
+      [
+        "problem-1",
+        "inbound",
+        "answer"
+      ],
+      [
+        "problem-3",
+        "inbound",
+        "book"
+      ],
+      [
+        "problem-18",
+        "inbound",
+        "questions"
+      ],
+      [
+        "problem-18",
+        "support",
+        "questions"
+      ],
+      [
+        "problem-21",
+        "support",
+        "request"
+      ],
+      [
+        "problem-30",
+        "inbound",
+        "language"
+      ],
+      [
+        "problem-28",
+        "inbound",
+        "answer questions book"
+      ],
+      [
+        "problem-28",
+        "support",
+        "questions request"
+      ]
+    ]
+  },
+  {
+    "title": "Amira Dermatology & Aesthetics — Lead revival",
+    "duration": "2:18",
+    "slide": "04",
+    "script": "Let me play you a recording of our Lead Revival Agent. Patrick previously enquired about laser hair removal for his wife but never booked. Omar contacts him again, reopens the enquiry and books a consultation for his wife. You can hear how the agent turns a previous enquiry into a new appointment opportunity.",
+    "matches": [
+      [
+        "problem-9",
+        "revival",
+        "old intent"
+      ],
+      [
+        "problem-11",
+        "revival",
+        "follow"
+      ],
+      [
+        "problem-3",
+        "revival",
+        "book"
+      ],
+      [
+        "problem-28",
+        "revival",
+        "old follow"
+      ]
+    ]
+  },
+  {
+    "title": "Amira Clinic — Customer revival",
+    "duration": "2:58",
+    "slide": "05",
+    "script": "Let me play you a related demonstration of how we can contact previous customers. Sarah last visited the clinic eight months earlier. Omar refers to her previous visit, presents the clinic's offer, introduces other services and books an evening consultation. This shows how the system can reconnect with a previous customer, rather than an unconverted lead.",
+    "matches": [
+      [
+        "problem-9",
+        "revival",
+        "old intent"
+      ],
+      [
+        "problem-28",
+        "revival",
+        "old"
+      ]
+    ]
+  },
+  {
+    "title": "Brickhouse Properties",
+    "duration": "5:05",
+    "slide": "06",
+    "script": null,
+    "matches": [
+      [
+        "problem-3",
+        "inbound",
+        "book"
+      ],
+      [
+        "problem-3",
+        "speed",
+        "book"
+      ],
+      [
+        "problem-3",
+        "revival",
+        "book"
+      ],
+      [
+        "problem-7",
+        "inbound",
+        "qualify"
+      ],
+      [
+        "problem-7",
+        "speed",
+        "qualify intent"
+      ],
+      [
+        "problem-18",
+        "inbound",
+        "questions"
+      ],
+      [
+        "problem-18",
+        "support",
+        "questions"
+      ],
+      [
+        "problem-21",
+        "support",
+        "request"
+      ],
+      [
+        "problem-28",
+        "inbound",
+        "questions qualify book"
+      ],
+      [
+        "problem-28",
+        "speed",
+        "qualify questions"
+      ],
+      [
+        "problem-28",
+        "support",
+        "questions request"
+      ]
+    ]
+  }
+];
