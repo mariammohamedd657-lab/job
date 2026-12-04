@@ -8,6 +8,7 @@ import "./pitch.css";
 
 type Props = {
   target: string;
+  businessGoal?: string;
   confirmed: Record<string, boolean>;
   operational: Record<string, string[]>;
   financial: Record<string, string[]>;
@@ -61,10 +62,10 @@ function Solution({ problem, agent, state }: { problem: Problem; agent: Agent; s
   </section>;
 }
 
-export default function Pitch({ target, confirmed, operational, financial, activities, employeeCauses }: Props) {
+export default function Pitch({ target, businessGoal="", confirmed, operational, financial, activities, employeeCauses }: Props) {
   const selected = problems.filter(problem => confirmed[problem.id]);
   return <main className="discovery-page pitch-page"><section className="discovery-shell"><h1>Pitch</h1>
-    <Quote tone="pitch-feature">Okay, let me show you how we’d fix those issues{target && <> and help you get closer to your goal of <span className="pitch-target">{target}</span>, so you can <span className="pitch-goal">[prospect’s goal]</span></>}.</Quote>
+    <Quote tone="pitch-feature">Okay, let me show you how we’d fix those issues{target && <> and help you get closer to your goal of <span className="pitch-target">{target}</span>, so you can <span className="pitch-goal">{businessGoal.trim()||"[prospect’s goal]"}</span></>}.</Quote>
     <div className="problem-list">{selected.map((problem, index) => {
       const circumstances = activityScopes[problem.id] ? activities[problem.id] ?? [] : employeeCauses;
       const matching = matchedSolutions(problem, agents, circumstances);

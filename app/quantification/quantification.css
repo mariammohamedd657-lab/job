@@ -70,3 +70,8 @@
 .q-merged-title{font-size:15px;font-weight:600;color:inherit;margin:12px 0;}
 .q-merged-subpanel{margin-top:12px;border:1px solid #40394d;border-radius:12px;overflow:hidden;}
 .q-merged-subpanel>.q-calculator{margin:0 8px 8px;}
+
+/* Single shared written business goal at the top of Quantification. */
+.q-page .q-business-goal{display:flex;flex-direction:column;gap:8px;border:1px solid #363636;border-radius:13px;padding:12px;color:#B76E88;font-weight:500;}
+.q-page .q-business-goal input{box-sizing:border-box;width:100%;min-width:0;border:1px solid #4a4a4a;border-radius:8px;padding:8px 12px;background:transparent;color:#B76E88;font:inherit;}
+.q-page .q-business-goal input::placeholder{color:#aaa;font-weight:400;}
