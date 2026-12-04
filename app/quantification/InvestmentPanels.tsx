@@ -335,8 +335,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const roiTargetResolved=resolved(roiMethod,"roi");
  const money=(v:Num,recurring=false)=>fmt(mul(v,fx/(recurring?gainFactor:1)))+" "+currency,bad=(x:Num)=>x!==undefined&&x<0;
 
- // Comparison is read-only presentation: use the existing monthly AED values
- // and target method results. Never write a target requirement into the solution.
+ // Comparison uses existing target quantities, never solution-result storage.
  type ComparisonStatus="met"|"miss"|"unknown";
  const comparing=comparisonView==="Target comparison";
  const compareAmount=(actual:Num,required:Num,lower=false):ComparisonStatus=>{
@@ -482,10 +481,30 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   }
  }
  const targetDestinations=new Set([...solutionStages.map(stage=>stage.key),"salesRevenue","profit","businessCostsAfter","removed","gross","gain","net","payback","roi"]);
+ // A blank comparison quantity must still have an editable backing field.
+ // When no selected target supplies it, use the existing compatible target
+ // method (Closes for the sales funnel), without selecting a target or writing
+ // a hypothetical value into Solution results.
+ const fallbackRequirement=(key:string):Requirement|undefined=>{
+  const fromGraph=(source:string,store:string,r:Result,field:string,invalid=false):Requirement=>{const blocked=invalid||r.blocked.has(field);return {source,store,value:read(raw[store])??(blocked?undefined:resolved(r,field)),blocked,bounds:r.bounds?.[field]};};
+  const fromGoal=(name:TargetName,field:"target"|"change"):Requirement=>{const t=targets[name],store=targetKey(name,field);return {source:targetDisplay(name),store,value:read(raw[store])??(t.conflict?undefined:t[field]),blocked:t.conflict||t.blocked.has(field),bounds:t.bounds?.[field]};};
+  const stageIndex=solutionStages.findIndex(stage=>stage.key===key);
+  if(stageIndex>=0){const name:TargetName="Buyers",field=targetStageKeys[stageIndex];return fromGraph(targetDisplay(name),methodScope(name)+":"+field,targetMethods.get(name)!,field,targets[name].conflict);}
+  if(key==="salesRevenue")return fromGoal("Revenue","change");
+  if(key==="profit")return fromGoal("Profit from sales","change");
+  if(key==="businessCostsAfter")return fromGoal("Monthly costs","target");
+  if(key==="removed")return fromGoal("Monthly costs","change");
+  if(key==="gross")return fromGraph("Payback","bg:"+payName,payMethod,"gross");
+  if(key==="gain")return fromGraph("Payback","ng:"+payName,payMethod,"netMonthly");
+  if(key==="net")return fromGraph("ROI","method:roi:totalProfit",roiMethod,"totalProfit");
+  if(key==="payback")return fromGraph("Payback","targetPayback",payMethod,"deadline");
+  if(key==="roi")return fromGraph("ROI","roiTarget",roiMethod,"roi");
+  return undefined;
+ };
  const comparisonRequirement=(key:string):Requirement|undefined=>{
   if(!comparing||!targetDestinations.has(key))return undefined;
   const list=requirementLists.get(key)??[];
-  return list.find(r=>r.source===requirementSources[key])??list.find(r=>active&&r.source===targetDisplay(active))??list[0]??{source:"",value:undefined,blocked:false};
+  return list.find(r=>r.source===requirementSources[key])??list.find(r=>active&&r.source===targetDisplay(active))??list[0]??fallbackRequirement(key);
  };
  const requirementSource=(key:string)=>{
   const list=requirementLists.get(key)??[],chosen=comparisonRequirement(key);
@@ -506,7 +525,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   if(!name||!showTargetControl(name))return null;
   const saving=name==="Monthly costs";
   return <div className="inv-moved-target">
-   <div className="inv-target-result"><span>{saving?"Savings needed (Operating costs)":"Increase needed ("+targetDisplay(name)+")"}</span><strong>{fmt(div(targets[name].change,monthlyFactor(periodFor(name))))}</strong><span className="inv-unit">{amountUnit(name)}</span></div>
+   <div className="inv-target-result"><span>{saving?"Savings needed (Operating costs)":"Increase needed ("+targetDisplay(name)+")"}</span><input className="inv-result-value" style={{color:"inherit"}} type="number" step="any" aria-label={saving?"Savings needed (Operating costs)":"Increase needed ("+targetDisplay(name)+")"} data-investment-quantity={targetKey(name,"change")} aria-invalid={targets[name].conflict||undefined} placeholder="—" value={displayNumber(div(read(raw[targetKey(name,"change")])??targets[name].change,monthlyFactor(periodFor(name))),1)} onChange={e=>update(targetKey(name,"change"),e.target.value===""?"":String(Number(e.target.value)*monthlyFactor(periodFor(name))))}/><span className="inv-unit">{amountUnit(name)}</span></div>
    {saving&&costsMethod()}
   </div>;
  };
@@ -519,7 +538,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const format=requirement?requirementFormat:fmt;
   const hint=bounds&&(value===undefined||blocked)?[bounds.min!==undefined?"Min: "+(bounds.minExclusive?"> ":"")+format(bounds.min*scale):"",bounds.max!==undefined?"Max: "+(bounds.maxExclusive?"< ":"")+format(bounds.max*scale):""].filter(Boolean).join(" · "):"";
   const open=closed[key]===false;
-  return <div key={key} className={"inv-result-block "+(blocked||warning?(yellow&&!blocked?"inv-yellow":"inv-red"):"")}><section className={"inv-result"+comparisonClass(key)}><div className="inv-result-head">{body!==undefined?<button className="inv-header" type="button" aria-expanded={open} onClick={()=>setClosed(old=>({...old,[key]:old[key]===false}))}><span>{label}</span><Arrow open={open}/></button>:<span className="inv-header inv-direct-label">{label}</span>}<InvestmentValue key={requirement?.store??(requirement?"target-empty":"solution")} readOnly={!!requirement&&!requirement.store} direct={!!requirement} label={label} quantity={key} source={requirement?value!==undefined?"transferred":"unknown":manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} blocked={blocked} value={mul(requirement?value:manual??value,scale)} display={requirement&&value!==undefined?requirementFormat(value*scale):undefined} onChange={x=>{if(!requirement||requirement.store)update(requirement?.store??key,x===""?"":String(Number(x)/scale));}}/><span className="inv-unit">{unit==="AED"?currency:unit}</span></div>{requirementSource(key)}{body!==undefined&&<div className="inv-body" hidden={!open}>{requirement?<p className="inv-note">{requirement.source?requirement.source+" target requirement":"No corresponding target selected"}</p>:body}</div>}{(hint||show&&formula)&&<div className="inv-body">{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}{show&&formula&&<div className="q-formula">{formula}</div>}</div>}</section>{movedTargetControls(key)}{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
+  return <div key={key} className={"inv-result-block "+(blocked||warning?(yellow&&!blocked?"inv-yellow":"inv-red"):"")}><section className={"inv-result"+comparisonClass(key)}><div className="inv-result-head">{body!==undefined?<button className="inv-header" type="button" aria-expanded={open} onClick={()=>setClosed(old=>({...old,[key]:old[key]===false}))}><span>{label}</span><Arrow open={open}/></button>:<span className="inv-header inv-direct-label">{label}</span>}<InvestmentValue key={requirement?.store??(requirement?"target-empty":"solution")} readOnly={!!requirement&&!requirement.store} direct label={label} quantity={key} source={requirement?value!==undefined?"transferred":"unknown":manual!==undefined?"manual":value!==undefined?"calculated":"unknown"} blocked={blocked} value={mul(requirement?value:manual??value,scale)} display={requirement&&value!==undefined?requirementFormat(value*scale):undefined} onChange={x=>{if(!requirement||requirement.store)update(requirement?.store??key,x===""?"":String(Number(x)/scale));}}/><span className="inv-unit">{unit==="AED"?currency:unit}</span></div>{requirementSource(key)}{body!==undefined&&<div className="inv-body" hidden={!open}>{requirement?<p className="inv-note">{requirement.source?requirement.source+" target requirement":"No corresponding target selected"}</p>:body}</div>}{(hint||show&&formula)&&<div className="inv-body">{hint&&<div className={"q-limits"+(blocked?" q-limits-conflict":"")}>{hint}</div>}{show&&formula&&<div className="q-formula">{formula}</div>}</div>}</section>{movedTargetControls(key)}{warning&&<p className="inv-warning">ⓘ {warning}</p>}</div>;
  };
  const solutionInput=(label:string,key:string,unit:string)=>graphField(label,"solution",key,unit,core,1, keyFor(key));
  const newRateNames=["","New lead-to-qualified-lead rate","New qualified-lead-to-booking rate","New booking-to-attendance rate","New attendance-to-close rate"];
