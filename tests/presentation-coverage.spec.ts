@@ -20,7 +20,7 @@ test("each selected Discovery problem displays its full Method branch",async({pa
   await expect(presentation.locator(".pr-comparison")).toHaveCount(branch.comparisons.length);
   for(const id of branch.e){await expect(presentation.getByRole("button",{name:evidence[id].name,exact:false})).toBeVisible();}
   for(const id of branch.c){const button=presentation.getByRole("button",{name:cases[id].name,exact:false});await expect(button).toBeVisible();await button.click();await expect(presentation.getByText(cases[id].results,{exact:false})).toBeVisible();await button.click();}
-  if(!branch.c.length)await expect(presentation.getByRole("heading",{name:"E. Show case studies of businesses that achieved results using the method",exact:true})).toHaveClass("pr-empty-step");
+  if(!branch.c.length)await expect(presentation.getByText("No directly relevant case study available yet",{exact:false})).toBeVisible();
   await expect(presentation.getByText(branch.confirm,{exact:false})).toBeVisible();
   await expect(presentation.getByText("F. Connect the method to the prospect's desired outcome",{exact:true})).toBeVisible();
   if(index<ordered.length-1)await presentation.getByRole("button",{name:"Next problem",exact:false}).click();

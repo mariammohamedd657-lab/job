@@ -68,6 +68,3 @@
 .pr-duration{margin-left:auto;white-space:nowrap;}
 .pr-proof-gap{display:flex;flex-direction:column;gap:2px;padding:4px 0;}
 @media(max-width:420px){.pr-tabbar{grid-template-columns:1fr;}}
-
-/* Empty presentation steps: strike through the existing heading, no extra message or icon. */
-.pr-card .pr-empty-step{text-decoration-line:line-through;text-decoration-color:#000;text-decoration-thickness:5px;text-decoration-skip-ink:none;}
