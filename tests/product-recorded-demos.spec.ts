@@ -33,7 +33,7 @@ test("Product shows only relevant recorded demos and preserves their presented s
  await expect(demo(3)).toBeVisible();
  await next();
  await expect(demo(2)).toHaveCount(0);
- await expect(product.locator(".pr-proof-gap")).toContainText("Missed appointment reminders / unconfirmed appointments");
+ await expect(product.getByRole("heading",{name:"H. Support your claims with factual evidence and case studies",exact:true}).locator("xpath=following-sibling::*[1]")).toHaveClass("pr-empty-step");
  await page.getByRole("link",{name:"Discovery",exact:true}).click();
  await select("problem-3").check();
  await select("problem-1").check();
