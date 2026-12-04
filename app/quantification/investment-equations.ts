@@ -117,7 +117,7 @@ export function solveHistoricalSalesFunnel(raw:Values,currentCloses:Num){
 export type SolutionFacts={averageRevenue:Num;averageCost:Num;averageProfit:Num;currentCloses?:Num};
 export const runningReferenceRates={minuteCost:"1.40",lines:"2850",whatsappPerLead:"0.15"} as const;
 export function solveInvestmentCore(raw:Values,facts:CoreFacts,breakdown:boolean,withBounds=true,solution?:SolutionFacts,useReferenceRates=false){
- const equations=[
+ const equations:Relation[]=[
   linear("Total upfront payment = package payments + other upfront payments",{upfront:1,packageFee:-1,otherUpfront:-1}),
   linear("Total monthly payments = subscription + running + other payments",{monthlyCost:1,subscription:-1,running:-1,otherMonthly:-1}),
   linear("Payment period = launch delay + signed post-launch duration",{period:1,launch:-1,durationDifference:-1}),
