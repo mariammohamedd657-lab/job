@@ -513,6 +513,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const targetResultLabel=(key:string,label:string)=>{
   if(!comparisonRequirement(key))return label;
   if(key==="businessCostsAfter")return "Target operating costs";
+  if(key==="removed")return "Operating cost savings needed";
   if(key==="payback")return "Target payback period";
   if(key==="roi")return "Target ROI";
   return label+" needed";
@@ -520,14 +521,10 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const requirementFormat=(value:Num)=>value===undefined?"—":Number(value.toPrecision(10)).toLocaleString("en-US",{maximumSignificantDigits:10,useGrouping:true});
  const showTargetControl=(name:TargetName)=>selected.length===0||selected.includes(name);
  const movedTargetControls=(key:string)=>{
-  if(!comparing)return null;
-  const name=key==="salesRevenue"?"Revenue":key==="profit"?"Profit from sales":key==="removed"?"Monthly costs":key==="solutionCloses"?"Buyers":undefined;
-  if(!name||!showTargetControl(name))return null;
-  const saving=name==="Monthly costs";
-  return <div className="inv-moved-target">
-   <div className="inv-target-result"><span>{saving?"Savings needed (Operating costs)":"Increase needed ("+targetDisplay(name)+")"}</span><input className="inv-result-value" style={{color:"inherit"}} type="number" step="any" aria-label={saving?"Savings needed (Operating costs)":"Increase needed ("+targetDisplay(name)+")"} data-investment-quantity={targetKey(name,"change")} aria-invalid={targets[name].conflict||undefined} placeholder="—" value={displayNumber(div(read(raw[targetKey(name,"change")])??targets[name].change,monthlyFactor(periodFor(name))),1)} onChange={e=>update(targetKey(name,"change"),e.target.value===""?"":String(Number(e.target.value)*monthlyFactor(periodFor(name))))}/><span className="inv-unit">{amountUnit(name)}</span></div>
-   {saving&&costsMethod()}
-  </div>;
+  // The green comparison quantities already expose these requirements.
+  // Retain the operating-cost method, but do not repeat the pink amounts.
+  if(!comparing||key!=="removed"||!showTargetControl("Monthly costs"))return null;
+  return <div className="inv-moved-target">{costsMethod()}</div>;
  };
  const solutionResult=(key:string,label:string,unit:string,formula?:ReactNode,body?:ReactNode,warning="",yellow=false)=>{
   const scale=unit==="AED"?fx:1;
