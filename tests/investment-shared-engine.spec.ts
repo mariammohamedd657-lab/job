@@ -1019,3 +1019,44 @@ test("original target result boxes and complete methods appear once below the co
  await expect(inv.getByRole("button",{name:"Method (Revenue)",exact:true})).toBeVisible();
  await expect(inv.getByRole("button",{name:"Method (Closes)",exact:true})).toHaveCount(0);
 });
+
+
+test("cash shortage is a shared numerical constraint with forward and reverse cash calculations",()=>{
+ const raw={otherUpfront:"5000",running:"16650",period:"12",removed:"20000",reserve:"10000"};
+ const inputs={...facts,profit:40000};
+ const forward=solveInvestmentCore({...raw,cash:"100000"},inputs,false);
+ expect(forward.errors).toEqual([]);
+ expect(resolved(forward,"shortage")).toBeCloseTo(5150);
+ const reverse=solveInvestmentCore({...raw,shortage:"5150"},inputs,false);
+ expect(reverse.errors).toEqual([]);
+ expect(resolved(reverse,"cash")).toBeCloseTo(100000);
+ const conflict=solveInvestmentCore({...raw,cash:"100000",shortage:"6000"},inputs,false);
+ expect(conflict.errors.length).toBeGreaterThan(0);
+ const unknown=solveInvestmentCore(raw,inputs,false);
+ expect(resolved(unknown,"shortage")).toBeUndefined();
+ const none=solveInvestmentCore({...raw,cash:"200000"},inputs,false);
+ expect(resolved(none,"shortage")).toBe(0);
+ const loss=solveInvestmentCore({...raw,cash:"100000","cash-gain":"-1000"},inputs,false);
+ expect(resolved(loss,"shortage")).toBeCloseTo(15150);
+});
+
+test("browser: payback and maximum cash shortage chevrons expand their calculation fields",async({page})=>{
+ await page.goto("/quantification");
+ const inv=page.locator(".inv-investment");
+ const payback=inv.getByRole("button",{name:"Payback period",exact:true});
+ const shortage=inv.getByRole("button",{name:"Maximum cash shortage",exact:true});
+ for(const button of [payback,shortage]){
+  await button.locator(".q-arrow").click();
+  await expect(button).toHaveAttribute("aria-expanded","true");
+  await button.locator(".q-arrow").click();
+  await expect(button).toHaveAttribute("aria-expanded","false");
+ }
+ await shortage.locator(".q-arrow").click();
+ await expect(inv.getByLabel("Available cash",{exact:true})).toBeVisible();
+ await expect(inv.getByLabel("Maximum cash shortage value",{exact:true})).toBeEditable();
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ const target=inv.getByRole("button",{name:"Target payback period",exact:true});
+ await target.locator(".q-arrow").click();
+ await expect(target).toHaveAttribute("aria-expanded","true");
+ await expect(inv.getByLabel("Method: Target payback period",{exact:true})).toBeVisible();
+});
