@@ -34,7 +34,13 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  const relations:Relation[]=[];
  if(config.fields.Quantity.length)relations.push(sum("total","affected","unaffected","Total = affected + unaffected"),ratio("affected","total","affectedPct",.01,"Affected = total × affected % ÷ 100"),ratio("unaffected","total","unaffectedPct",.01,"Unaffected = total × unaffected % ÷ 100"),{keys:["affectedPct","unaffectedPct"],label:"Affected % + unaffected % = 100",terms:[{coefficient:1,keys:["affectedPct"]},{coefficient:1,keys:["unaffectedPct"]},{coefficient:-100,keys:[]}],operation:(v,k)=>"100 − "+format(v[k==="affectedPct"?"unaffectedPct":"affectedPct"]),derive:(v,k)=>100-v[k==="affectedPct"?"unaffectedPct":"affectedPct"],valid:v=>close(v.affectedPct+v.unaffectedPct,100)});
  if(config.timePopulation)relations.push(product("hours",config.timePopulation,"averageMinutes",1/60,"Hours = quantity × average minutes ÷ 60"));
- if(config.fields.Frequency.length)relations.push(product("affected","days","daily",1,"Affected quantity = days × quantity per day"));
+ if(config.fields.Frequency.length){
+  // One observation duration, stored in months for existing historical calculations.
+  // Days remain a derived compatibility quantity, never a separate visible input.
+  const daysPerMonth=365/12;
+  relations.push({keys:["days","months"],label:"Duration in days = duration in months × 365 ÷ 12",terms:[{coefficient:1,keys:["days"]},{coefficient:-daysPerMonth,keys:["months"]}],derive:(v,k)=>k==="days"?v.months*daysPerMonth:v.days/daysPerMonth,operation:(v,k)=>k==="days"?format(v.months)+" × 365 ÷ 12":format(v.days)+" × 12 ÷ 365",valid:v=>close(v.days,v.months*daysPerMonth)});
+  relations.push(product("affected","days","daily",1,"Affected quantity = duration in days × quantity per day"));
+ }
  if(config.actualKey)relations.push(sum(config.actualKey,"target","difference","Actual = target + difference"),ratio(config.actualKey,"target","targetPct",.01,"Actual = target × percentage of target ÷ 100"),{
   keys:["difference","target","targetPct"],label:"Difference = target × (percentage of target ÷ 100 − 1)",
   derive:(v,k)=>k==="difference"?v.target*(v.targetPct/100-1):k==="target"?div(v.difference,v.targetPct/100-1):v.target===0?undefined:(1+v.difference/v.target)*100,
