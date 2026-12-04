@@ -32,7 +32,10 @@ const durationScale:Record<DurationUnit,number>={Days:365/12,Weeks:365/12/7,Mont
 const problemFieldLabels:Record<string,Record<string,string>>={
  "problem-30":{total:"Total calls",affected:"Calls with language barriers",unaffected:"Calls without language barriers",affectedPct:"% of calls with language barriers",unaffectedPct:"% of calls without language barriers"},
  "problem-2":{total:"Total calls outside working hours",affected:"Missed calls outside working hours",unaffected:"Answered calls outside working hours",affectedPct:"Missed call rate",unaffectedPct:"Answered call rate"},
- "problem-5":{total:"New leads needing a response",affected:"Late responses",unaffected:"Quick responses",affectedPct:"Late response rate",unaffectedPct:"Quick response rate",recordedUnits:"Leads you measured their response times",hours:"Total response time",averageMinutes:"Average response time"}
+ "problem-5":{total:"New leads needing a response",affected:"Late responses",unaffected:"Quick responses",affectedPct:"Late response rate",unaffectedPct:"Quick response rate",recordedUnits:"Leads you measured their response times",hours:"Total response time",averageMinutes:"Average response time"},
+ "problem-6":{total:"Total new leads",affected:"New leads abandoned",unaffected:"New leads called",affectedPct:"Abandoned lead rate",unaffectedPct:"Called lead rate"},
+ "problem-9":{total:"Total old leads",affected:"Old leads abandoned",unaffected:"Old leads called",affectedPct:"Abandoned old lead rate",unaffectedPct:"Called old lead rate"},
+ "problem-8":{total:"Total warm leads",affected:"Warm leads not followed up with",unaffected:"Warm leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average leads not followed up with"}
 };
 function displayProblemField(problemId:string,f:Field):Field{
  return {...f,label:problemFieldLabels[problemId]?.[f.key]??f.label,unit:problemId==="problem-30"&&["total","affected","unaffected","target","difference"].includes(f.key)?"Calls":f.unit};
@@ -64,7 +67,7 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  };
  const affectedField=c.fields.Quantity.find(f=>f.key==="affected");
  const affectedLabel=affectedField?displayProblemField(selected,affectedField).label:"affected quantity";
- const averageLabel="Average "+affectedLabel.charAt(0).toLowerCase()+affectedLabel.slice(1);
+ const averageLabel=problemFieldLabels[selected]?.daily??("Average "+affectedLabel.charAt(0).toLowerCase()+affectedLabel.slice(1));
  const frequencyRow=()=>{
   const {value,computed}=displayedValues.daily;
   const bounds=result.bounds?.daily;
