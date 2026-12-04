@@ -48,3 +48,7 @@
 .inv-upfront-info-item{border-top:1px solid #363636;margin-top:9px;padding-top:9px}
 .inv-upfront-info-item>span{color:#e6e6e6;font-size:13px;font-weight:500}
 @media(max-width:480px){.inv-upfront-field-row{grid-template-columns:minmax(0,1fr) 76px 45px;gap:6px;font-size:13px}}
+
+.inv-numbers .inv-result-head .inv-result-value[data-quantity-source="calculated"]:not([aria-invalid=true]),.inv-numbers .inv-result-head .inv-result-value[data-quantity-source="estimated"]:not([aria-invalid=true]){color:#78C59B}
+.inv-correction{margin-left:8px;padding:3px 8px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}.inv-correction:hover{background:rgba(237,165,165,.08)}
+.inv-required-quantity{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;margin:3px 0 5px;border:1px solid #615744;border-radius:7px;color:#E7C975;text-align:left}.inv-required-quantity strong{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}.inv-projected-label{font-size:11px;color:#aaa}

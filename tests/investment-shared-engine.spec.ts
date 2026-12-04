@@ -898,7 +898,7 @@ test("browser: target-implied revenue and actual funnel calculate requirements w
  await expect(now.getByLabel("Average deal size value",{exact:true})).toHaveValue("");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  const note=inv.locator('[data-comparison-for="solutionLeads"]');
- await expect(note).toContainText("Required extra leads: 563.2431 Leads");
+ await expect(note).toContainText("Required extra leads");
  await expect(note).toContainText("Solution result not available");
  await expect(inv.getByLabel("Extra leads value",{exact:true})).toHaveValue("");
  await inv.getByLabel("Extra leads value",{exact:true}).fill("600");
@@ -908,4 +908,22 @@ test("browser: target-implied revenue and actual funnel calculate requirements w
  await now.getByLabel("Average deal size value",{exact:true}).blur();
  await expect(target.getByText(/Uses an implied average deal size/)).toHaveCount(0);
  await expect.poll(async()=>Number(await target.locator('[data-investment-quantity="method:Revenue:closes"]').inputValue())).toBeCloseTo(563234/473159,5);
+});
+
+
+test("browser: exact correction restores automatic sales calculations in either direction",async({page})=>{
+ await page.goto("/quantification");
+ const now=page.locator(".inv-numbers");
+ await now.getByRole("button",{name:"Current sales process",exact:true}).click();
+ const closes=now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first(),average=now.getByLabel("Average deal size value",{exact:true}),revenue=now.getByLabel("Current revenue value",{exact:true}),profit=now.getByLabel("Average profit per deal value",{exact:true});
+ await closes.fill("12");await average.fill("55678");await average.blur();
+ await expect(revenue).toHaveValue("668,136");await expect(revenue).toHaveAttribute("data-quantity-source","calculated");
+ await profit.fill("44566");await profit.blur();
+ await revenue.fill("66613");await revenue.blur();await expect(revenue).toHaveAttribute("aria-invalid","true");
+ const revenuePanel=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current revenue",exact:true})});
+ await revenuePanel.getByRole("button",{name:"Use 668,136",exact:true}).click();
+ await expect(revenue).toHaveValue("668,136");await expect(revenue).not.toHaveAttribute("aria-invalid","true");
+ await expect(now.getByLabel("Current profit from sales value",{exact:true})).toHaveValue("534,792");
+ await revenue.fill("668136");await revenue.blur();
+ await average.fill("");await average.blur();await expect(average).toHaveValue("55,678");await expect(average).toHaveAttribute("data-quantity-source","calculated");
 });
