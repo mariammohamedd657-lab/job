@@ -337,7 +337,7 @@ export default function InvestmentPanels({onOutcomeSnapshot,onPitchTargetChange,
  const money=(v:Num,recurring=false)=>fmt(mul(v,fx/(recurring?gainFactor:1)))+" "+currency,bad=(x:Num)=>x!==undefined&&x<0;
 
  // Outcome consumes the underlying graphs, never the values shown in Target comparison mode.
- const snapshotNow:Numbers={...safeValues(baseline),...safeValues(callVolume),...safeValues(historicalFunnel),...safeValues(currentSales),averageRevenue:avgRevenue,averageProfit:avgProfit,dealCost:dealCostBlocked?undefined:resolved(dealResult,"dealCost"),dealMargin:dealProfitBlocked?undefined:resolved(dealResult,"dealMargin"),currentCloses:resolved(historicalFunnel,"currentCloses")??independentCurrent("Buyers")};
+ const snapshotNow:Numbers={...safeValues(baseline),...safeValues(callVolume),...safeValues(historicalFunnel),...safeValues(currentSales),averageRevenue:avgRevenue,averageProfit:avgProfit,dealCost:dealCostBlocked?undefined:resolved(dealResult,"dealCost"),dealMargin:dealProfitBlocked?undefined:resolved(dealResult,"dealMargin"),currentCloses:historicalFunnel.blocked.has("currentCloses")||currentSales.blocked.has("buyers")?undefined:resolved(historicalFunnel,"currentCloses")??independentCurrent("Buyers")};
  const snapshotTargets=selected.map(name=>{
   const t=targets[name],method=targetMethods.get(name)!;
   const values:Numbers={};

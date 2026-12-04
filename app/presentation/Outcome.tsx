@@ -8,14 +8,14 @@ import {branches,evidence,cases,paymentMethod} from "./method-data";
 import {workflows,problemFunctions,recordedDemos,recordedDemoPitchUrl,proofs,productCases} from "./product-data";
 import {known,type OutcomeSnapshot,type ProblemBank} from "./outcome-snapshot";
 import {monthlyFactor} from "../quantification/investment-model";
-import {historicalComparisons,projectionComparisons,compare,targetLabels,stages,discoveryScope,type HistoricalComparison,type ProjectionComparison} from "./outcome-data";
+import {historicalComparisons,projectionComparisons,compare,targetLabels,stages,discoveryScope,outcomeStatus,type OutcomeStatus,type HistoricalComparison,type ProjectionComparison} from "./outcome-data";
 
 type Props={snapshot?:OutcomeSnapshot;problemBank:ProblemBank;confirmed:Record<string,boolean>;solutionIdsByProblem?:Record<string,string[]>;activities:ActivitySelections;employeeCauses:string[];operational:Record<string,string[]>;financial:Record<string,string[]>;businessGoal:string;seen:number[];seenCases:number[];seenDemos:number[];ownSeen:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void;toggleDemo:(id:number)=>void;toggleOwn:(id:number)=>void};
 const fmt=(v:number)=>Number(v.toPrecision(8)).toLocaleString("en-US",{maximumFractionDigits:4});
 const list=(items:ReactNode[])=>items.map((item,i)=><span key={i}>{i>0?(i===items.length-1?" and ":", "):""}{item}</span>);
 function Mark({children,tone="pr-pastel-green"}:{children:ReactNode;tone?:string}){return <span className={tone}>{children}</span>}
 function Quote({children}:{children:ReactNode}){return <div className="pr-quote"><span className="pr-green">“</span>{children}<span className="pr-green">”</span></div>}
-function Section({letter,title,children,available}:{letter:string;title:string;children?:ReactNode;available:boolean}){return <>{letter!=="A"&&<hr/>}<h2 className={available?undefined:"pr-missing-strike"}>{letter}. {title}</h2>{available&&children}</>}
+function Section({letter,title,children,status,pending}:{letter:string;title:string;children?:ReactNode;status:OutcomeStatus;pending?:ReactNode}){return <>{letter!=="A"&&<hr/>}<h2 data-outcome-section={letter} data-outcome-status={status} className={status==="unsupported"?"pr-missing-strike":undefined}>{letter}. {title}</h2>{status==="available"?children:status==="pending"?pending:null}</>}
 function EvidenceCard({title,subtitle,seen,onChange,children}:{title:string;subtitle?:string;seen:boolean;onChange:()=>void;children:ReactNode}){const [open,setOpen]=useState(false);return <div className="pr-panel"><button className="pr-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}><span className={"pr-item-icon"+(seen?" pr-green":"")}>{seen?"✓":"▤"}</span><span className="pr-grow"><span className="pr-indigo pr-medium">{title}</span>{subtitle&&<small>{subtitle}</small>}{seen&&<small className="pr-green">Already presented</small>}</span><svg className="pr-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={open?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg></button>{open&&<>{children}<label className="pr-check"><input type="checkbox" checked={seen} onChange={onChange}/>Already presented</label></>}</div>}
 export default function Outcome(p:Props){
  const s=p.snapshot,now=s?.now??{},currency=s?.currency??"AED",fx=s?.fx??1;
@@ -27,6 +27,10 @@ export default function Outcome(p:Props){
  const selected=problemCategories.flatMap(c=>c.problemIds).filter(id=>p.confirmed[id]);
  const solutions=solutionsForPitch(p.confirmed,p.activities,p.employeeCauses,p.solutionIdsByProblem);
  const selectedTargets=[...(s?.targets??[])].sort((a,b)=>a.name===s?.active?-1:b.name===s?.active?1:0);
+ const awaitingDiscovery=selected.length===0;
+ const hasApplicableSolution=Object.values(solutions).some(ids=>ids.length>0);
+ const canCalculate=awaitingDiscovery||hasApplicableSolution;
+ const pendingValue=(label:string,tone="pr-pink")=><Mark tone={tone}>[{label}]</Mark>;
  const relations=selected.flatMap(id=>{
   const problem=problems.find(q=>q.id===id)!;
   const scope=activityScopes[id]?p.activities[id]??[]:p.employeeCauses;
@@ -49,7 +53,7 @@ export default function Outcome(p:Props){
  for(const [key,label] of [["currentLeads","leads a month"],["currentQualified","qualified leads a month"],["currentBookings","bookings a month"],["currentAttendance","attended appointments a month"],["currentCloses","closes a month"]] as const)if(known(now[key]))nowItems.push(<Mark tone="pr-now">{fmt(now[key]!)} {label}</Mark>);
  for(const [key,label] of [["averageRevenue","average deal size"],["averageProfit","average profit per deal"],["revenue","monthly revenue"],["profit","monthly profit from closes"],["currentCosts","monthly operating costs"]] as const)if(known(now[key]))nowItems.push(<Mark tone="pr-now">{money(now[key]!)} in {label}</Mark>);
  if(!nowItems.length)for(const [key,label] of [["inboundCalls","monthly inbound calls"],["outboundAttempts","monthly outbound call attempts"]] as const)if(known(now[key]))nowItems.push(<Mark tone="pr-now">{fmt(now[key]!)} {label}</Mark>);
- const goals=selectedTargets.flatMap(t=>known(t.values.target)?[<span key={t.name}><Mark tone="pr-pink">{t.name==="Buyers"?fmt(t.values.target!/monthlyFactor(t.period)):targetMoney(t.values.target!/monthlyFactor(t.period))} {targetLabels[t.name]} {({Daily:"a day",Weekly:"a week",Monthly:"a month",Yearly:"a year"})[t.period]}</Mark></span>]:[]);
+ const goals=selectedTargets.map(t=><span key={t.name}><Mark tone="pr-pink">{known(t.values.target)?t.name==="Buyers"?fmt(t.values.target!/monthlyFactor(t.period)):targetMoney(t.values.target!/monthlyFactor(t.period)):"[target "+targetLabels[t.name]+"]"} {known(t.values.target)?targetLabels[t.name]+" ":""}{({Daily:"a day",Weekly:"a week",Monthly:"a month",Yearly:"a year"})[t.period]}</Mark></span>);
  if(known(s?.investmentTargets.targetPayback))goals.push(<Mark key="payback" tone="pr-pink">a payback period of {fmt(s!.investmentTargets.targetPayback!)} months</Mark>);
  if(known(s?.investmentTargets.targetROI))goals.push(<Mark key="roi" tone="pr-pink">{fmt(s!.investmentTargets.targetROI!)}% ROI</Mark>);
  const requirements=selectedTargets.flatMap(t=>{
@@ -121,31 +125,31 @@ export default function Outcome(p:Props){
  });
  const agentGroups=[...new Set(relations.map(r=>r.agent.id))].map(id=>({agent:agents[id],steps:[...new Map(relations.filter(r=>r.agent.id===id).flatMap(r=>r.steps).map(step=>[step[0],step])).values()]})).filter(x=>x.steps.length);
  return <div className="pr-outcome">
-  <Section letter="A" title="Identify the prospect's current situation" available={!!(nowItems.length||problemFacts.length)}>
+  <Section letter="A" title="Identify the prospect's current situation" status={outcomeStatus(!!(nowItems.length||problemFacts.length))} pending={<Quote>From what you've told me, your current business situation is {pendingValue("current business quantities","pr-now")}.</Quote>}>
    {!!nowItems.length&&<Quote>From what you've told me, the numbers we've established for your business are {list(nowItems)}.</Quote>}
    {problemFacts.map(({id,fields,months})=><Quote key={id}>For <Mark tone="pr-red">{name(id)}</Mark>, we identified {list(fields.map(f=><Mark tone="pr-now">{f.estimated?"approximately ":""}{f.unit==="%"?fmt(f.value)+"%":(f.unit==="$"||f.unit==="AED")?"AED "+fmt(f.value):fmt(f.value)} {f.label.toLowerCase()}{["hrs","min"].includes(f.unit)?" ("+f.unit+")":""}</Mark>))}{known(months)?" over the recorded "+fmt(months)+"-month measurement period":""}.</Quote>)}
   </Section>
-  <Section letter="B" title="Identify the prospect's desired outcome" available={!!(p.businessGoal.trim()||goals.length)}>
+  <Section letter="B" title="Identify the prospect's desired outcome" status={outcomeStatus(!!(p.businessGoal.trim()||goals.length))} pending={<Quote>You mentioned that your goal is to {pendingValue("business goal","pr-burgundy")}, and that in order to do that, you need to reach {pendingValue("desired outcome")}.</Quote>}>
    <Quote>You mentioned that {p.businessGoal.trim()?<>your goal is to <Mark tone="pr-burgundy">{p.businessGoal.trim()}</Mark>{goals.length>0&&", and the targets you've identified are "}</>:"your targets are "}{list(goals)}.</Quote>
   </Section>
-  <Section letter="C" title="Identify what the prospect needs to achieve that outcome" available={requirements.length>0}>{requirements}</Section>
-  <Section letter="D" title="Determine whether your product can provide what they need" available={histories.length>0||projections.length>0}>
+  <Section letter="C" title="Identify what the prospect needs to achieve that outcome" status={outcomeStatus(requirements.length>0)} pending={<Quote>To achieve your {selectedTargets.length?list(selectedTargets.map(t=><Mark tone="pr-pink">{targetLabels[t.name]}</Mark>)):pendingValue("target")} target, your business needs {pendingValue("required change and supporting quantities")}.</Quote>}>{requirements}</Section>
+  <Section letter="D" title="Determine whether your product can provide what they need" status={outcomeStatus(histories.length>0||projections.length>0,canCalculate)} pending={<Quote>To establish whether we can meet your target, we need to compare {pendingValue("required result")} with a comparable historical result or {pendingValue("supported projection","pr-pastel-green")}.</Quote>}>
    {histories.map(histScript)}{histories.length>0&&projections.length>0&&<hr/>}{projections.map(projScript)}
   </Section>
-  <Section letter="E" title="Explain how your method produces the desired outcome" available={methodScripts.length>0}>{methodScripts}</Section>
-  <Section letter="F" title="Explain how your product produces the desired outcome" available={agentGroups.length>0}>
+  <Section letter="E" title="Explain how your method produces the desired outcome" status={outcomeStatus(methodScripts.length>0,awaitingDiscovery||hasApplicableSolution)} pending={<Quote>By addressing {pendingValue("confirmed problems","pr-red")}, AI automation can help your business work toward {pendingValue("desired outcome")}.</Quote>}>{methodScripts}</Section>
+  <Section letter="F" title="Explain how your product produces the desired outcome" status={outcomeStatus(agentGroups.length>0,awaitingDiscovery||hasApplicableSolution)} pending={<Quote>With our {pendingValue("selected solutions","pr-pastel-green")}, we can help your business address {pendingValue("confirmed problems","pr-red")}.</Quote>}>
    {agentGroups.map(({agent,steps})=><Quote key={agent.id}>With our <Mark>{agent.name}</Mark>, {steps.map((step,i)=><span key={step[0]}>{i>0?" ":""}{step[4]}</span>)}{p.businessGoal.trim()&&<> That can help you work toward <Mark tone="pr-burgundy">{p.businessGoal.trim()}</Mark>.</>}</Quote>)}
   </Section>
-  <Section letter="G" title="Show the results you have achieved for other clients" available={caseIds.size>0}>
+  <Section letter="G" title="Show the results you have achieved for other clients" status={outcomeStatus(caseIds.size>0,awaitingDiscovery)}>
    {[...caseIds].sort((a,b)=>a-b).map(id=>{const c=cases[id];return <EvidenceCard key={id} title={c.name} subtitle={c.industry} seen={p.seenCases.includes(id)} onChange={()=>p.toggleCase(id)}><Quote>{c.results}</Quote><small>{c.source}</small>{c.url&&<a className="pr-source-link" href={c.url} target="_blank" rel="noopener noreferrer">↗ Read original case study</a>}</EvidenceCard>})}
   </Section>
-  <Section letter="H" title="Support your claims with factual evidence" available={!!(demoIds.length||evidenceIds.size||showProof4)}>
+  <Section letter="H" title="Support your claims with factual evidence" status={outcomeStatus(!!(demoIds.length||evidenceIds.size||showProof4),awaitingDiscovery)}>
    {demoIds.map(n=>{const d=recordedDemos[n],seen=n===4?p.seen.includes(4)||p.seenCases.includes(6):p.seenDemos.includes(n);return <EvidenceCard key={"demo"+n} title={d.title} subtitle={"Recorded demo · "+d.duration} seen={seen} onChange={()=>{if(n!==4)p.toggleDemo(n);else{if(p.seenCases.includes(6))p.toggleCase(6);if(p.seen.includes(4)||!p.seenCases.includes(6))p.toggleEvidence(4);}}}><Quote>{d.script??proofs[0][1]}</Quote>{n===2&&selected.includes("problem-11")&&!selected.includes("problem-9")&&<small>This recording demonstrates reactivation and booking, not a subsequent follow-up call.</small>}<a className="pr-source-link" href={recordedDemoPitchUrl} target="_blank" rel="noopener noreferrer">↗ Open original pitch — slide {d.slide}</a></EvidenceCard>})}
    {[...evidenceIds].sort((a,b)=>a-b).map(id=>{const e=evidence[id];return <EvidenceCard key={id} title={e.name} seen={p.seen.includes(id)} onChange={()=>p.toggleEvidence(id)}><Quote>{e.script}</Quote><small>{e.source}</small>{e.url&&<a className="pr-source-link" href={e.url} target="_blank" rel="noopener noreferrer">↗ Read original evidence</a>}</EvidenceCard>})}
    {showProof4&&<EvidenceCard title={proofs[4][0]} seen={p.ownSeen.includes(4)} onChange={()=>p.toggleOwn(4)}><Quote>{proofs[4][1]}</Quote></EvidenceCard>}
   </Section>
-  <Section letter="I" title="Use formulas and calculators to show the potential financial returns" available={financialScripts.length>0}>{financialScripts}</Section>
-  <Section letter="J" title="Use those numbers to justify the investment" available={!!(costItems.length||justifications.length)}>
+  <Section letter="I" title="Use formulas and calculators to show the potential financial returns" status={outcomeStatus(financialScripts.length>0,canCalculate)} pending={<Quote>Based on the figures we enter, we can calculate {pendingValue("potential financial returns","pr-pastel-green")}.</Quote>}>{financialScripts}</Section>
+  <Section letter="J" title="Use those numbers to justify the investment" status={outcomeStatus(!!(costItems.length||justifications.length),canCalculate)} pending={<Quote>We can compare {pendingValue("investment costs","pr-pastel-green")} with {pendingValue("projected net gains","pr-pastel-green")} to determine whether the investment makes financial sense.</Quote>}>
    {costItems.length>0&&<Quote>The investment we've calculated consists of {list(costItems)}. {justifications.length===0&&"We still need sufficient scenario results to determine whether those costs are justified."}</Quote>}
    {justifications}
   </Section>

@@ -41,6 +41,11 @@ export function compare(actual:number,required:number,lower=false):{status:"abov
  const equal=Math.abs(difference)<=1e-9*Math.max(1,Math.abs(actual),Math.abs(required));
  return {status:equal?"meets":difference>0?"above":"below",difference:equal?0:Math.abs(difference)};
 }
+// Missing inputs are pending, never evidence of a missing capability.
+export type OutcomeStatus="available"|"pending"|"unsupported";
+export function outcomeStatus(hasContent:boolean,canObtainContent=true):OutcomeStatus{
+ return hasContent?"available":canObtainContent?"pending":"unsupported";
+}
 export type HistoricalComparison={record:Historical;required:number;label:string;actual:number;unit:string;requirementContext?:string};
 export type ProjectionComparison={scope:string;metric:string;required:number;actual:number;unit:string;lower?:boolean;key:string;target:string};
 export const discoveryScope=(s:string)=>s==="problem-13"?"problem-12":s;
