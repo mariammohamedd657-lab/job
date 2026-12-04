@@ -30,13 +30,13 @@ test("Product uses the confirmed Discovery solution list and existing Method goa
  const product=page.locator(".pr-product");
  const found:string[]=[];
  for(let i=0;i<actual.length;i++){
-  const active=product.locator(".pr-solution");
+  const active=product.locator("[data-product-agent]");
   await expect(active).toContainText(agents[actual[i]].name);
   found.push(actual[i]);
-  if(i<actual.length-1)await product.getByRole("button",{name:"Next solution",exact:false}).click();
+  if(i<actual.length-1)await product.getByRole("button",{name:"Next problem",exact:false}).click();
  }
  expect(found).toEqual(actual);
- await expect(product.getByRole("button",{name:"Next solution",exact:false})).toBeDisabled();
+ await expect(product.getByRole("button",{name:"Next problem",exact:false})).toBeDisabled();
  await expect(product.getByRole("button",{name:"Prospect's desired outcome",exact:true})).toHaveCount(0);
  await expect(product.getByText("50 closes a month",{exact:true})).toBeVisible();
  await expect(product.getByText("open a second location",{exact:true})).toBeVisible();
@@ -50,10 +50,40 @@ test("Product uses the confirmed Discovery solution list and existing Method goa
  await card("problem-28").getByRole("button",{name:"Manual appointment management",exact:true}).click();
  await page.keyboard.press("Escape");
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
- // Previously active payments was removed; the navigator must reset to the first remaining agent.
- await expect(product.locator(".pr-solution")).toContainText("Inbound Agent");
- await product.getByRole("button",{name:"Next solution",exact:false}).click();
- await expect(product.locator(".pr-solution")).toContainText("Appointment Guardian Agent");
- await expect(product.getByRole("button",{name:"Next solution",exact:false})).toBeDisabled();
+ // The current problem stays selected when its relevant agent changes.
+ await expect(product.locator("[data-product-agent]")).toContainText("Appointment Guardian Agent");
+ await product.getByRole("button",{name:"Previous problem",exact:false}).click();
+ await expect(product.locator("[data-product-agent]")).toContainText("Inbound Agent");
+ await product.getByRole("button",{name:"Next problem",exact:false}).click();
+ await expect(product.getByRole("button",{name:"Next problem",exact:false})).toBeDisabled();
  await expect(product.getByText("50 closes a month",{exact:true})).toBeVisible();
+});
+
+test("multiple solutions remain separate within one problem branch",async({page})=>{
+ await page.goto("/");
+ const discovery=page.locator(".discovery-page:not(.pitch-page)");
+ const card=(id:string)=>discovery.locator('[data-problem="'+id+'"]');
+ for(const id of ["problem-1","problem-3"]){
+  await card(id).locator(".problem-confirm input").check();
+  await card(id).locator(".problem-toggle").click();
+ }
+ const ids=await card("problem-3").locator(".solution-entry").evaluateAll(els=>els.map(el=>el.getAttribute("data-solution")));
+ expect(ids).toEqual(["inbound","speed","revival"]);
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
+ const product=page.locator(".pr-product");
+ await expect(product.locator(".pr-problem")).toContainText("Missed calls");
+ await expect(product.locator("[data-product-agent]")).toHaveCount(1);
+ await product.getByRole("button",{name:"Next problem",exact:false}).click();
+ await expect(product.locator(".pr-problem")).toContainText("Missed bookings during calls");
+ await expect(product.locator("[data-product-agent]")).toHaveCount(ids.length);
+ await expect(product.locator("[data-product-outcomes]")).toHaveCount(ids.length);
+ for(const agentId of ids){
+  await expect(product.locator('[data-product-agent="'+agentId+'"]')).toContainText("book");
+ }
+ await expect(product.locator(".pr-branch")).not.toContainText("Connect and answer incoming calls");
+ await expect(product.getByText("book appointments during incoming calls, book appointments with new leads and book appointments with previous leads",{exact:false})).toBeVisible();
+ await expect(product.getByRole("button",{name:"Next problem",exact:false})).toBeDisabled();
+ await product.getByRole("button",{name:"Previous problem",exact:false}).click();
+ await expect(product.locator(".pr-problem")).toContainText("Missed calls");
 });
