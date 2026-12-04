@@ -129,6 +129,16 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const linkCurrent=(name:TargetName):Num=>independentCurrent(name)??(name==="Buyers"?inferredCurrentCloses:name==="Monthly costs"?inferredCurrentCosts:undefined);
  const targets=Object.fromEntries(targetNames.map(name=>[name,targetValues(name,Object.fromEntries(["current","target","change","rate","deadline"].map(k=>[k,raw[targetKey(name,k)]??""])),linkCurrent(name))])) as Record<TargetName,ReturnType<typeof targetValues>>;
  const active=selected.includes(main)?main:selected[0];let target=active?targets[active]:undefined;
+ const pitchPeriod=active?periodFor(active):"Monthly";
+ const interval={Daily:"a day",Weekly:"a week",Monthly:"a month",Yearly:"a year"}[pitchPeriod];
+ const targetAmount=target?.target;
+ let pitchTarget="";
+ if(active && targetAmount!==undefined && !target?.conflict){
+  const amount=fmt(targetAmount/monthlyFactor(pitchPeriod));
+  const metric=active==="Monthly costs"?"operating costs":targetDisplay(active).toLowerCase();
+  pitchTarget=active==="Buyers"?amount+" closes "+interval:"AED "+amount+" in "+metric+" "+interval;
+ }
+ useEffect(()=>{onPitchTargetChange?.(pitchTarget);},[onPitchTargetChange,pitchTarget]);
  const recurringKey=(k:string)=>k==="removed"||k==="after-costs"||k==="target-costs"||k==="savings"||k.startsWith("remove-")||k.startsWith("pool:")||["expectedRecovered","expectedBuyers","expectedProfit","expected-revenue","used-buyers","used-recovered","gain-profit","gain-saved","invoices","otherLost"].includes(k)||/^(tb|tr|tc|trev|tprofit|pb|pr|pg|pp|bb|br):/.test(k);
  const displayNumber=(v:Num,scale:number)=>{
   if(v===undefined)return "";
@@ -239,9 +249,19 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const salesRoute=(name:TargetName)=>salesRoutes[name]??"Full sales process";
  const costSpec=baselineCostRoutes.find(x=>x.name===costRoute)??baselineCostRoutes[0];
  const targetMethods=new Map<TargetName,Result>();
+ const impliedTargetAverages=new Map<TargetName,number>();
  for(const name of targetNames){
   const t=targets[name],scope=methodScope(name)+(name==="Monthly costs"?":"+costRoute:"");
-  const avg=name==="Revenue"?(dealHistoricalConflict?undefined:resolved(dealBase,"averageRevenue")):baseDealProfit;
+  const averageKey=name==="Revenue"?"averageRevenue":"averageProfit";
+  let avg=name==="Revenue"?avgRevenue:avgProfit;
+  // A target plus its increase (or increase rate) can establish an implied
+  // baseline for this requirement calculation. Do not promote that baseline
+  // into actual Numbers now figures or the independent solution forecast.
+  const currentCloses=linkCurrent("Buyers");
+  if((name==="Revenue"||name==="Profit from sales")&&avg===undefined&&!t.conflict&&!dealHistoricalConflict&&!dealBase.blocked.has(averageKey)&&!currentSales.blocked.has(currentSaleKeys[name])&&!currentSales.blocked.has("buyers")&&!core.blocked.has("currentCloses")&&currentCloses!==undefined&&currentCloses>0&&t.current!==undefined){
+   const implied=div(t.current,currentCloses);
+   if(implied!==undefined&&Number.isFinite(implied)&&(name!=="Revenue"||implied>=0)){avg=implied;impliedTargetAverages.set(name,implied);}
+  }
   const solveMethod=(change:Num)=>name==="Monthly costs"?solveTargetCosts(methodRaw(scope),change,resolved(baseline,costSpec.average)):solveTargetSales(methodRaw(scope),{change,average:avg,rates:baselineRateValues},name,salesRoute(name));
   let r=solveMethod(t.conflict?undefined:t.change);
   const inferred=resolved(r,"change");
@@ -252,17 +272,6 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   targetMethods.set(name,r);
  }
  target=active?targets[active]:undefined;
- const pitchPeriod=active?periodFor(active):"Monthly";
- const interval={Daily:"a day",Weekly:"a week",Monthly:"a month",Yearly:"a year"}[pitchPeriod];
- const targetAmount=target?.target;
- let pitchTarget="";
- if(active && targetAmount!==undefined && !target?.conflict){
-  const amount=fmt(targetAmount/monthlyFactor(pitchPeriod));
-  const metric=active==="Monthly costs"?"operating costs":targetDisplay(active).toLowerCase();
-  pitchTarget=active==="Buyers"?amount+" closes "+interval:"AED "+amount+" in "+metric+" "+interval;
- }
- useEffect(()=>{onPitchTargetChange?.(pitchTarget);},[onPitchTargetChange,pitchTarget]);
-
  const buyersForProfit=(amount:Num)=>amount===undefined?undefined:amount<=0?0:avgProfit!==undefined&&avgProfit>0?ceil(div(amount,avgProfit)):undefined;
  const requirementCache=new Map<TargetName,ReturnType<typeof makeRequirements>>();
  function makeRequirements(name:TargetName){
@@ -353,7 +362,9 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
     if(route!=="Full sales process"&&i!==first&&i!==4)return;
     if(i===4&&name==="Buyers")return; // the primary closes comparison already covers it
     const required=method&&!targets[name].conflict?resolved(method,methodKeys[i]):undefined;
-    const comparison=compareAmount(v(stage.key),required,stage.unit,false,comparisonLabel(name));
+    const actual=v(stage.key);
+    const comparison=compareAmount(actual,required,stage.unit,false,comparisonLabel(name));
+    if(required!==undefined&&actual===undefined)comparison.comment="Solution result not available";
     comparison.context="At current conversion rates";
     if(required!==undefined)comparison.calculation="Required extra "+stage.label+": "+fmt(required)+" "+stage.unit;
     supportComparisons.set(stage.key,[...(supportComparisons.get(stage.key)??[]),comparison]);
@@ -380,7 +391,7 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   if(!primary&&!support.length)return null;
   return <div className="inv-comparison-notes" data-comparison-for={key}>
    {primary&&<>{primary.intermediate&&<div className="inv-comparison-detail">{primary.intermediate}</div>}<div className={"inv-comparison-comment inv-comparison-text-"+primary.status}>{primary.comment}</div>{show&&primary.calculation&&<div className="inv-comparison-detail">{primary.calculation}</div>}</>}
-   {support.map(item=><div key={item.label} className={"inv-comparison-comment inv-comparison-text-"+item.status}>{item.label}: {item.comment}{show&&item.calculation&&<div className="inv-comparison-detail">{item.calculation}</div>}</div>)}
+   {support.map(item=><div key={item.label} className={"inv-comparison-comment inv-comparison-text-"+item.status}>{item.label}: {item.comment}{(show||item.context)&&item.calculation&&<div className="inv-comparison-detail">{item.calculation}</div>}</div>)}
    {support.some(item=>item.context)&&<div className="inv-comparison-detail">At current conversion rates</div>}
   </div>;
  };
@@ -405,7 +416,8 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
   const r=targetMethods.get(name)!,scope=methodScope(name),factor=monthlyFactor(periodFor(name)),route=salesRoute(name);
   const fields=[["leads","Extra leads needed","Leads"],["qualified","Extra qualified leads needed","Leads"],["bookings","Extra bookings needed","Bookings"],["attendance","Extra attendance needed","Appointments"],["closes","Extra closes needed","Closes"]];
   const first=targetSalesRoutes.indexOf(route as typeof targetSalesRoutes[number])-1;
-  return methodBox("method:"+name,<>{dropdown(targetDisplay(name)+" method",targetSalesRoutes,route,x=>setSalesRoutes(old=>({...old,[name]:x})))}{fields.filter((_,i)=>route==="Full sales process"||i===first||i===4).map(([k,label,unit])=>graphField(label,scope,k,unit,r,factor))}{graphErrors(r)}</>);
+  const implied=impliedTargetAverages.get(name);
+  return methodBox("method:"+name,<>{dropdown(targetDisplay(name)+" method",targetSalesRoutes,route,x=>setSalesRoutes(old=>({...old,[name]:x})))}{fields.filter((_,i)=>route==="Full sales process"||i===first||i===4).map(([k,label,unit])=>graphField(label,scope,k,unit,r,factor))}{implied!==undefined&&<p className="inv-note">Uses an implied {name==="Revenue"?"average deal size":"average profit per deal"} of {fmt(implied)} AED from the target baseline and current closes. This is a target calculation, not a confirmed historical figure.</p>}{graphErrors(r)}</>);
  };
  const costsMethod=()=>{
   const name="Monthly costs",r=targetMethods.get(name)!,scope=methodScope(name)+":"+costRoute,factor=monthlyFactor(periodFor(name));
