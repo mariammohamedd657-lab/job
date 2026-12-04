@@ -12,7 +12,7 @@ test("approved target, Numbers now and investment results are available with con
  await now.getByRole("spinbutton",{name:"Current closes",exact:true}).fill("50");
  await target.getByRole("spinbutton",{name:"Target closes",exact:true}).fill("456");
  await expect(target.getByRole("spinbutton",{name:"Increase needed",exact:true})).toHaveValue("406");
- await expect(target.getByRole("spinbutton",{name:"Increase rate needed",exact:true})).toHaveValue("812");
+ await expect(target.getByRole("spinbutton",{name:"Increase rate needed",exact:true})).toHaveCount(0);
  await inv.getByRole("button",{name:"Growth",exact:true}).click();
  await expect(inv.getByRole("spinbutton",{name:"Package payments",exact:true})).toHaveValue("110250");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
@@ -44,8 +44,8 @@ test("editable targets, independent monthly results, comparison toggle and reset
  const field=(key:string)=>target.locator('[data-investment-quantity="target:Revenue:'+key+'"]');
  await now.locator('[data-investment-quantity="target:Revenue:current"]').fill("10000");
  await field("target").fill("12000");await expect(field("change")).toHaveValue("2000");
- await field("change").fill("4000");await expect(field("target")).toHaveValue("14000");await expect(field("rate")).toHaveValue("40");
- await field("rate").fill("50");await expect(field("target")).toHaveValue("15000");
+ await field("change").fill("4000");await expect(field("target")).toHaveValue("14000");await expect(field("rate")).toHaveCount(0);
+ await field("change").fill("5000");await expect(field("target")).toHaveValue("15000");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  await inv.locator('[data-investment-quantity="running"]').fill("1000");
  await inv.locator('[data-investment-quantity="removed"]').fill("0");
