@@ -7,7 +7,7 @@ export type Field = { key: string; label: string; unit: string; general?: boolea
 export type Config = { id: string; name: string; category: string; fields: Record<Section, Field[]>; timePopulation?: string; actualKey?: string; moneyPopulation?: string; example: Record<string,string>; reference: "screenshot" | "prior-discussion" | "reconstructed"; allowedOperationalIds?:readonly string[]; allowedFinancialIds?:readonly string[] };
 type Spec = { total: string; affected: string; unaffected: string; rate: string; sections?: Section[]; time?: "affected" | "recorded" | "staff"; actual?: string; actualKey?: string; compareUnit?: string; target?: string; money?: [string,string]; reference?: Config["reference"]; unit?: string };
 // Labels and applicability not visible in the recovered reference are provisional reconstructions.
-// Time always includes the separate duration in months.
+// Time includes the observation duration in months; Frequency uses its derived day equivalent.
 const specs: Record<string, Spec> = {
   "problem-29": {total:"Conversations involving objections",affected:"Conversations with unhandled objections",unaffected:"Conversations with handled objections",rate:"Unhandled objection rate",unit:"Conversations"},
   "problem-30": {total:"Conversations in selected activities",affected:"Conversations affected by language barriers",unaffected:"Conversations without language barriers",rate:"Language barrier rate",unit:"Conversations"},
@@ -56,7 +56,7 @@ export const calculationConfigs: Config[] = problemCategories.flatMap(category =
   if(available.has("Money")&&s.money) fields.Money=[field("moneyTotal",s.money[0],"Currency",true),field("moneyAverage",s.money[1],"Currency/unit")];
   for(const section of sectionOrder) fields[section]=fields[section].map(f=>normalizeField(id,f));
   const example:Record<string,string>={total:"100",affected:"20",months:"3"};
-  if(fields.Frequency.length)example.days="30";
+  // The frequency measurement period is derived from the example duration.
   if(timePopulation){if(timePopulation==="recordedUnits")example.recordedUnits="10";example.averageMinutes="15";}
   if(actualKey)example.target=actualKey==="hours"?"8":actualKey==="averageMinutes"?"10":"10";
   if(fields.Money.length)example.moneyAverage="50";
