@@ -50,7 +50,7 @@ export default function Product(p:Props){
  const caseIds=new Set<number>();if(has("problem-1","problem-2","problem-4"))caseIds.add(0);if(has("problem-5","problem-6","problem-7","problem-8")&&hasAgent("speed"))caseIds.add(2);if(has("problem-3")&&hasAgent("speed","inbound","revival"))caseIds.add(3);if(has("problem-28")&&hasAgent("speed","inbound"))caseIds.add(1);
  const proofIds=new Set<number>();
  if(has("problem-3","problem-7","problem-18","problem-21")&&allSteps.some(s=>["book","qualify","questions","request"].includes(s)))proofIds.add(0);
- if(visibleDiff.has(5)&&solutions.length)proofIds.add(1);
+ // The Build & Handoff SOP belongs to E, not the evidence cards in H.
  if(has("problem-25","problem-4"))proofIds.add(2);
  if(has("problem-26"))proofIds.add(4);
  // Avoid repeating the same case's facts in a second evidence card.
