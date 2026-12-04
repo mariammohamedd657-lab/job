@@ -946,8 +946,8 @@ test("target stage bounds hold without individual conversion rates and equal bou
  const facts={change:234,average:234235,rates:{leadClose:31,qualifiedClose:32,bookingClose:35}};
  const r=solveTargetSales({},facts,"Revenue","Full sales process");
  expect(r.errors).toEqual([]);expect(resolved(r,"attendance")).toBeUndefined();
- expect(r.bounds.attendance.min).toBeCloseTo(234/234235,12);
- expect(r.bounds.attendance.max).toBeCloseTo(234/234235/.35,12);
+ expect(r.bounds?.attendance?.min).toBeCloseTo(234/234235,12);
+ expect(r.bounds?.attendance?.max).toBeCloseTo(234/234235/.35,12);
  const exact=solveTargetSales({bookings:"10",closes:"10"},{change:undefined,average:undefined,rates:{}},"Buyers","Full sales process");
  expect(exact.errors).toEqual([]);expect(resolved(exact,"attendance")).toBe(10);
 });
