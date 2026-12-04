@@ -5,11 +5,14 @@ import { useState, type ReactNode } from "react";
 import {selectedFinancialOutcomesForProblem} from "./quantification/impact-selection";
 import {problems} from "./discovery/data";
 import {type ActivitySelections} from "./discovery/problem-scopes";
+import Pitch from "./pitch/Pitch";
 import Discovery from "./discovery/Discovery";
 import ObjectionHandling from "./objection-handling/ObjectionHandling";
 import Quantification, { QuantIcon } from "./quantification/Quantification";
 export default function Workspace({children}:{children:ReactNode}){
  const pathname=usePathname();const quant=pathname==="/quantification";const objection=pathname==="/objection-handling";
+ const pitch=pathname==="/pitch";
+ const [pitchTarget,setPitchTarget]=useState("");
  const [activitySelections,setActivitySelections]=useState<ActivitySelections>({});
  const [employeeCauses,setEmployeeCauses]=useState<string[]>([]);
  const [confirmedProblems,setConfirmedProblems]=useState<Record<string,boolean>>({});
@@ -19,5 +22,5 @@ export default function Workspace({children}:{children:ReactNode}){
  const selectFinancial=(id:string,impactId:string,checked:boolean)=>setFinancialSelections(old=>({...old,[id]:checked?[...new Set([...(old[id]??[]),impactId])]:(old[id]??[]).filter(i=>i!==impactId)}));
  const confirmProblem=(id:string,confirmed:boolean)=>setConfirmedProblems(old=>({...old,[id]:confirmed}));
  // All workspaces stay mounted in the persistent root layout.
- return <div className={quant?"workspace-quantification":undefined}><nav className="workspace-nav" aria-label="Main navigation"><span>Precision Talks</span><div><Link href="/" aria-current={!quant&&!objection?"page":undefined}>Discovery</Link><Link href="/quantification" aria-current={quant?"page":undefined}><QuantIcon name="calculator"/>Quantification</Link><Link href="/objection-handling" aria-current={objection?"page":undefined}>Objection handling</Link></div></nav><div hidden={quant||objection}><Discovery activitySelections={activitySelections} onActivityChange={(id,values)=>setActivitySelections(old=>({...old,[id]:values}))} employeeCauses={employeeCauses} onEmployeeCausesChange={setEmployeeCauses} onProblemConfirmation={confirmProblem} onOperationalSelection={selectOperational} onFinancialSelection={selectFinancial}/></div><div hidden={!quant}><Quantification activitySelections={activitySelections} employeeCauses={employeeCauses} active={quant} confirmedProblems={confirmedProblems} operationalSelections={operationalSelections} financialSelections={Object.fromEntries(problems.map(problem=>[problem.id,selectedFinancialOutcomesForProblem(problem,financialSelections[problem.id]??[])]))}/></div><div hidden={!objection}><ObjectionHandling/></div>{children}</div>;
+ return <div className={quant?"workspace-quantification":undefined}><nav className="workspace-nav" aria-label="Main navigation"><span>Precision Talks</span><div><Link href="/" aria-current={!quant&&!objection&&!pitch?"page":undefined}>Discovery</Link><Link href="/quantification" aria-current={quant?"page":undefined}><QuantIcon name="calculator"/>Quantification</Link><Link href="/objection-handling" aria-current={objection?"page":undefined}>Objection handling</Link><Link href="/pitch" aria-current={pitch?"page":undefined}>Pitch</Link></div></nav><div hidden={quant||objection||pitch}><Discovery activitySelections={activitySelections} onActivityChange={(id,values)=>setActivitySelections(old=>({...old,[id]:values}))} employeeCauses={employeeCauses} onEmployeeCausesChange={setEmployeeCauses} onProblemConfirmation={confirmProblem} onOperationalSelection={selectOperational} onFinancialSelection={selectFinancial}/></div><div hidden={!quant}><Quantification onPitchTargetChange={setPitchTarget} activitySelections={activitySelections} employeeCauses={employeeCauses} active={quant} confirmedProblems={confirmedProblems} operationalSelections={operationalSelections} financialSelections={Object.fromEntries(problems.map(problem=>[problem.id,selectedFinancialOutcomesForProblem(problem,financialSelections[problem.id]??[])]))}/></div><div hidden={!objection}><ObjectionHandling/></div><div hidden={!pitch}><Pitch target={pitchTarget} confirmed={confirmedProblems} operational={operationalSelections} financial={financialSelections} activities={activitySelections} employeeCauses={employeeCauses}/></div>{children}</div>;
 }

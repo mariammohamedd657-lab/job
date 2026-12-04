@@ -1,5 +1,5 @@
 "use client";
-import {useState,type ReactNode} from "react";
+import {useEffect,useState,type ReactNode} from "react";
 import {targetNames,targetValues,editTarget,targetPeriods,monthlyFactor,packageRecommendation,type TargetPeriod,packages,paymentFinance,read,add,sub,mul,div,max,nonnegative,ceil,fmt,type Num,type TargetName,type Values} from "./investment-model";
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
@@ -7,7 +7,7 @@ import NumericalInput from "./NumericalInput";
 import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
-type Props={result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
+type Props={onPitchTargetChange?:(value:string)=>void;result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
 const dealFields=["averageProfit","averageRevenue","dealMargin","dealCost","dealTotalProfit","dealCloses","dealTotalRevenue","dealLow","dealHigh","dealTotalCost"] as const;
 const dealHistory:Record<string,string>={averageProfit:"fin:average-profit-buyer",averageRevenue:"fin:average-revenue-buyer",dealMargin:"fin:potential-margin",dealCost:"fin:average-avoided-buyer",dealTotalProfit:"fin:buyer-total-profit",dealTotalRevenue:"fin:buyer-scope-revenue"};
 const dealPeriodTotals=new Set(["dealTotalRevenue","dealTotalProfit","dealTotalCost"]);
@@ -32,7 +32,7 @@ function InvestmentValue({label,value,display,blocked,onChange,quantity,source,h
   }else{setEmptyDraft(entered==="");onChange(entered);}
  }}/>;
 }
-export default function InvestmentPanels({result,problemId,agentCount=0,onHistoricalValueChange}:Props){
+export default function InvestmentPanels({onPitchTargetChange,result,problemId,agentCount=0,onHistoricalValueChange}:Props){
  const historicalRegistry=useQuantityRegistry();
  const [raw,setRaw]=useState<Values>({}),[selected,setSelected]=useState<TargetName[]>([]),[closed,setClosed]=useState<Record<string,boolean>>({}),[show,setShow]=useState(false);
  const [mode,setMode]=useState("Relevant quantities"),[payment,setPayment]=useState("Ownership"),[timeline,setTimeline]=useState("Standard roadmap"),[main,setMain]=useState<TargetName>("Revenue"),[runningMode,setRunningMode]=useState("Direct amount");
@@ -252,6 +252,17 @@ export default function InvestmentPanels({result,problemId,agentCount=0,onHistor
   targetMethods.set(name,r);
  }
  target=active?targets[active]:undefined;
+ const pitchPeriod=active?periodFor(active):"Monthly";
+ const interval={Daily:"a day",Weekly:"a week",Monthly:"a month",Yearly:"a year"}[pitchPeriod];
+ const targetAmount=target?.target;
+ let pitchTarget="";
+ if(active && targetAmount!==undefined && !target?.conflict){
+  const amount=fmt(targetAmount/monthlyFactor(pitchPeriod));
+  const metric=active==="Monthly costs"?"operating costs":targetDisplay(active).toLowerCase();
+  pitchTarget=active==="Buyers"?amount+" closes "+interval:"AED "+amount+" in "+metric+" "+interval;
+ }
+ useEffect(()=>{onPitchTargetChange?.(pitchTarget);},[onPitchTargetChange,pitchTarget]);
+
  const buyersForProfit=(amount:Num)=>amount===undefined?undefined:amount<=0?0:avgProfit!==undefined&&avgProfit>0?ceil(div(amount,avgProfit)):undefined;
  const requirementCache=new Map<TargetName,ReturnType<typeof makeRequirements>>();
  function makeRequirements(name:TargetName){
