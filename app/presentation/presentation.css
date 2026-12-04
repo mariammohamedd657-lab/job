@@ -68,3 +68,8 @@
 .pr-duration{margin-left:auto;white-space:nowrap;}
 .pr-proof-gap{display:flex;flex-direction:column;gap:2px;padding:4px 0;}
 @media(max-width:420px){.pr-tabbar{grid-template-columns:1fr;}}
+
+/* Match Discovery's full-width disclosure headers without changing card spacing. */
+.pr-card .pr-panel>.pr-toggle:first-child,.pr-card .pr-comparison>.pr-toggle:first-child{width:calc(100% + 24px);margin:-12px;padding:12px;border-radius:7px;}
+.pr-card .pr-toggle:hover:not(:disabled){background:transparent;}
+.pr-card .pr-toggle:focus-visible{outline-offset:-3px;}

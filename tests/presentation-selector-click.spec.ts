@@ -1,0 +1,32 @@
+import {test,expect,type Locator} from "@playwright/test";
+test("Presentation disclosures respond across their full header, without toggling from content",async({page})=>{
+ await page.goto("/");
+ await page.locator('.discovery-page:not(.pitch-page) [data-problem="problem-1"] .problem-confirm input').check();
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ const method=page.locator(".pr-method");
+ const clickPadding=async(button:Locator)=>{
+  const expanded=await button.getAttribute("aria-expanded");
+  await button.click({position:{x:4,y:4}});
+  await expect(button).toHaveAttribute("aria-expanded",expanded==="true"?"false":"true");
+ };
+ await clickPadding(method.getByRole("button",{name:"A. Explain what the method is",exact:true}));
+ await clickPadding(method.getByRole("button",{name:"A. Explain what the method is",exact:true}));
+ const evidence=method.locator(".pr-panel > .pr-toggle").filter({has:page.locator(".pr-indigo")}).first();
+ await clickPadding(evidence);
+ await clickPadding(evidence);
+ await clickPadding(method.getByRole("button",{name:"Prospect's desired outcome",exact:true}));
+ await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
+ const product=page.locator(".pr-product");
+ const agent=product.locator("[data-product-agent] > .pr-toggle").first();
+ await clickPadding(agent);
+ await clickPadding(agent);
+ const differentiation=product.getByRole("button",{name:"Custom conversation design",exact:true});
+ await clickPadding(differentiation);
+ await clickPadding(differentiation);
+ const previous=product.getByRole("button",{name:"Previous solution",exact:true});
+ await clickPadding(previous);
+ await expect(product.getByRole("combobox",{name:"Previous solution"})).toBeVisible();
+ await product.getByRole("combobox",{name:"Previous solution"}).selectOption("1");
+ await expect(previous).toHaveAttribute("aria-expanded","true");
+ await expect(product.getByRole("checkbox",{name:"Prospect confirmed this shortcoming"})).not.toBeChecked();
+});
