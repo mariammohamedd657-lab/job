@@ -538,7 +538,7 @@ test("browser: all six primary targets, periods, currency and independent soluti
  await expect(note("salesRevenue")).toContainText("USD");await expect(note("solutionCloses")).toHaveText("Above target by 5 closes");
  await select(inv,"Investment currency","AED");expect(await values()).toEqual(original);
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
- await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(original);
+ await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);expect(await values()).toEqual(["25",...original.slice(1)]);
 });
 
 test("current conversion rates and actual funnel counts use one independent solver in both directions",()=>{
@@ -900,13 +900,14 @@ test("browser: target requirements transfer immediately without changing indepen
  const stages=[["leads","solutionLeads","250","Leads"],["qualified","solutionQualified","100","Leads"],["bookings","solutionBookings","50","Bookings"],["attendance","solutionAttendance","40","Appointments"],["closes","solutionCloses","10","Closes"]] as const;
  for(const [key,,value] of stages)await expect(target.locator('[data-investment-quantity="method:Revenue:'+key+'"]')).toHaveValue(value);
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
- for(const [,key,value,unit] of stages){await expect(inv.locator('[data-comparison-for="'+key+'"] [data-target-requirement]')).toContainText(value+" "+unit);await expect(inv.locator('[data-investment-quantity="'+key+'"]')).toHaveValue("");}
+ for(const [,key,value,unit] of stages){await expect(inv.locator('[data-comparison-for="'+key+'"] [data-target-requirement]')).toContainText(value+" "+unit);await expect(inv.locator('[data-investment-quantity="'+key+'"]')).toHaveValue(value);}
  await target.getByRole("combobox",{name:"Revenue method",exact:true}).click();await target.getByRole("option",{name:"Bookings",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="solutionLeads"] [data-target-requirement]')).toContainText("250 Leads");
  await target.getByLabel("Increase needed",{exact:true}).fill("20000");
  await expect(inv.locator('[data-comparison-for="solutionCloses"] [data-target-requirement]')).toContainText("26.6667 Closes");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.locator("[data-target-requirement]")).toHaveCount(0);
+ for(const [,key] of stages)await expect(inv.locator('[data-investment-quantity="'+key+'"]')).toHaveValue("");
  await expect(now.getByLabel("Current revenue value",{exact:true})).toHaveValue("");
 });
 
@@ -936,6 +937,37 @@ test("browser: target bounds update without moving fields and panels toggle once
  await now.getByLabel("Current revenue value",{exact:true}).fill("3456463");await now.getByLabel("Current revenue value",{exact:true}).blur();
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Target revenue",{exact:true}).fill("43491006");
  await expect(target.locator(".q-limits")).toContainText(["Min: > 3,456,463","Min: > 0"]);
- const current=now.locator(".inv-result").filter({has:now.getByRole("button",{name:"Current revenue",exact:true})});await expect(current).toContainText("Max: < 43,491,006");
+ const current=now.getByLabel("Current revenue value",{exact:true}).locator("xpath=ancestor::section[contains(@class,'inv-result')][1]");await expect(current).toContainText("Max: < 43,491,006");
  const button=now.getByRole("button",{name:"Average deal size",exact:true});await button.click();await expect(button).toHaveAttribute("aria-expanded","true");await button.click();await expect(button).toHaveAttribute("aria-expanded","false");
+});
+
+
+test("target stage bounds hold without individual conversion rates and equal bounds infer the missing stage",()=>{
+ const facts={change:234,average:234235,rates:{leadClose:31,qualifiedClose:32,bookingClose:35}};
+ const r=solveTargetSales({},facts,"Revenue","Full sales process");
+ expect(r.errors).toEqual([]);expect(resolved(r,"attendance")).toBeUndefined();
+ expect(r.bounds.attendance.min).toBeCloseTo(234/234235,12);
+ expect(r.bounds.attendance.max).toBeCloseTo(234/234235/.35,12);
+ const exact=solveTargetSales({bookings:"10",closes:"10"},{change:undefined,average:undefined,rates:{}},"Buyers","Full sales process");
+ expect(exact.errors).toEqual([]);expect(resolved(exact,"attendance")).toBe(10);
+});
+
+test("browser: comparison displays shared target quantities and bounds without altering forecast or color rules",async({page})=>{
+ await page.goto("/quantification");const target=page.locator(".inv-target"),now=page.locator(".inv-numbers"),inv=page.locator(".inv-investment");
+ await now.getByLabel("Average deal size value",{exact:true}).fill("234235");await now.getByLabel("Average deal size value",{exact:true}).blur();
+ await now.getByRole("button",{name:"Current conversion rates",exact:true}).click();
+ for(const [k,value] of [["leadClose","31"],["qualifiedClose","32"],["bookingClose","35"]])await now.locator('[data-investment-quantity="now:'+k+'"]').fill(value);
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Increase needed",{exact:true}).fill("234");
+ await target.getByRole("button",{name:"Method",exact:true}).click();
+ const field=(k:string)=>inv.locator('[data-investment-quantity="'+k+'"]');
+ await field("solutionCloses").fill("2");await field("solutionCloses").blur();
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
+ expect(Number((await field("solutionCloses").inputValue()).replaceAll(",",""))).toBeCloseTo(234/234235,10);
+ await expect(inv.locator('[data-comparison-for="solutionCloses"]')).toContainText("Above requirement");
+ await expect(field("solutionCloses").locator("xpath=ancestor::section[1]")).toHaveClass(/inv-comparison-met/);
+ const attendance=field("solutionAttendance");await expect(attendance).toHaveValue("");
+ await expect(attendance.locator("xpath=ancestor::section[1]")).toContainText("Min: 0.000998");
+ await expect(attendance.locator("xpath=ancestor::section[1]")).toContainText("Max: 0.002854");
+ await attendance.fill("0.002");await attendance.blur();await expect(target.locator('[data-investment-quantity="method:Revenue:attendance"]')).toHaveValue("0.002");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();await expect(field("solutionCloses")).toHaveValue("2");await expect(attendance).toHaveValue("");
 });

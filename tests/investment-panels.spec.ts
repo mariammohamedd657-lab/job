@@ -57,7 +57,9 @@ test("editable targets, independent monthly results, comparison toggle and reset
  await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Insufficient information");
+ await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await inv.locator('[data-investment-quantity="solutionCloses"]').fill("15");
+ await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(inv.locator('[data-investment-quantity="profit"]')).toHaveValue("3,000");
  await expect(inv.locator('[data-comparison-for="salesRevenue"]')).toContainText("Above target by 2,500 AED");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();

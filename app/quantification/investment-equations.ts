@@ -232,7 +232,7 @@ export function solveTargetSales(raw:Values,facts:TargetSalesFacts,name:string,_
   }
  }
  for(const [, ,rate] of edges)fixed[rate]=facts.rates[rate];
- return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),extraFields:[...targetStageKeys],signed:["change",...(name==="Profit from sales"?["average","baselineAmount","targetAmount"]:[])],bounds:true});
+ return graph(raw,fixed,relations,{rates:edges.map(e=>e[2]),extraFields:[...targetStageKeys],subsets:targetStageKeys.slice(1).map((member,i)=>({population:targetStageKeys[i],member,label:"Required extra "+member+" cannot exceed required extra "+targetStageKeys[i]})),signed:["change",...(name==="Profit from sales"?["average","baselineAmount","targetAmount"]:[])],bounds:true});
 }
 // Goal quantities use the same solver, including inverse relationships and
 // numerical bounds. The baseline inferred inside a goal is not an actual input.
