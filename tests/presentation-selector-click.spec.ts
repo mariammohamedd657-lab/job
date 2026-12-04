@@ -14,7 +14,6 @@ test("Presentation disclosures respond across their full header, without togglin
  const evidence=method.locator(".pr-panel > .pr-toggle").filter({has:page.locator(".pr-indigo")}).first();
  await clickPadding(evidence);
  await clickPadding(evidence);
- await clickPadding(method.getByRole("button",{name:"Prospect's desired outcome",exact:true}));
  await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
  const product=page.locator(".pr-product");
  const agent=product.locator("[data-product-agent] > .pr-toggle").first();

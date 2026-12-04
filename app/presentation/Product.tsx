@@ -6,7 +6,7 @@ import {activityScopes,scopedProblem,type ActivitySelections} from "../discovery
 import {personalizedProductSolutions} from "./product-selection";
 import {workflows,actions,problemFunctions,differentiations,phases,previousSolutions,proofs,productCases,confirmations,recordedDemos,recordedDemoPitchUrl} from "./product-data";
 type Goal="closes"|"revenue"|"profit"|"costs"|"workload"|"expansion"|"cash";
-type Props={solutionIdsByProblem?:Record<string,string[]>;confirmed:Record<string,boolean>;employeeCauses:string[];activities:ActivitySelections;operational:Record<string,string[]>;financial:Record<string,string[]>;goal:Goal;desired:string;verb:string;combined:boolean;businessGoal:string;seen:number[];seenCases:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void};
+type Props={solutionIdsByProblem?:Record<string,string[]>;confirmed:Record<string,boolean>;employeeCauses:string[];activities:ActivitySelections;operational:Record<string,string[]>;financial:Record<string,string[]>;goal:Goal;desired:string;verb:string;seen:number[];seenCases:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void};
 const toggle=(old:number[],id:number)=>old.includes(id)?old.filter(x=>x!==id):[...old,id];
 function Quote({children}:{children:ReactNode}){return <div className="pr-quote"><span className="pr-green">“</span>{children}<span className="pr-green">”</span></div>}
 function Chevron({open}:{open:boolean}){return <svg className="pr-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={open?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>}
@@ -92,7 +92,7 @@ export default function Product(p:Props){
  {c&&solutions.map(agent=><div className="pr-quote pr-comparison" data-product-outcomes={agent.id} key={agent.id}><div className="pr-pastel-green pr-medium">{agent.name}</div>{stepsFor(agent.id).map(s=><div key={s[0]}><div className="pr-pastel-green pr-medium">{s[2]}</div><div><span className="pr-green">“</span>{s[4]}<span className="pr-green">”</span></div></div>)}</div>)}
  {!solutions.length&&<small>No applicable solution available for this problem.</small>}
  <hr/><h2>D. Connect those outcomes to the prospect's desired outcome</h2>
- <Quote>You mentioned that your goal is to {p.combined&&p.goal!=="expansion"&&<><span className="pr-burgundy">{p.businessGoal||"[business goal]"}</span>, and that in order to do that, you need to </>}{p.verb}<span className={p.goal==="expansion"?"pr-burgundy":"pr-pink"}>{p.desired}{p.goal==="revenue"?" in revenue":p.goal==="profit"?" in profit":""}</span>. {goalScripts[p.goal]}</Quote>
+ <Quote>You mentioned that your goal is to {p.verb}<span className="pr-pink">{p.desired}</span>. {goalScripts[p.goal]}</Quote>
  <hr/><h2>E. Explain why your product is different from other products</h2>
  <Mode all={allDiff} setAll={setAllDiff} label="All differentiations"/>
  {differentiations.map((d,i)=>(allDiff||visibleDiff.has(i))&&<div className="pr-panel" key={i}><button className="pr-toggle" aria-expanded={expanded.includes(i)} onClick={()=>setExpanded(old=>toggle(old,i))}><span className="pr-pastel-green pr-medium">{d[0]}</span><Chevron open={expanded.includes(i)}/></button>{expanded.includes(i)&&<><Quote>{d[1]}</Quote>{i===9&&phases.map((phase,j)=><div className="pr-panel" key={phase[0]}><div className="pr-row"><span className="pr-pastel-green">{j+1}. {phase[0]}</span><small className="pr-duration">{phase[1]}</small></div>{phase[2]}</div>)}</>}</div>)}

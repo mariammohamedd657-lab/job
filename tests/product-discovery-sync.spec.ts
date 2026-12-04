@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import {agents} from "../app/discovery/data";
 import {confirmations} from "../app/presentation/product-data";
 
-test("Product uses the confirmed Discovery solution list and existing Method goal",async({page})=>{
+test("Product uses the confirmed Discovery solution list and existing Quantification goal",async({page})=>{
  await page.goto("/");
  const discovery=page.locator(".discovery-page:not(.pitch-page)");
  const card=(id:string)=>discovery.locator('[data-problem="'+id+'"]');
@@ -19,13 +19,14 @@ test("Product uses the confirmed Discovery solution list and existing Method goa
   for(const agentId of ids)if(!actual.includes(agentId))actual.push(agentId);
  }
  expect(actual).toEqual(["inbound","speed","payments"]);
+ await page.getByRole("link",{name:"Quantification",exact:true}).click();
+ const targetPanel=page.locator(".inv-target");
+ await targetPanel.getByRole("checkbox",{name:"Closes",exact:true}).check();
+ await targetPanel.locator('[data-investment-quantity="target:Buyers:target"]').fill("50");
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
  const method=page.locator(".pr-method");
- await method.getByRole("button",{name:"Prospect's desired outcome",exact:true}).click();
- await method.getByRole("combobox",{name:"Desired outcome"}).selectOption("closes");
- await method.getByRole("textbox",{name:"Target a month closes"}).fill("50");
- await method.getByRole("checkbox",{name:"Connect to broader business goal"}).check();
- await method.getByRole("textbox",{name:"Business goal"}).fill("open a second location");
+ await expect(method.getByRole("button",{name:"Prospect's desired outcome",exact:true})).toHaveCount(0);
+ await expect(method.getByText("50 closes a month",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
  const product=page.locator(".pr-product");
  const found:string[]=[];
@@ -39,7 +40,6 @@ test("Product uses the confirmed Discovery solution list and existing Method goa
  await expect(product.getByRole("button",{name:"Next problem",exact:false})).toBeDisabled();
  await expect(product.getByRole("button",{name:"Prospect's desired outcome",exact:true})).toHaveCount(0);
  await expect(product.getByText("50 closes a month",{exact:true})).toBeVisible();
- await expect(product.getByText("open a second location",{exact:true})).toBeVisible();
  await expect(product.getByRole("button",{name:"Confirmation question",exact:true})).toHaveCount(0);
  await expect(product.getByText(confirmations[0],{exact:false})).toBeVisible();
  // Revisit Discovery: changes must immediately flow to the same Product panel.
@@ -106,4 +106,38 @@ test("Product narrows broad problems to common agents without changing Discovery
  await check("problem-5").uncheck();
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
  expect(await shown()).toEqual(["inbound"]);
+});
+
+test("Method F and Product D follow changes to the original Quantification target",async({page})=>{
+ await page.goto("/");
+ await page.locator('.discovery-page:not(.pitch-page) [data-problem="problem-1"] .problem-confirm input').check();
+ await page.getByRole("link",{name:"Quantification",exact:true}).click();
+ const panel=page.locator(".inv-target");
+ await panel.getByRole("checkbox",{name:"Closes",exact:true}).check();
+ const input=panel.locator('[data-investment-quantity="target:Buyers:target"]');
+ await input.fill("50");
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ const method=page.locator(".pr-method");
+ const methodHeading=method.getByRole("heading",{name:"F. Connect the method to the prospect's desired outcome",exact:true});
+ const methodQuote=methodHeading.locator("xpath=following-sibling::*[1]");
+ await expect(methodQuote).toHaveClass("pr-quote");
+ await expect(methodQuote).toContainText("50 closes a month");
+ await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
+ const product=page.locator(".pr-product");
+ const productQuote=product.getByRole("heading",{name:"D. Connect those outcomes to the prospect's desired outcome",exact:true}).locator("xpath=following-sibling::*[1]");
+ await expect(productQuote).toContainText("50 closes a month");
+ await page.getByRole("link",{name:"Quantification",exact:true}).click();
+ await input.fill("75");
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ await expect(productQuote).toContainText("75 closes a month");
+ await page.getByRole("button",{name:"Method — Underlying thesis",exact:true}).click();
+ await expect(methodQuote).toContainText("75 closes a month");
+ await page.getByRole("link",{name:"Quantification",exact:true}).click();
+ await panel.getByRole("checkbox",{name:"Closes",exact:true}).uncheck();
+ await panel.getByRole("checkbox",{name:"Operating costs",exact:true}).check();
+ await panel.locator('[data-investment-quantity="target:Monthly costs:target"]').fill("20000");
+ await page.getByRole("link",{name:"Presentation",exact:true}).click();
+ await expect(methodQuote).toContainText("reduce your operating costs to AED 20,000 a month");
+ await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
+ await expect(productQuote).toContainText("reduce your operating costs to AED 20,000 a month");
 });
