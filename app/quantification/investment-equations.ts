@@ -197,9 +197,6 @@ export function solveCallVolume(raw:Values):Result{
 export const targetSalesRoutes=["Full sales process","Leads","Qualified leads","Bookings","Attendance"] as const;
 export function solveTargetSales(raw:Values,facts:{change:Num;average:Num;rates:Record<string,Num>},name:string,route:string){
  const edges=route==="Full sales process"?[["qualified","leads","leadQualified"],["bookings","qualified","qualifiedBooking"],["attendance","bookings","bookingAttendance"],["closes","attendance","attendanceClose"]]:[[ "closes",route==="Leads"?"leads":route==="Qualified leads"?"qualified":route==="Bookings"?"bookings":"attendance",route==="Leads"?"leadClose":route==="Qualified leads"?"qualifiedClose":route==="Bookings"?"bookingClose":"attendanceClose"]];
- // Direct historical conversion rates can establish a stage requirement
- // even when some intervening historical counts/rates are unavailable.
- if(route==="Full sales process")for(const edge of [["closes","leads","leadClose"],["closes","qualified","qualifiedClose"],["closes","bookings","bookingClose"]])if(facts.rates[edge[2]]!==undefined)edges.push(edge);
  const relations=edges.map(([a,b,c])=>p(a,b,c,.01));
  if(name==="Buyers")relations.push(linear("Required extra buyers = required extra closes, when one buyer is one close",{change:1,closes:-1}));
  else relations.push(p("change","closes","average"));
