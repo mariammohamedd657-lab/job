@@ -69,6 +69,5 @@
 .pr-proof-gap{display:flex;flex-direction:column;gap:2px;padding:4px 0;}
 @media(max-width:420px){.pr-tabbar{grid-template-columns:1fr;}}
 
-/* Empty presentation steps: a single prominent black cross, no text. */
-.pr-empty-step{display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 0;}
-.pr-empty-step svg{display:block;flex:none;}
+/* Empty presentation steps: strike through the existing heading, no extra message or icon. */
+.pr-card .pr-empty-step{text-decoration-line:line-through;text-decoration-color:#000;text-decoration-thickness:5px;text-decoration-skip-ink:none;}

@@ -1,5 +1,5 @@
 "use client";
-import EmptyStep from "./EmptyStep";
+import emptyStepClass from "./EmptyStep";
 import {useState,type ReactNode} from "react";
 import {agents,problems,problemCategories} from "../discovery/data";
 import {matchedSolutions,initialState,relevantFunctions,type ProblemState} from "../discovery/model";
@@ -86,26 +86,24 @@ export default function Product(p:Props){
  <small>Selected problems</small>
  {active?<><div className="pr-problem"><Check/><span>{active.name}</span><Chevron open={true}/></div><div className="pr-panel pr-branch">
  <Mode all={all} setAll={setAll} label="All functions"/>
- <button className="pr-toggle pr-yellow" aria-expanded={b} onClick={()=>setB(!b)}><span>B. Explain how your product works</span><Chevron open={b}/></button>
+ <button className="pr-toggle pr-yellow" aria-expanded={b} onClick={()=>setB(!b)}><span className={emptyStepClass(!solutions.length)}>B. Explain how your product works</span><Chevron open={b}/></button>
  {b&&solutions.map(agent=>{const key=agentKey(agent.id);const open=!collapsedAgents.includes(key);return <div className="pr-quote pr-comparison" data-product-agent={agent.id} key={agent.id}><button className="pr-toggle" aria-expanded={open} onClick={()=>setCollapsedAgents(old=>old.includes(key)?old.filter(k=>k!==key):[...old,key])}><span className="pr-pastel-green pr-medium">{agent.name}</span><Chevron open={open}/></button>{open&&stepsFor(agent.id).map(s=><div key={s[0]}><div className="pr-pastel-green pr-medium">{s[2]}</div><div><span className="pr-green">“</span>{s[3]}<span className="pr-green">”</span></div></div>)}</div>})}
- <hr/><button className="pr-toggle pr-yellow" aria-expanded={c} onClick={()=>setC(!c)}><span>C. Explain what outcomes each part of your product produces</span><Chevron open={c}/></button>
+ <hr/><button className="pr-toggle pr-yellow" aria-expanded={c} onClick={()=>setC(!c)}><span className={emptyStepClass(!solutions.length)}>C. Explain what outcomes each part of your product produces</span><Chevron open={c}/></button>
  {c&&solutions.map(agent=><div className="pr-quote pr-comparison" data-product-outcomes={agent.id} key={agent.id}><div className="pr-pastel-green pr-medium">{agent.name}</div>{stepsFor(agent.id).map(s=><div key={s[0]}><div className="pr-pastel-green pr-medium">{s[2]}</div><div><span className="pr-green">“</span>{s[4]}<span className="pr-green">”</span></div></div>)}</div>)}
- {!solutions.length&&<EmptyStep/>}
  <hr/><h2>D. Connect those outcomes to the prospect's desired outcome</h2>
  <Quote>You mentioned that your goal is to {p.combined&&p.goal!=="expansion"&&<><span className="pr-burgundy">{p.businessGoal||"[business goal]"}</span>, and that in order to do that, you need to </>}{p.verb}<span className={p.goal==="expansion"?"pr-burgundy":"pr-pink"}>{p.desired}{p.goal==="revenue"?" in revenue":p.goal==="profit"?" in profit":""}</span>. {goalScripts[p.goal]}</Quote>
  <hr/><h2>E. Explain why your product is different from other products</h2>
  <Mode all={allDiff} setAll={setAllDiff} label="All differentiations"/>
  {differentiations.map((d,i)=>(allDiff||visibleDiff.has(i))&&<div className="pr-panel" key={i}><button className="pr-toggle" aria-expanded={expanded.includes(i)} onClick={()=>setExpanded(old=>toggle(old,i))}><span className="pr-pastel-green pr-medium">{d[0]}</span><Chevron open={expanded.includes(i)}/></button>{expanded.includes(i)&&<><Quote>{d[1]}</Quote>{i===9&&phases.map((phase,j)=><div className="pr-panel" key={phase[0]}><div className="pr-row"><span className="pr-pastel-green">{j+1}. {phase[0]}</span><small className="pr-duration">{phase[1]}</small></div>{phase[2]}</div>)}</>}</div>)}
- <hr/><h2>F. Explain why the prospect's previous solutions failed</h2>
+ <hr/><h2 className={emptyStepClass(prev===0||!confirmedFailure)}>F. Explain why the prospect's previous solutions failed</h2>
  <div className="pr-panel"><button className="pr-toggle pr-yellow" aria-expanded={prevOpen} onClick={()=>setPrevOpen(!prevOpen)}><span>Previous solution</span><Chevron open={prevOpen}/></button>{prevOpen&&<><select aria-label="Previous solution" value={prev} onChange={e=>{setPrev(Number(e.target.value));setConfirmedFailure(false)}}>{previousSolutions.map((s,i)=><option key={i} value={i}>{s[0]}</option>)}</select>{prev!==0&&<label className="pr-check"><input type="checkbox" checked={confirmedFailure} onChange={e=>setConfirmedFailure(e.target.checked)}/>Prospect confirmed this shortcoming</label>}</>}</div>
- {prev!==0&&confirmedFailure?<Quote>From what you've told me, {previousSolutions[prev][1].charAt(0).toLowerCase()+previousSolutions[prev][1].slice(1)}</Quote>:<EmptyStep/>}
- <hr/><h2>G. Explain why your product is different from those previous solutions</h2>
- {prev!==0&&confirmedFailure?<Quote>{previousSolutions[prev][2]}</Quote>:<EmptyStep/>}
- <hr/><h2>H. Support your claims with factual evidence and case studies</h2>
+ {prev!==0&&confirmedFailure?<Quote>From what you've told me, {previousSolutions[prev][1].charAt(0).toLowerCase()+previousSolutions[prev][1].slice(1)}</Quote>:null}
+ <hr/><h2 className={emptyStepClass(prev===0||!confirmedFailure)}>G. Explain why your product is different from those previous solutions</h2>
+ {prev!==0&&confirmedFailure?<Quote>{previousSolutions[prev][2]}</Quote>:null}
+ <hr/><h2 className={emptyStepClass(!demoIds.length&&!proofIds.size&&!caseIds.size)}>H. Support your claims with factual evidence and case studies</h2>
  {demoIds.map(n=>{const demo=recordedDemos[n];const seen=n===4?proofSeen(0):seenDemos.includes(n);const open=openDemos.includes(n);const followupOnly=n===2&&!relations.some(r=>["problem-9","problem-3","problem-28"].includes(r.problem.id)&&r.agent.id==="revival"&&demoMatches(demo,r.problem.id));return <Card key={"demo-"+n} title={demo.title} subtitle={"Recorded demo · "+demo.duration} icon="▶" open={open} onToggle={()=>setOpenDemos(old=>toggle(old,n))} seen={seen}><Quote>{demo.script??proofs[0][1]}</Quote>{followupOnly&&<small>This recording demonstrates reactivation and booking, not a subsequent follow-up call.</small>}<a className="pr-source-link" href={recordedDemoPitchUrl} target="_blank" rel="noopener noreferrer">↗ Open original pitch — slide {demo.slide}</a><label className="pr-check"><input type="checkbox" checked={seen} onChange={()=>n===4?toggleProof(0):setSeenDemos(old=>toggle(old,n))}/>Already presented</label></Card>})}
  {[...proofIds].sort((a,b)=>a-b).map(n=><Card key={n} title={proofs[n][0]} open={openProof.includes(n)} onToggle={()=>setOpenProof(old=>toggle(old,n))} seen={proofSeen(n)}><Quote>{proofs[n][1]}</Quote><label className="pr-check"><input type="checkbox" checked={proofSeen(n)} onChange={()=>toggleProof(n)}/>Already presented</label></Card>)}
  {[...caseIds].sort((a,b)=>a-b).map(n=>{const item=productCases[n];const open=openCases.includes(n);return <Card key={n} title={item.name} subtitle={item.industry} icon="▣" open={open} onToggle={()=>setOpenCases(old=>toggle(old,n))} seen={p.seenCases.includes(n)}><div className="pr-stats">{item.stats.map(([value,label])=><div key={label}><strong>{value}</strong><small>{label}</small></div>)}</div><div className="pr-red pr-medium">Challenge</div><Quote>{item.challenge}</Quote><div className="pr-pastel-green pr-medium">Our implementation</div><Quote>{item.solution}</Quote><div className="pr-blue pr-medium">Results</div><Quote>{item.results}</Quote><label className="pr-check"><input type="checkbox" checked={p.seenCases.includes(n)} onChange={()=>p.toggleCase(n)}/>Already presented</label></Card>})}
- {!demoIds.length&&!proofIds.size&&!caseIds.size&&<EmptyStep/>}
  
  <hr/><h2>I. Confirm that the prospect believes in how you produce results</h2>
  <Quote>{confirmations[0]}</Quote>

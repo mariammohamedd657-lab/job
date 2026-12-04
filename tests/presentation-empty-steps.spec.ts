@@ -1,21 +1,25 @@
 import {test,expect} from "@playwright/test";
-test("empty Method and Product steps display only the shared black cross",async({page})=>{
+test("empty Method and Product headings have a thick black strikethrough",async({page})=>{
  await page.goto("/");
  const discovery=page.locator(".discovery-page:not(.pitch-page)");
  await discovery.locator('[data-problem="problem-12"] .problem-confirm input').check();
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
  const method=page.locator(".pr-method");
- const nextTo=(root:typeof method,name:string)=>root.getByRole("heading",{name,exact:true}).locator("xpath=following-sibling::*[1]");
- const emptyCase=nextTo(method,"E. Show case studies of businesses that achieved results using the method");
+ const emptyCase=method.getByRole("heading",{name:"E. Show case studies of businesses that achieved results using the method",exact:true});
  await expect(emptyCase).toHaveClass("pr-empty-step");
- await expect(emptyCase).toHaveText("");
- await expect(emptyCase.locator("path")).toHaveAttribute("stroke","#000");
+ await expect(emptyCase).toHaveCSS("text-decoration-line","line-through");
+ await expect(emptyCase).toHaveCSS("text-decoration-color","rgb(0, 0, 0)");
+ await expect(emptyCase).toHaveCSS("text-decoration-thickness","5px");
+ await expect(method.getByRole("heading",{name:"D. Support your claims with factual evidence",exact:true})).not.toHaveClass("pr-empty-step");
  await page.getByRole("button",{name:"Product — Technical vehicle",exact:true}).click();
  const product=page.locator(".pr-product");
- const emptyH=nextTo(product,"H. Support your claims with factual evidence and case studies");
+ const emptyH=product.getByRole("heading",{name:"H. Support your claims with factual evidence and case studies",exact:true});
  await expect(emptyH).toHaveClass("pr-empty-step");
- await expect(emptyH).toHaveText("");
  await expect(product.locator(".pr-empty-step")).toHaveCount(3);
  await expect(product.getByRole("button",{name:"Previous solution",exact:true})).toBeVisible();
+ await product.getByRole("button",{name:"Previous solution",exact:true}).click();
+ await product.getByRole("combobox",{name:"Previous solution",exact:true}).selectOption("1");
+ await product.getByRole("checkbox",{name:"Prospect confirmed this shortcoming"}).check();
+ await expect(product.locator(".pr-empty-step")).toHaveCount(1);
  await expect(product.getByText("No directly relevant",{exact:false})).toHaveCount(0);
 });
