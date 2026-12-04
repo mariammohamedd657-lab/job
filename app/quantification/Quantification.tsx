@@ -38,7 +38,10 @@ const problemFieldLabels:Record<string,Record<string,string>>={
  "problem-8":{total:"Total warm leads",affected:"Warm leads not followed up with",unaffected:"Warm leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average leads not followed up with"},
  "problem-11":{total:"Reactivated leads needing a second follow-up",affected:"Reactivated leads not followed up with",unaffected:"Reactivated leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average leads not followed up with"},
  "problem-7":{total:"Total new leads",affected:"Late qualifications",unaffected:"Quick qualifications",affectedPct:"Late qualification rate",unaffectedPct:"Quick qualification rate",recordedUnits:"Leads you measured their qualification times",hours:"Total qualification time",averageMinutes:"Average qualification time",daily:"Average late qualifications"},
- "problem-4":{affected:"Failed transfers",unaffected:"Successful transfers",affectedPct:"Failed transfer rate",unaffectedPct:"Successful transfer rate",daily:"Average failed transfers"}
+ "problem-4":{affected:"Failed transfers",unaffected:"Successful transfers",affectedPct:"Failed transfer rate",unaffectedPct:"Successful transfer rate",daily:"Average failed transfers"},
+ "problem-3":{affected:"Missed bookings",unaffected:"Successful bookings",unaffectedPct:"Booking rate",daily:"Average missed bookings"},
+ "problem-12":{affected:"Missed reminders",unaffected:"Reminders sent",daily:"Average missed reminders"},
+ "problem-15":{total:"Appointments needing rescheduling",affected:"Missed / late rescheduling",unaffected:"Quick rescheduling",affectedPct:"Missed / late rescheduling rate",unaffectedPct:"Quick rescheduling rate",hours:"Total rescheduling time",averageMinutes:"Average rescheduling time",target:"Target rescheduling time",daily:"Average missed / late rescheduling"}
 };
 function displayProblemField(problemId:string,f:Field):Field{
  return {...f,label:problemFieldLabels[problemId]?.[f.key]??f.label,unit:problemId==="problem-30"&&["total","affected","unaffected","target","difference"].includes(f.key)?"Calls":f.unit};
