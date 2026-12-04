@@ -199,7 +199,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-15",
-    name: "Inefficient appointment rescheduling",
+    name: "Missed / late appointment rescheduling",
     operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-staffing-costs"]],
     solutions: [
