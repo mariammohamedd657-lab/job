@@ -49,5 +49,4 @@
 .inv-upfront-info-item>span{color:#e6e6e6;font-size:13px;font-weight:500}
 @media(max-width:480px){.inv-upfront-field-row{grid-template-columns:minmax(0,1fr) 76px 45px;gap:6px;font-size:13px}}
 
-/* Compact independent comparison switch and source choice for overlapping targets. */
-.inv-target-title{display:flex;align-items:center;gap:8px;margin-bottom:12px}.inv-target-title h3{margin:0}.inv-compare-toggle{border:1px solid #555;background:transparent;color:var(--inv-accent);font:inherit;font-size:10px;border-radius:6px;padding:2px 6px;cursor:pointer}.inv-compare-toggle[aria-pressed=true]{border-color:var(--inv-accent);background:#30242b}.inv-requirement-source{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 12px 6px;color:#aaa;font-size:11px}.inv-requirement-source select{color:var(--inv-accent);background:#181818;border:1px solid #555;border-radius:5px;padding:2px 4px;font:inherit}
+.inv-requirement-source{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 12px 6px;color:#aaa;font-size:11px}.inv-requirement-source select{color:var(--inv-accent);background:#181818;border:1px solid #555;border-radius:5px;padding:2px 4px;font:inherit}
