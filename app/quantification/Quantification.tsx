@@ -43,7 +43,9 @@ const problemFieldLabels:Record<string,Record<string,string>>={
  "problem-12":{affected:"Missed reminders",unaffected:"Reminders sent",daily:"Average missed reminders"},
  "problem-15":{total:"Appointments needing rescheduling",affected:"Missed / late rescheduling",unaffected:"Quick rescheduling",affectedPct:"Missed / late rescheduling rate",unaffectedPct:"Quick rescheduling rate",hours:"Total rescheduling time",averageMinutes:"Average rescheduling time",target:"Target rescheduling time",daily:"Average missed / late rescheduling"},
  "problem-18":{affected:"Questions abandoned / answered slowly",unaffected:"Questions answered quickly",affectedPct:"Abandoned / slow answer rate",unaffectedPct:"Quick answer rate",recordedUnits:"Questions you measured their response times",hours:"Total response time",averageMinutes:"Average response time",daily:"Average questions abandoned / answered slowly"},
- "problem-21":{affected:"Requests abandoned / handled slowly",unaffected:"Requests handled quickly",affectedPct:"Abandoned / slow handling rate",unaffectedPct:"Quick handling rate",daily:"Average requests abandoned / handled slowly"}
+ "problem-21":{affected:"Requests abandoned / handled slowly",unaffected:"Requests handled quickly",affectedPct:"Abandoned / slow handling rate",unaffectedPct:"Quick handling rate",daily:"Average requests abandoned / handled slowly"},
+ "problem-24":{affectedPct:"Missed request rate",unaffectedPct:"Request rate"},
+ "problem-25":{total:"Calls requiring recordings / transcripts / quality scores",affected:"Missing recordings / transcripts / quality scores",unaffected:"Present recordings / transcripts / quality scores",affectedPct:"Missing recordings / transcripts / quality scores rate",unaffectedPct:"Complete recordings / transcripts / quality scores rate",daily:"Average calls with missing recordings / transcripts / quality scores"}
 };
 function displayProblemField(problemId:string,f:Field):Field{
  return {...f,label:problemFieldLabels[problemId]?.[f.key]??f.label,unit:problemId==="problem-30"&&["total","affected","unaffected","target","difference"].includes(f.key)?"Calls":f.unit};
