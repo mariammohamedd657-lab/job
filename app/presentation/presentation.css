@@ -73,3 +73,6 @@
 .pr-card .pr-panel>.pr-toggle:first-child,.pr-card .pr-comparison>.pr-toggle:first-child{width:calc(100% + 24px);margin:-12px;padding:12px;border-radius:7px;}
 .pr-card .pr-toggle:hover:not(:disabled){background:transparent;}
 .pr-card .pr-toggle:focus-visible{outline-offset:-3px;}
+
+/* Presentation only: retain existing missing-data text and layout. */
+.pr-card .pr-missing-strike{text-decoration-line:line-through;text-decoration-color:#000;text-decoration-thickness:3px;text-decoration-skip-ink:none;}
