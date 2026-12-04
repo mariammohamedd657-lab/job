@@ -60,12 +60,12 @@ export function historicalComparisons(snapshot:OutcomeSnapshot|undefined,bank:Pr
  if(snapshot&&speed&&known(snapshot.now.outboundAttempts))add("true-outbound",snapshot.now.outboundAttempts/(365/12),"average daily outbound call-attempt workload","calls/day");
  const time=bank["problem-5"]?.values.target;
  if(solutions["problem-5"]?.includes("speed")&&known(time))add("solar-response",time*60,"target response time","seconds");
- for(const [pid,id,agent,label] of [["problem-1","club-pickup","inbound","required incoming call pickup rate"],["problem-2","club-pickup","inbound","required out-of-hours pickup rate"],["problem-6","solar-called","speed","required new-lead call coverage"]] as const){
+ for(const [pid,id,agent,label] of [["problem-1","club-pickup","inbound","required incoming call pickup rate"],["problem-6","solar-called","speed","required new-lead call coverage"]] as const){
   const v=bank[pid]?.values;
   if(solutions[pid]?.includes(agent)&&v&&known(v.total)&&known(v.target)&&v.total>0&&v.target>=0&&v.target<=v.total)add(id,100*(v.total-v.target)/v.total,label,"%");
  }
  if(snapshot)for(const t of snapshot.targets){
-  if(speed&&t.name!=="Monthly costs"){
+  if(speed&&t.name!=="Monthly costs"&&(!known(t.values.change)||t.values.change>0)){
    const req=t.requirements;
    const label=targetLabels[t.name];
    // The requirement graph uses the same marginal sales cohort throughout.
@@ -106,7 +106,7 @@ export function projectionComparisons(snapshot:OutcomeSnapshot|undefined,solutio
    }
   }
   for(const [key,req] of Object.entries(snapshot.investmentRequirements??{})){
-   for(const [source,destination,label,unit] of [["netMonthly","gain","final extra monthly profit","money"],["gross","monthly profit before payments","money"],["costReduction","removed","monthly operating costs removed","money"],["salesProfit","profit","extra monthly profit from closes","money"],["closes","solutionCloses","extra monthly closes","count"],["totalProfit","net","final extra profit","money"]] as const)add(destination,req[source],label,unit,key);
+   for(const [source,destination,label,unit] of [["netMonthly","gain","final extra monthly profit","money"],["gross","gross","monthly profit before payments","money"],["costReduction","removed","monthly operating costs removed","money"],["salesProfit","profit","extra monthly profit from closes","money"],["closes","solutionCloses","extra monthly closes","count"],["totalProfit","net","final extra profit","money"]] as const)add(destination,req[source],label,unit,key);
   }
   add("payback",snapshot.investmentTargets.targetPayback,"payback period","months","payback",true);
   add("roi",snapshot.investmentTargets.targetROI,"ROI","%","ROI");

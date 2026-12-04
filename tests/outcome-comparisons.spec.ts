@@ -55,13 +55,27 @@ test("Outcome receives target, baseline and solution values without duplicating 
  await page.getByRole("button",{name:"Outcome",exact:true}).click();
  const outcome=page.locator(".pr-outcome");
  await expect(outcome.getByText("50 closes a month",{exact:true})).toBeVisible();
- await expect(outcome.getByText("5 better than the requirement",{exact:true})).toBeVisible();
+ await expect(outcome.getByText("5 closes better than the requirement",{exact:true})).toBeVisible();
  await page.getByRole("link",{name:"Quantification",exact:true}).click();
  await extra.fill("15");
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
- await expect(outcome.getByText("5 short of the requirement",{exact:true})).toBeVisible();
+ await expect(outcome.getByText("5 closes short of the requirement",{exact:true})).toBeVisible();
  await page.getByRole("link",{name:"Quantification",exact:true}).click();
  await extra.fill("");
  await page.getByRole("link",{name:"Presentation",exact:true}).click();
  await expect(outcome.getByRole("heading",{name:"D. Determine whether your product can provide what they need"})).toHaveClass(/pr-missing-strike/);
+});
+
+
+test("Outcome retains separate problem scenarios and compares gross requirements without type ambiguity",()=>{
+ const snapshot:OutcomeSnapshot={...fixture,investmentRequirements:{payback:{gross:5000}},scenarios:{"problem-5":{solutionCloses:12,gross:6000},"problem-6":{solutionCloses:13,gross:4000},"problem-9":{solutionCloses:40}}};
+ const comparisons=projectionComparisons(snapshot,{"problem-5":["speed"],"problem-6":["speed"]});
+ expect(comparisons.filter(c=>c.key==="solutionCloses").map(c=>c.actual)).toEqual([12,13]);
+ expect(comparisons.filter(c=>c.key==="gross").map(c=>({required:c.required,actual:c.actual,scope:c.scope}))).toEqual([{required:5000,actual:6000,scope:"problem-5"},{required:5000,actual:4000,scope:"problem-6"}]);
+ expect(comparisons.some(c=>c.scope==="problem-9")).toBe(false);
+});
+test("historical matching never treats transfer share as success rate or all-hours pickup as a separately measured out-of-hours rate",()=>{
+ const bank={"problem-4":{name:"Failed call transfers",values:{total:100,target:5},fields:[]},"problem-2":{name:"Calls outside working hours",values:{total:100,target:5},fields:[]}};
+ const history=historicalComparisons(undefined,bank,{"problem-4":["inbound"],"problem-2":["inbound"]});
+ expect(history).toEqual([]);
 });
