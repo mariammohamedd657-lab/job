@@ -3,6 +3,15 @@ import {editTarget,targetValues,monthlyFactor} from "../app/quantification/inves
 import {solveInvestmentCore,solveInvestmentExpected,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveHistoricalSalesFunnel,solveTargetGoal} from "../app/quantification/investment-equations";
 
 const facts={packageFee:73500,subscription:0,launch:1,period:undefined,profit:undefined,currentCosts:undefined,invoices:0,otherLost:0};
+async function enterRequiredChange(inv:import("@playwright/test").Locator,key:string,value:string){
+ const comparison=inv.getByRole("button",{name:"Target comparison",exact:true});
+ const restore=await comparison.getAttribute("aria-pressed")!=="true";
+ if(restore)await comparison.click();
+ const input=inv.locator('[data-investment-quantity="'+key+'"]');
+ await input.fill(value);await input.blur();
+ if(restore)await inv.getByRole("button",{name:"Solution results",exact:true}).click();
+}
+
 test("shared solver calculates costs removed, payments and savings in either direction",()=>{
  const cases:Record<string,string>[]=[{removed:"689",running:"610"},{removed:"689",saved:"79"},{running:"610",saved:"79"}];
  for(const raw of cases){
@@ -224,7 +233,7 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  const target=page.locator(".inv-target"),inv=page.locator(".inv-investment"),numbers=page.locator(".inv-numbers");
  const field=(key:string)=>(["averageRevenue","averageProfit"].includes(key)?numbers:inv).locator('[data-investment-quantity="'+key+'"]');
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
- await target.locator('[data-investment-quantity="target:Revenue:change"]').fill("5000");
+ await enterRequiredChange(inv,"salesRevenue","5000");
  await target.locator('[data-investment-quantity="target:Revenue:deadline"]').fill("12");
  await inv.getByRole("button",{name:"Expand all",exact:true}).click();
  await field("averageRevenue").click();await field("averageRevenue").fill("500");
@@ -247,7 +256,7 @@ test("browser: payback and ROI targets live in Target, and closes replace the ol
  await expect(field("solutionCloses")).toHaveValue("");
  await field("solutionCloses").fill("15");
  expect(Number((await field("profit").inputValue()).replaceAll(",",""))).toBe(3000);
- await target.locator('[data-investment-quantity="target:Revenue:change"]').fill("8000");
+ await enterRequiredChange(inv,"salesRevenue","8000");
  await expect(field("solutionCloses")).toHaveValue("15");
  const net=await field("net").inputValue(),roi=await field("roi").inputValue();
  expect(net).not.toBe("");expect(roi).not.toBe("");
@@ -490,7 +499,7 @@ test("browser: target-only inferred closes do not populate Numbers now or expect
  await inv.getByLabel("Closes after solution",{exact:true}).fill("75");
  await target.getByRole("checkbox",{name:"Closes",exact:true}).check();
  await target.getByLabel("Target closes",{exact:true}).fill("100");
- await target.getByLabel("Increase needed",{exact:true}).fill("50");
+ await enterRequiredChange(inv,"solutionCloses","50");
  await expect(now.locator('[data-investment-quantity="target:Buyers:current"]:visible').first()).toHaveValue("");
  await expect(inv.getByLabel("Extra closes value",{exact:true})).toHaveValue("");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
@@ -899,7 +908,7 @@ test("browser: target requirements transfer immediately without changing indepen
  await now.getByRole("button",{name:"Current sales process",exact:true}).click();
  for(const [name,value] of [["Current leads","1000"],["Current qualified leads","400"],["Current bookings","200"],["Current attendance","160"],["Current closes","40"]])await now.getByLabel(name,{exact:true}).filter({visible:true}).first().fill(value);
  await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();
- await target.getByLabel("Target revenue",{exact:true}).fill("50000");await target.getByLabel("Increase needed",{exact:true}).fill("10000");
+ await target.getByLabel("Target revenue",{exact:true}).fill("50000");await enterRequiredChange(inv,"salesRevenue","10000");
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  const stages=[["leads","solutionLeads","250","Leads"],["qualified","solutionQualified","100","Leads"],["bookings","solutionBookings","50","Bookings"],["attendance","solutionAttendance","40","Appointments"],["closes","solutionCloses","10","Closes"]] as const;
  for(const [key,,value] of stages)await expect(inv.locator('[data-investment-quantity="method:Revenue:'+key+'"]')).toHaveValue(value);
@@ -908,7 +917,7 @@ test("browser: target requirements transfer immediately without changing indepen
  await inv.getByRole("button",{name:"Method (Revenue)",exact:true}).click();
  await inv.getByRole("combobox",{name:"Revenue method",exact:true}).click();await inv.getByRole("option",{name:"Bookings",exact:true}).click();
  await expect(inv.locator('[data-investment-quantity="solutionLeads"]')).toHaveValue("250");
- await target.getByLabel("Increase needed",{exact:true}).fill("20000");
+ await enterRequiredChange(inv,"salesRevenue","20000");
  expect(Number(await inv.locator('[data-investment-quantity="solutionCloses"]').inputValue())).toBeCloseTo(80/3,4);
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();
  await expect(inv.locator("[data-target-requirement]")).toHaveCount(0);
@@ -962,7 +971,7 @@ test("browser: comparison displays shared target quantities and bounds without a
  await now.getByLabel("Average deal size value",{exact:true}).fill("234235");await now.getByLabel("Average deal size value",{exact:true}).blur();
  await now.getByRole("button",{name:"Current conversion rates",exact:true}).click();
  for(const [k,value] of [["leadClose","31"],["qualifiedClose","32"],["bookingClose","35"]])await now.locator('[data-investment-quantity="now:'+k+'"]').fill(value);
- await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Increase needed",{exact:true}).fill("234");
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await enterRequiredChange(inv,"salesRevenue","234");
  const field=(k:string)=>inv.locator('[data-investment-quantity="'+k+'"]');
  await field("solutionCloses").fill("2");await field("solutionCloses").blur();
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
@@ -981,13 +990,13 @@ test("browser: target requirements transfer without a Compare button",async({pag
  const field=(key:string)=>inv.locator('[data-investment-quantity="'+key+'"]');
  await now.getByLabel("Current revenue value",{exact:true}).fill("10000");await now.getByLabel("Current revenue value",{exact:true}).blur();
  await now.getByLabel("Average deal size value",{exact:true}).fill("500");await now.getByLabel("Average deal size value",{exact:true}).blur();
- await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await target.getByLabel("Increase needed",{exact:true}).fill("5000");
+ await target.getByRole("checkbox",{name:"Revenue",exact:true}).check();await enterRequiredChange(inv,"salesRevenue","5000");
  await field("solutionCloses").fill("15");await field("solutionCloses").blur();
  await inv.getByRole("button",{name:"Target comparison",exact:true}).click();
  await expect(target.getByRole("button",{name:"Compare",exact:true})).toHaveCount(0);
  await expect(field("salesRevenue")).toHaveValue("5,000");await expect(field("solutionCloses")).toHaveValue("10");
  await expect(inv.locator(".inv-comparison-notes")).toHaveCount(0);
- await field("salesRevenue").fill("6000");await field("salesRevenue").blur();await expect(target.getByLabel("Increase needed",{exact:true})).toHaveValue("6000");
+ await field("salesRevenue").fill("6000");await field("salesRevenue").blur();await expect(inv.locator(".inv-target-result").filter({hasText:"Increase needed (Revenue)"})).toContainText("6,000");
  await inv.getByRole("button",{name:"Solution results",exact:true}).click();await expect(field("solutionCloses")).toHaveValue("15");await expect(field("salesRevenue")).toHaveValue("7,500");
 });
 
