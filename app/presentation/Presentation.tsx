@@ -22,7 +22,7 @@ function Chevron({open}:{open:boolean}){return <svg className="pr-chevron" viewB
 function Check(){return <svg className="pr-green" viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>}
 function Screen(){return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 3h18M4 3v13h16V3M12 16v5m-4 0 4-5 4 5M8 8h8m-8 4h5"/></svg>}
 function inferredGoal(target:string):Goal{const t=target.toLowerCase();return t.includes("closes")?"closes":t.includes("profit")?"profit":t.includes("operating costs")?"costs":t.includes("cash")?"cash":t.includes("revenue")?"revenue":"closes";}
-export default function Presentation({confirmed,target,employeeCauses,activities={},operational={},financial={}}:{confirmed:Record<string,boolean>;target:string;employeeCauses:string[];activities?:ActivitySelections;operational?:Record<string,string[]>;financial?:Record<string,string[]>}){
+export default function Presentation({confirmed,target,employeeCauses,activities={},operational={},financial={},solutionIdsByProblem}:{solutionIdsByProblem?:Record<string,string[]>;confirmed:Record<string,boolean>;target:string;employeeCauses:string[];activities?:ActivitySelections;operational?:Record<string,string[]>;financial?:Record<string,string[]>}){
  const selected=problemCategories.flatMap(category=>category.problemIds).map(id=>problems.find(p=>p.id===id)).filter((p):p is (typeof problems)[number]=>!!p&&!!confirmed[p.id]&&!!branches[p.id]);
  const [currentId,setCurrentId]=useState("");
  const current=selected.findIndex(p=>p.id===currentId);const index=current<0?0:current;
@@ -72,6 +72,6 @@ export default function Presentation({confirmed,target,employeeCauses,activities
  <Quote>So based on what we've gone through, can you see why {branch.confirm}?</Quote>{paymentSelected&&<Quote>Can you see why {paymentMethod.confirm}?</Quote>}
  <hr/><footer className="pr-footer"><button disabled={index===0} onClick={()=>setCurrentId(selected[index-1].id)}>← Previous problem</button><button disabled={index===selected.length-1} onClick={()=>setCurrentId(selected[index+1].id)}>Next problem →</button></footer>
  </div></>}
- </div><div hidden={section!=="product"}><Product confirmed={confirmed} activities={activities} employeeCauses={employeeCauses} operational={operational} financial={financial} goal={goal} amount={amount} period={period} desired={desired} verb={verb} combined={combined} businessGoal={businessGoal} setGoal={setGoalOverride} setAmount={v=>setTargets(old=>({...old,[goal]:v}))} setCombined={setCombined} setBusinessGoal={setBusinessGoal} seen={seen} seenCases={seenCases} toggleEvidence={id=>setSeen(old=>toggle(old,id))} toggleCase={id=>setSeenCases(old=>toggle(old,id))}/></div>
+ </div><div hidden={section!=="product"}><Product solutionIdsByProblem={solutionIdsByProblem} confirmed={confirmed} activities={activities} employeeCauses={employeeCauses} operational={operational} financial={financial} goal={goal} desired={desired} verb={verb} combined={combined} businessGoal={businessGoal} seen={seen} seenCases={seenCases} toggleEvidence={id=>setSeen(old=>toggle(old,id))} toggleCase={id=>setSeenCases(old=>toggle(old,id))}/></div>
  </section></div></main>;
 }

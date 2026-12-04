@@ -1,12 +1,11 @@
 "use client";
 import {useState,type ReactNode} from "react";
-import {agents,problems,type Agent,type Problem} from "../discovery/data";
+import {agents,problems,problemCategories} from "../discovery/data";
 import {matchedSolutions,initialState,relevantFunctions,type ProblemState} from "../discovery/model";
 import {activityScopes,scopedProblem,type ActivitySelections} from "../discovery/problem-scopes";
 import {workflows,actions,problemFunctions,differentiations,phases,previousSolutions,proofs,productCases,confirmations} from "./product-data";
 type Goal="closes"|"revenue"|"profit"|"costs"|"workload"|"expansion"|"cash";
-type Props={confirmed:Record<string,boolean>;employeeCauses:string[];activities:ActivitySelections;operational:Record<string,string[]>;financial:Record<string,string[]>;goal:Goal;amount:string;period:string;desired:string;verb:string;combined:boolean;businessGoal:string;setGoal:(g:Goal)=>void;setAmount:(v:string)=>void;setCombined:(v:boolean)=>void;setBusinessGoal:(v:string)=>void;seen:number[];seenCases:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void};
-const options:[Goal,string][]=[["closes","More closes"],["revenue","More revenue"],["profit","More profit"],["costs","Lower operating costs"],["workload","Less employee workload"],["expansion","Business expansion"],["cash","Better cash collection"]];
+type Props={solutionIdsByProblem?:Record<string,string[]>;confirmed:Record<string,boolean>;employeeCauses:string[];activities:ActivitySelections;operational:Record<string,string[]>;financial:Record<string,string[]>;goal:Goal;desired:string;verb:string;combined:boolean;businessGoal:string;seen:number[];seenCases:number[];toggleEvidence:(id:number)=>void;toggleCase:(id:number)=>void};
 const toggle=(old:number[],id:number)=>old.includes(id)?old.filter(x=>x!==id):[...old,id];
 function Quote({children}:{children:ReactNode}){return <div className="pr-quote"><span className="pr-green">“</span>{children}<span className="pr-green">”</span></div>}
 function Chevron({open}:{open:boolean}){return <svg className="pr-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={open?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg>}
@@ -14,11 +13,12 @@ function Check(){return <svg className="pr-green" width="17" height="17" viewBox
 function Mode({all,setAll,label}:{all:boolean;setAll:(v:boolean)=>void;label:string}){return <div className="pr-segment"><button aria-pressed={!all} onClick={()=>setAll(false)}>Personalized</button><button aria-pressed={all} onClick={()=>setAll(true)}>{label}</button></div>}
 function Card({title,open,onToggle,children,seen,icon="▤",subtitle}:{title:string;open:boolean;onToggle:()=>void;children:ReactNode;seen?:boolean;icon?:string;subtitle?:string}){return <div className="pr-panel"><button className="pr-toggle" aria-expanded={open} onClick={onToggle}><span className="pr-item-icon">{seen?<Check/>:icon}</span><span className="pr-grow"><span className="pr-indigo pr-medium">{title}</span>{subtitle&&<small>{subtitle}</small>}{seen&&<small className="pr-green">Already presented</small>}</span><Chevron open={open}/></button>{open&&children}</div>}
 export default function Product(p:Props){
- const [intro,setIntro]=useState(false);const [id,setId]=useState("");const [all,setAll]=useState(false);const [b,setB]=useState(true);const [c,setC]=useState(true);const [goalOpen,setGoalOpen]=useState(false);const [allDiff,setAllDiff]=useState(false);const [expanded,setExpanded]=useState([2]);const [prevOpen,setPrevOpen]=useState(false);const [prev,setPrev]=useState(0);const [confirmedFailure,setConfirmedFailure]=useState(false);const [openProof,setOpenProof]=useState<number[]>([]);const [openCases,setOpenCases]=useState<number[]>([]);const [ownSeen,setOwnSeen]=useState<number[]>([]);const [qOpen,setQOpen]=useState(false);const [q,setQ]=useState(0);
- const selected=problems.filter(problem=>p.confirmed[problem.id]);
+ const [intro,setIntro]=useState(false);const [id,setId]=useState("");const [all,setAll]=useState(false);const [b,setB]=useState(true);const [c,setC]=useState(true);const [allDiff,setAllDiff]=useState(false);const [expanded,setExpanded]=useState([2]);const [prevOpen,setPrevOpen]=useState(false);const [prev,setPrev]=useState(0);const [confirmedFailure,setConfirmedFailure]=useState(false);const [openProof,setOpenProof]=useState<number[]>([]);const [openCases,setOpenCases]=useState<number[]>([]);const [ownSeen,setOwnSeen]=useState<number[]>([]);
+ const selected=problemCategories.flatMap(category=>category.problemIds).map(id=>problems.find(problem=>problem.id===id)!).filter(problem=>problem&&p.confirmed[problem.id]);
  const relations=selected.flatMap(problem=>{
   const scope=activityScopes[problem.id]?p.activities[problem.id]??[]:p.employeeCauses;
-  return matchedSolutions(problem,agents,scope).filter(agent=>workflows[agent.id]).map(agent=>{
+  const matching=p.solutionIdsByProblem? (p.solutionIdsByProblem[problem.id]??[]).map(id=>agents[id]).filter(Boolean) : matchedSolutions(problem,agents,scope);
+  return matching.filter(agent=>workflows[agent.id]).map(agent=>{
    const scoped=scopedProblem(problem,scope,agent.id);
    const checkedOps=p.operational[problem.id]??[],checkedFin=p.financial[problem.id]??[];
    const state:ProblemState={...initialState,confirmed:true,selected:{operational:checkedOps.length?checkedOps:scoped.operationalImpacts.map(i=>i.id),financial:checkedFin.length?checkedFin:scoped.financialImpacts.map(i=>i.id)}};
@@ -31,7 +31,7 @@ export default function Product(p:Props){
    return {problem,agent,steps:keys};
   });
  });
- const solutions=Object.values(agents).filter(agent=>relations.some(r=>r.agent.id===agent.id));
+ const solutions=[...new Set(relations.map(r=>r.agent.id))].map(id=>agents[id]);
  const index=Math.max(0,solutions.findIndex(a=>a.id===id));const active=solutions[index];
  const links=relations.filter(r=>r.agent.id===active?.id);
  const steps=active?workflows[active.id].filter(s=>all||links.some(r=>r.steps.some(k=>k[0]===s[0]))):[];
@@ -74,7 +74,6 @@ export default function Product(p:Props){
  {c&&steps.map(s=><div className="pr-quote pr-comparison" key={s[0]}><div className="pr-pastel-green pr-medium">{s[2]}</div><div><span className="pr-green">“</span>{s[4]}<span className="pr-green">”</span></div></div>)}
  <hr/><footer className="pr-footer"><button disabled={index===0} onClick={()=>setId(solutions[index-1].id)}>← Previous solution</button><button disabled={index===solutions.length-1} onClick={()=>setId(solutions[index+1].id)}>Next solution →</button></footer></div></>:<div className="pr-panel"><small>Confirm a problem in Discovery to see its solutions here.</small></div>}
  <hr/><h2>D. Connect those outcomes to the prospect's desired outcome</h2>
- <div className="pr-panel"><button className="pr-toggle pr-yellow" aria-expanded={goalOpen} onClick={()=>setGoalOpen(!goalOpen)}><span>Prospect's desired outcome</span><Chevron open={goalOpen}/></button>{goalOpen&&<><select aria-label="Product desired outcome" value={p.goal} onChange={e=>p.setGoal(e.target.value as Goal)}>{options.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>{["closes","revenue","profit"].includes(p.goal)&&<label className="pr-field pr-pink">{p.goal==="closes"?"Target "+p.period+" closes":p.goal==="revenue"?"Target revenue (AED) "+p.period:"Target profit (AED) "+p.period}<input value={p.amount} placeholder="Enter target" onChange={e=>p.setAmount(e.target.value)}/></label>}{p.goal!=="expansion"&&<label className="pr-check"><input type="checkbox" checked={p.combined} onChange={e=>p.setCombined(e.target.checked)}/>Connect to broader business goal</label>}{(p.combined||p.goal==="expansion")&&<label className="pr-field pr-burgundy">Business goal<input value={p.businessGoal} placeholder="e.g. open a second location" onChange={e=>p.setBusinessGoal(e.target.value)}/></label>}</>}</div>
  <Quote>You mentioned that your goal is to {p.combined&&p.goal!=="expansion"&&<><span className="pr-burgundy">{p.businessGoal||"[business goal]"}</span>, and that in order to do that, you need to </>}{p.verb}<span className={p.goal==="expansion"?"pr-burgundy":"pr-pink"}>{p.desired}{p.goal==="revenue"?" in revenue":p.goal==="profit"?" in profit":""}</span>. {goalScripts[p.goal]}</Quote>
  <hr/><h2>E. Explain why your product is different from other products</h2>
  <Mode all={allDiff} setAll={setAllDiff} label="All differentiations"/>
@@ -90,6 +89,6 @@ export default function Product(p:Props){
  {unsupported.map(problem=><div key={problem.id} className="pr-proof-gap"><span className="pr-red">{problem.name}</span><small>No directly relevant measured client case study available yet.</small></div>)}
  {!selected.length&&<small>No selected problems.</small>}
  <hr/><h2>I. Confirm that the prospect believes in how you produce results</h2>
- <div className="pr-panel"><button className="pr-toggle pr-yellow" aria-expanded={qOpen} onClick={()=>setQOpen(!qOpen)}><span>Confirmation question</span><Chevron open={qOpen}/></button>{qOpen&&<select aria-label="Confirmation question" value={q} onChange={e=>setQ(Number(e.target.value))}>{["General product belief","Custom implementation","Integrated systems","Previous solution","Reliability","Remaining uncertainty"].map((s,i)=><option key={i} value={i}>{s}</option>)}</select>}</div><Quote>{confirmations[q]}</Quote>
+ <Quote>{confirmations[0]}</Quote>
  </div>;
 }
