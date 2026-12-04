@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState,type ReactNode} from "react";
+import {safeValues,type OutcomeSnapshot,type Numbers} from "../presentation/outcome-snapshot";
 import {targetNames,editTarget,targetPeriods,monthlyFactor,packageRecommendation,type TargetPeriod,packages,paymentFinance,read,add,sub,mul,div,max,nonnegative,ceil,fmt,type Num,type TargetName,type Values} from "./investment-model";
 import type {Result} from "./solver";
 import {useQuantityRegistry} from "./RegistryContext";
@@ -7,7 +8,7 @@ import NumericalInput from "./NumericalInput";
 import {solveInvestmentCore,solveInvestmentPayback,solveDealProfit,resolved,solveBusinessBaseline,solveCallVolume,solveTargetSales,solveTargetCosts,solveTargetInvestment,solveCurrentSales,solutionStages,baselineRates,baselineCostRoutes,targetSalesRoutes,targetStageKeys,solveHistoricalSalesFunnel,solveTargetGoal} from "./investment-equations";
 import "./investment.css";
 import ScenarioDropdown from "./ScenarioDropdown";
-type Props={onPitchTargetChange?:(value:string)=>void;result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
+type Props={onOutcomeSnapshot?:(value:OutcomeSnapshot)=>void;onPitchTargetChange?:(value:string)=>void;result:Result;problemId:string;agentCount?:number;onHistoricalValueChange?:(key:string,value:string)=>void};
 const dealFields=["averageProfit","averageRevenue","dealMargin","dealCost","dealTotalProfit","dealCloses","dealTotalRevenue","dealLow","dealHigh","dealTotalCost"] as const;
 const dealHistory:Record<string,string>={averageProfit:"fin:average-profit-buyer",averageRevenue:"fin:average-revenue-buyer",dealMargin:"fin:potential-margin",dealCost:"fin:average-avoided-buyer",dealTotalProfit:"fin:buyer-total-profit",dealTotalRevenue:"fin:buyer-scope-revenue"};
 const dealPeriodTotals=new Set(["dealTotalRevenue","dealTotalProfit","dealTotalCost"]);
@@ -32,7 +33,7 @@ function InvestmentValue({label,value,display,blocked,onChange,quantity,source,h
   }else{setEmptyDraft(entered==="");onChange(entered);}
  }}/>;
 }
-export default function InvestmentPanels({onPitchTargetChange,result,problemId,agentCount=0,onHistoricalValueChange}:Props){
+export default function InvestmentPanels({onOutcomeSnapshot,onPitchTargetChange,result,problemId,agentCount=0,onHistoricalValueChange}:Props){
  const historicalRegistry=useQuantityRegistry();
  const [raw,setRaw]=useState<Values>({}),[selected,setSelected]=useState<TargetName[]>([]),[closed,setClosed]=useState<Record<string,boolean>>({}),[show,setShow]=useState(false);
  const [mode,setMode]=useState("Relevant quantities"),[payment,setPayment]=useState("Ownership"),[timeline,setTimeline]=useState("Standard roadmap"),[main,setMain]=useState<TargetName>("Revenue"),[runningMode,setRunningMode]=useState("Direct amount");
@@ -334,6 +335,33 @@ export default function InvestmentPanels({onPitchTargetChange,result,problemId,a
  const payTargetResolved=resolved(payMethod,"deadline");
  const roiTargetResolved=resolved(roiMethod,"roi");
  const money=(v:Num,recurring=false)=>fmt(mul(v,fx/(recurring?gainFactor:1)))+" "+currency,bad=(x:Num)=>x!==undefined&&x<0;
+
+ // Outcome consumes the underlying graphs, never the values shown in Target comparison mode.
+ const snapshotNow:Numbers={...safeValues(baseline),...safeValues(callVolume),...safeValues(historicalFunnel),...safeValues(currentSales),averageRevenue:avgRevenue,averageProfit:avgProfit,dealCost:dealCostBlocked?undefined:resolved(dealResult,"dealCost"),dealMargin:dealProfitBlocked?undefined:resolved(dealResult,"dealMargin"),currentCloses:resolved(historicalFunnel,"currentCloses")??independentCurrent("Buyers")};
+ const snapshotTargets=selected.map(name=>{
+  const t=targets[name],method=targetMethods.get(name)!;
+  const values:Numbers={};
+  if(!t.conflict)for(const field of ["current","target","change","rate","deadline"] as const)if(!t.blocked.has(field))values[field]=t[field];
+  return {name,period:periodFor(name),values,requirements:t.conflict?{}:safeValues(method),costRoute:name==="Monthly costs"?costRoute:undefined};
+ });
+ const scopes=new Set([problemId,...Object.keys(raw).flatMap(key=>{const m=/^solution:(problem-\d+):/.exec(key);return m?[m[1]]:[]})]);
+ const scenarios:Record<string,Numbers>={};
+ if(onOutcomeSnapshot)for(const scope of scopes){
+  if(!Object.keys(raw).some(k=>k.startsWith("solution:"+scope+":")&&read(raw[k])!==undefined))continue;
+  if(scope===problemId){scenarios[scope]=safeValues(core);continue;}
+  // Re-solve saved scenarios with current global facts, never aggregate overlapping populations.
+  // Scoped deal-history transfers cannot be reused for a different problem.
+  const scopedRaw={...coreRaw};
+  for(const key of solutionKeys)scopedRaw[key]=raw["solution:"+scope+":"+key]??"";
+  const scopedFacts={...solutionFacts,averageRevenue:historicalKey("averageRevenue")?undefined:solutionFacts.averageRevenue,averageCost:historicalKey("dealCost")?undefined:solutionFacts.averageCost,averageProfit:dealFields.some(key=>historicalKey(key))?undefined:solutionFacts.averageProfit};
+  scenarios[scope]=safeValues(cached(solveInvestmentCore,scopedRaw,facts,runningMode==="Cost breakdown",false,scopedFacts,true));
+ }
+ // Costs can be known before a scenario is populated. Do not turn that into projected returns.
+ const investmentTargets:Numbers={targetPayback:optional.payback?payTargetResolved:undefined,targetROI:optional.roi?roiTargetResolved:undefined,upfront:v("upfront"),monthlyCost:v("monthlyCost"),period:v("period"),launch:v("launch"),after:v("after"),totalPayments:v("totalPayments"),cash:v("cash"),reserve:v("reserve"),extraCash:v("extraCash")};
+ const investmentRequirements={...(optional.payback?{payback:safeValues(payMethod)}:{}),...(optional.roi?{roi:safeValues(roiMethod)}:{})};
+ const snapshot:OutcomeSnapshot={scope:problemId,currency,fx,active,now:snapshotNow,targets:snapshotTargets,investmentTargets,investmentRequirements,scenarios};
+ const snapshotJson=JSON.stringify(snapshot);
+ useEffect(()=>{onOutcomeSnapshot?.(JSON.parse(snapshotJson) as OutcomeSnapshot);},[onOutcomeSnapshot,snapshotJson]);
 
  // Comparison uses existing target quantities, never solution-result storage.
  type ComparisonStatus="met"|"miss"|"unknown";

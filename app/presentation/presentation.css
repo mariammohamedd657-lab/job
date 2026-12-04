@@ -76,3 +76,8 @@
 
 /* Presentation only: retain existing missing-data text and layout. */
 .pr-card .pr-missing-strike{text-decoration-line:line-through;text-decoration-color:#000;text-decoration-thickness:3px;text-decoration-skip-ink:none;}
+
+/* Outcome uses existing Presentation cards and script styling. */
+@media(min-width:421px){.pr-tabbar{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.63fr);}}
+.pr-outcome{display:flex;flex-direction:column;gap:12px;}
+.pr-outcome .pr-now{color:#E7AC76;}
