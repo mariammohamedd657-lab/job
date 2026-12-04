@@ -68,7 +68,16 @@ export default function Pitch({ target, confirmed, operational, financial, activ
     <div className="problem-list">{selected.map((problem, index) => {
       const circumstances = activityScopes[problem.id] ? activities[problem.id] ?? [] : employeeCauses;
       const matching = matchedSolutions(problem, agents, circumstances);
-      const state = { ...initialState, confirmed: true, selected: { operational: operational[problem.id] ?? [], financial: financial[problem.id] ?? [] } };
+      const checkedOperational = operational[problem.id] ?? [];
+      const checkedFinancial = financial[problem.id] ?? [];
+      const state: ProblemState = {
+        ...initialState,
+        confirmed: true,
+        selected: {
+          operational: checkedOperational.length ? checkedOperational : problem.operationalImpacts.map(impact => impact.id),
+          financial: checkedFinancial.length ? checkedFinancial : problem.financialImpacts.map(impact => impact.id),
+        },
+      };
       return <details className="problem-card" key={problem.id} open={index === 0}>
         <summary className="problem-header"><span className="circle-label problem-confirm"><span aria-hidden="true" className="pitch-check">✓</span><span>{index + 1}. {problem.name}</span></span><svg className="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div className="problem-content"><hr className="discovery-divider"/>
