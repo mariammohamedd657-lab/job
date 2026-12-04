@@ -45,3 +45,9 @@
 .pr-card button:hover:not(:disabled){background:#414040;}
 .pr-card button:focus-visible,.pr-card input:focus-visible,.pr-card select:focus-visible{outline:2px solid #81B799;outline-offset:2px;}
 @media(max-width:520px){.pr-page{padding:12px 8px 24px;}.pr-card{padding:17px;}.pr-footer button{padding:5px 8px;}}
+
+/* Refined method comparison and source details, scoped to Presentation. */
+.pr-comparison{display:flex;flex-direction:column;gap:8px;}
+.pr-comparison .pr-green{font-weight:700;}
+.pr-source-link{align-self:flex-start;color:#A5A6FF;font-size:13px;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;}
+.pr-source-link:focus-visible{outline:2px solid #81B799;outline-offset:2px;}
