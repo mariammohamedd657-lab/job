@@ -18,7 +18,7 @@ const alt=(id:string,fields:ContentField[],reference:string,condition?:string)=>
 const mapping:Record<number,[number[],number[]]>={};
 for(let n=1;n<=28;n++)if(n!==27)mapping[n]=[[7,8],[1,2,3,4,9]];
 for(const n of [15])mapping[n]=[[4,7,8],[1,2,3,9]];
-Object.assign(mapping,{29:[[7,8],[1,2]],30:[[5,7,8],[1,2,6,10]],25:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
+Object.assign(mapping,{23:[[5,6],[]],29:[[7,8],[1,2]],30:[[5,7,8],[1,2,6,10]],25:[[],[1,2,3,4,7,8,9]],28:[[3,5,6,9,10],[1,2,4,7,8]]});
 for(const n of [28])if(supportsDeliveryCost("problem-"+n))mapping[n][1].push(11);
 export const financialApplicability=mapping;
 export const scopeRestrictions=[
