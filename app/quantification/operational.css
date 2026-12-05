@@ -20,3 +20,16 @@
 .op-result-row>span:last-child:not(:first-child){font-size:13px;color:#aaa;}
 .op-pending,.op-empty{color:#aaa;font-size:13px;margin:0 0 12px;}
 .op-impact-content .q-controls button:disabled{opacity:.45;cursor:default;}
+
+/* Operational primary quantities are edited once, in their retained yellow box. */
+.op-direct-card{min-width:0;}
+.op-result-wrap-plain{border-top:0;padding-top:0;}
+.op-editable-result .op-result-row>span:first-child{min-width:0;}
+.op-editable-result .op-result-row>span:last-child{flex-shrink:0;}
+.op-editable-result .op-result-input{font:inherit;font-weight:500;font-variant-numeric:tabular-nums;min-width:0;width:100px;max-width:35%;padding:2px 4px;color:var(--q-operational);border:1px solid transparent;background:transparent;text-align:right;appearance:textfield;-moz-appearance:textfield;}
+.op-editable-result .op-result-input::-webkit-inner-spin-button,.op-editable-result .op-result-input::-webkit-outer-spin-button{appearance:none;margin:0;}
+.op-editable-result .op-result-input::placeholder{color:var(--q-operational);opacity:.85;}
+.op-editable-result .op-result-input:focus{border-color:#555;border-radius:5px;outline:none;}
+.op-editable-result .op-result-input.q-invalid{border-color:#F2ADAD;color:#F2ADAD;}
+.op-editable-result .op-result-input.q-calculated{color:var(--q-green);}
+.op-editable-result .q-formula{color:var(--q-green);}
