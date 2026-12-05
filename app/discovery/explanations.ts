@@ -83,6 +83,12 @@ export const allBenefitExplanations: Record<string, Record<string, string>> = {
 };
 
 export const personalizedExplanations: Record<string, Record<string, Record<string, string>>> = {
+  "problem-23": {
+    "payments": {
+      "positive-financial-faster-cash-collection": "The agent follows up on unpaid invoices at agreed intervals. Buyers who are able to pay may do so sooner, reducing the time the business waits for outstanding cash.",
+      "positive-financial-less-money-lost-from-unpaid-invoices": "Regular follow-up and approved payment arrangements may help recover cash that would otherwise remain unpaid. Recovery depends on the buyer’s willingness and ability to pay."
+    }
+  },
   "problem-1": {
     "inbound": {
       "positive-operational-fewer-lost-leads": "Leads who previously received no answer can now speak to the business when they call. Instead of hanging up, losing interest or contacting competitors, they can ask questions and continue toward purchase.",
