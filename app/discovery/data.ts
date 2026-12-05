@@ -67,7 +67,7 @@ export const problems: Problem[] = [
   {
     id: "problem-29",
     name: "Unhandled objections",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [relationship("problem-29", "inbound", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured."), relationship("problem-29", "speed", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured."), relationship("problem-29", "revival", "conditional", "Applies to objections in the selected conversation type; approved objection responses must be configured.")],
     links: [],
