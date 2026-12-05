@@ -6,7 +6,7 @@ import type {PopulationLink} from "./information-links";
 import {fieldReference} from "./quantity-identity";
 export function logicalRestrictions(config:Config,base:AdditionalEquations,activeIds:readonly string[]):AdditionalEquations{
  const panels=operationalPanels(config,activeIds),outcomes=financialContent(config);
- const supplemental:ContentField[]=[...panels.flatMap(p=>routeFields(operationalAlternatives(config,p.id))),...Object.keys(config.fields).flatMap(section=>routeFields(baseSupplementalRoutes(config,section))),...(config.id==="problem-28"?[shortfallField]:[])];
+ const supplemental:ContentField[]=[...panels.flatMap(p=>routeFields(operationalAlternatives(config,p.id))),...Object.keys(config.fields).flatMap(section=>routeFields(baseSupplementalRoutes(config,section))),...(config.id==="problem-28"&&config.actualKey?[shortfallField]:[])];
  const fields=[...new Map([...base.fields,...supplemental].map(f=>[f.key,f])).values()].filter(f=>!Object.values(config.fields).flat().some(b=>b.key===f.key));
  const keys=new Set([...fields.map(f=>f.key),...Object.values(config.fields).flat().map(f=>f.key)]);
  const links:PopulationLink[]=[...(base.populationLinks??[])],groups=[...(base.sumLimits??[])];
@@ -121,7 +121,7 @@ export function logicalRestrictions(config:Config,base:AdditionalEquations,activ
   }
  }
  const positiveParts=[...(base.positiveParts??[])];
- if(config.id==="problem-28"){
+ if(config.id==="problem-28"&&config.actualKey){
   const output=shortfallField.key,signed="difference";
   add({keys:[output,signed],label:"Staff hour shortfall = max(0, required staff hours − available staff hours)",
    derive:(v,k)=>k===output?Math.max(0,v[signed]):v[output]>0?v[output]:undefined,
