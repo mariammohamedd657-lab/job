@@ -210,7 +210,7 @@ export const problems: Problem[] = [
   {
     id: "problem-18",
     name: "Slow or unanswered questions",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-18", "support", "conditional", "Customer Support handles routine customer questions."),
@@ -221,7 +221,7 @@ export const problems: Problem[] = [
   {
     id: "problem-21",
     name: "Slow or unhandled requests",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customers-served"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-21", "support", "conditional", "Applies to supported customer requests."),
@@ -241,7 +241,7 @@ export const problems: Problem[] = [
   {
     id: "problem-25",
     name: "Missing call recordings / transcripts / quality scores",
-    operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [],
     solutions: [
       relationship("problem-25", "dashboard", "direct", "Provides access to call activity, recordings, transcripts and outcomes."),
@@ -251,7 +251,7 @@ export const problems: Problem[] = [
   {
     id: "problem-26",
     name: "Inaccurate contact details / deal stages / call outcomes / next steps in CRM",
-    operationalImpacts: [negativeOperationalImpacts["missing-business-information"], negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
       relationship("problem-26", "crm", "direct", "Records collected information and call outcomes through configured CRM connections."),
