@@ -38,6 +38,8 @@ const dashboardWork: Record<Stage, [string[], string]> = {
 };
 export const salesStageImpactRelationships: SalesStageImpactRelationship[] = [
   relationship(4, "inbound", "L", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes or flags calls from prospective buyers that require employees. If employees respond in time, leads who would otherwise abandon the opportunity may remain in the sales process."),
+  relationship(4, "inbound", "Q", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes calls that need qualification to the appropriate employees. If they respond and complete qualification, qualified opportunities that would otherwise be lost may be retained."),
+  relationship(4, "inbound", "B", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes calls from qualified leads who need help booking an appointment. If the appropriate employees respond and complete the booking, otherwise lost bookings may be recovered."),
   relationship(4, "inbound", "C", ["routes-calls-to-staff", "flags-requests-requiring-staff"], "Routes or flags urgent sales-related calls for employees. If employees respond in time and resolve the customer's issue, an otherwise lost purchase may be completed."),
   relationship(18, "inbound", "C", ["answers-questions", "routes-calls-to-staff"], "Answers supported questions during incoming calls and routes requests needing employees. If slow answers were preventing a purchase, a timely answer may help the sale proceed."),
   relationship(18, "support", "C", ["answers-questions", "handles-customer-requests"], "Answers supported questions and handles supported requests promptly. If the unanswered question was preventing a purchase, resolving it may help the sale proceed."),
