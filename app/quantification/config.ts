@@ -42,7 +42,7 @@ export const calculationConfigs: Config[] = problemCategories.flatMap(category =
   if(id==="problem-28"){
     const fields:Record<Section,Field[]>={Quantity:[],Time:[field("months","Duration of the problem","months",true),field("workHours","Total employee working hours","hrs",true),field("wasteHours","Wasted employee time","hrs"),field("nonWasteHours","Non-wasted employee time","hrs"),field("wasteAverage","Average time wasted per occurrence","min")],Frequency:[field("wasteOccurrences","Occurrences of wasted employee time","Occurrences"),field("days","Measurement period","Days"),field("wasteDaily","Average occurrences of wasted employee time","/day")],Comparison:[field("wastePct","Percentage of employee time wasted","%"),field("nonWastePct","Percentage of employee time not wasted","%")],Money:[]};
     for(const section of sectionOrder)fields[section]=fields[section].map(f=>normalizeField(id,f));
-    return {id,name:problem.name,category:category.title,fields,example:{months:String(30*12/365),workHours:"400",wasteHours:"120",wasteDaily:"8"},reference:"prior-discussion"};
+    return {id,name:problem.name,category:category.title,fields,example:{months:String(30*12/365),workHours:"400",wasteHours:"120",wasteDaily:"8"},reference:"prior-discussion" as const};
   }
   const s=specs[id]; if(!s)throw new Error("Missing quantification config: "+id);
   const unit=s.unit??"Units";
