@@ -61,6 +61,14 @@ export const numericalTypes = {
 export type NumericalType = keyof typeof numericalTypes;
 export type QuantityDefinition={id:string;name:string;definition:string;unit:string;types:readonly NumericalType[];scopeRequirements:readonly string[];evidence:string;populationCondition?:string};
 export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
+  "employee_working_hours": {"id":"employee_working_hours","name":"Total employee working hours","definition":"Total employee working hours in the selected population and measurement period.","unit":"Hours","types":["HOURS"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_wasted_hours": {"id":"employee_wasted_hours","name":"Wasted employee time","definition":"Employee time actually wasted in the selected activities and measurement period.","unit":"Hours","types":["HOURS"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_nonwasted_hours": {"id":"employee_nonwasted_hours","name":"Non-wasted employee time","definition":"Remaining working time not classified as wasted in the same period.","unit":"Hours","types":["HOURS"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_waste_occurrences": {"id":"employee_waste_occurrences","name":"Occurrences of wasted employee time","definition":"Distinct occurrences of wasted employee time in the observation period.","unit":"Occurrences","types":["COUNT"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_waste_daily": {"id":"employee_waste_daily","name":"Average occurrences of wasted employee time","definition":"Average distinct occurrences per measured day.","unit":"Occurrences/day","types":["RATE"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_waste_average": {"id":"employee_waste_average","name":"Average time wasted per occurrence","definition":"Wasted employee minutes divided by distinct waste occurrences.","unit":"Minutes","types":["MINUTES"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_waste_pct": {"id":"employee_waste_pct","name":"Percentage of employee time wasted","definition":"Wasted hours as a percentage of total working hours.","unit":"%","types":["PCT"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
+  "employee_nonwaste_pct": {"id":"employee_nonwaste_pct","name":"Percentage of employee time not wasted","definition":"Non-wasted hours as a percentage of total working hours.","unit":"%","types":["PCT"],"scopeRequirements":["businessId","populationId","populationDefinition","countingUnit","measurementPeriod","reportingCutoff","measurementBasis","scenario","attribution","evidenceClassification"],"evidence":"evidence-dependent"},
   "objection_conversations.total": {
     "id": "objection_conversations.total",
     "name": "Conversations involving objections",
@@ -1099,8 +1107,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "warm_lead_contacts.total": {
     "id": "warm_lead_contacts.total",
-    "name": "Warm leads requiring contact",
-    "definition": "Entire defined population: Warm leads requiring contact.",
+    "name": "New leads requiring follow-up",
+    "definition": "Entire defined population: New leads requiring follow-up.",
     "unit": "Leads",
     "types": [
       "COUNT"
@@ -1122,8 +1130,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "warm_lead_contacts.affected": {
     "id": "warm_lead_contacts.affected",
-    "name": "Warm leads not contacted",
-    "definition": "Affected members of the defined warm lead contacts population: Warm leads not contacted.",
+    "name": "New leads not followed up with",
+    "definition": "Affected members of the defined new lead follow-up population: New leads not followed up with.",
     "unit": "Leads",
     "types": [
       "COUNT"
@@ -1145,8 +1153,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "warm_lead_contacts.unaffected": {
     "id": "warm_lead_contacts.unaffected",
-    "name": "Warm leads contacted",
-    "definition": "Unaffected members of the same population: Warm leads contacted.",
+    "name": "New leads followed up with",
+    "definition": "Unaffected members of the same population: New leads followed up with.",
     "unit": "Leads",
     "types": [
       "COUNT"
@@ -1168,8 +1176,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "warm_lead_contacts.affected_rate": {
     "id": "warm_lead_contacts.affected_rate",
-    "name": "Uncontacted warm lead rate",
-    "definition": "Percentage of the compatible total population represented by Warm leads not contacted.",
+    "name": "No follow-up rate",
+    "definition": "Percentage of the compatible total population represented by New leads not followed up with.",
     "unit": "%",
     "types": [
       "PCT"
@@ -1191,8 +1199,8 @@ export const quantityDefinitions:Readonly<Record<string,QuantityDefinition>> = {
   },
   "warm_lead_contacts.unaffected_rate": {
     "id": "warm_lead_contacts.unaffected_rate",
-    "name": "Contacted warm lead rate",
-    "definition": "Percentage of the compatible total population represented by Warm leads contacted.",
+    "name": "Follow-up rate",
+    "definition": "Percentage of the compatible total population represented by New leads followed up with.",
     "unit": "%",
     "types": [
       "PCT"
@@ -8457,11 +8465,11 @@ export const problemQuantityDefinitions = [
     "problemId": "problem-8",
     "prefix": "warm_lead_contacts",
     "labels": [
-      "Warm leads requiring contact",
-      "Warm leads not contacted",
-      "Warm leads contacted",
-      "Uncontacted warm lead rate",
-      "Contacted warm lead rate"
+      "New leads requiring follow-up",
+      "New leads not followed up with",
+      "New leads followed up with",
+      "No follow-up rate",
+      "Follow-up rate"
     ],
     "unit": "Leads"
   },
