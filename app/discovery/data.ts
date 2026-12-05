@@ -690,7 +690,12 @@ export const problemCategories = [
   {
     "title": "Employees",
     "problemIds": [
-      "problem-28",
+      "problem-28"
+    ]
+  },
+  {
+    "title": "Payments",
+    "problemIds": [
       "problem-23"
     ]
   },
