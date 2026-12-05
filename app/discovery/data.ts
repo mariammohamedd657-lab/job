@@ -260,7 +260,7 @@ export const problems: Problem[] = [
   },
   {
     id: "problem-28",
-    name: "Employees overloaded / inefficient",
+    name: "Employees overloaded / insufficient time for other work",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["more-unpaid-invoices"]],
     financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
@@ -273,6 +273,14 @@ export const problems: Problem[] = [
       relationship("problem-28", "reviews", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Requesting customer reviews."),
       relationship("problem-28", "crm", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Manually entering lead information."),
     ],
+    links: [],
+  },
+  {
+    id: "problem-23",
+    name: "Irregular invoice follow-up",
+    operationalImpacts: [],
+    financialImpacts: [negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"]],
+    solutions: [relationship("problem-23", "payments", "direct", "Follows up on unpaid invoices at agreed intervals using the configured payment collection process.")],
     links: [],
   },
 ];
@@ -682,7 +690,8 @@ export const problemCategories = [
   {
     "title": "Employees",
     "problemIds": [
-      "problem-28"
+      "problem-28",
+      "problem-23"
     ]
   },
   {
