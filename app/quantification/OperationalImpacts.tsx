@@ -18,12 +18,12 @@ export default function OperationalImpacts({problemId,panels,raw,result,show,set
  const [collapsed,setCollapsed]=useState<Record<string,boolean>>({});
  const [shortfallOpen,setShortfallOpen]=useState(true);
  const config=calculationConfigs.find(c=>c.id===problemId)!;
- if(!panels.length&&problemId!=="problem-28")return <div className="op-empty">No confirmed operational impacts.</div>;
+ if(!panels.length&&!(problemId==="problem-28"&&config.actualKey))return <div className="op-empty">No confirmed operational impacts.</div>;
  const resolved=(key:string)=>resolveQuantity(key,raw,result);
  const example=Object.assign({},...panels.map(p=>p.example??{})) as Figures;
  const reset=()=>{const next={...raw};for(const panel of panels)for(const field of [...panel.fields,...routeFields(operationalAlternatives(config,panel.id))])if(!("shared" in field)||!field.shared||panel.fields.some(f=>f.key===field.key))delete next[field.key];if(problemId==="problem-28")delete next[shortfallField.key];setRaw(next);};
  return <div className="op-impact-content">
-  {problemId==="problem-28"&&<label className="step2-op-option"><input type="checkbox" className="step2-check" checked={shortfall} onChange={e=>setShortfall(e.target.checked)}/>Staff hour shortfall</label>}
+  {problemId==="problem-28"&&config.actualKey&&<label className="step2-op-option"><input type="checkbox" className="step2-check" checked={shortfall} onChange={e=>setShortfall(e.target.checked)}/>Staff hour shortfall</label>}
   <div className="op-impact-panels">{panels.map(panel=>{
     const id=problemId+":"+panel.id,open=!collapsed[id],primary=panel.fields.find(f=>f.primary)!;
     const summary=resolved(panel.primaryKey);
@@ -46,7 +46,7 @@ export default function OperationalImpacts({problemId,panels,raw,result,show,set
       </div>
     </section>;
   })}</div>
-  {problemId==="problem-28"&&shortfall&&<section className="op-impact-card step2-shortfall" data-step2-impact="shortfall"><button type="button" className="op-impact-toggle" aria-expanded={shortfallOpen} onClick={()=>setShortfallOpen(!shortfallOpen)}><span className="op-result-tick"><Icon kind="check"/></span>Staff hour shortfall<span className={"q-arrow "+(shortfallOpen?"q-open":"")}><Icon kind="chevron"/></span></button>{shortfallOpen&&<div className="op-impact-body"><div className="step2-fields">{shortfallRoute.fields.map(field=><ContentRow key={field.key} field={field} primary={field.key===shortfallField.key} {...{raw,result,show,update}}/>)}</div>{show&&<div className="q-formula">{shortfallRoute.reference}<div>{shortfallRoute.condition}</div></div>}<ContentResult field={shortfallField} name="Staff hour shortfall" kind="operational" {...{raw,result}}/></div>}</section>}
+  {problemId==="problem-28"&&config.actualKey&&shortfall&&<section className="op-impact-card step2-shortfall" data-step2-impact="shortfall"><button type="button" className="op-impact-toggle" aria-expanded={shortfallOpen} onClick={()=>setShortfallOpen(!shortfallOpen)}><span className="op-result-tick"><Icon kind="check"/></span>Staff hour shortfall<span className={"q-arrow "+(shortfallOpen?"q-open":"")}><Icon kind="chevron"/></span></button>{shortfallOpen&&<div className="op-impact-body"><div className="step2-fields">{shortfallRoute.fields.map(field=><ContentRow key={field.key} field={field} primary={field.key===shortfallField.key} {...{raw,result,show,update}}/>)}</div>{show&&<div className="q-formula">{shortfallRoute.reference}<div>{shortfallRoute.condition}</div></div>}<ContentResult field={shortfallField} name="Staff hour shortfall" kind="operational" {...{raw,result}}/></div>}</section>}
   {result.errors.length>0&&<div className="q-errors" role="alert">{result.errors.map(e=><div key={e}>{e}</div>)}</div>}
   <div className="q-controls"><label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>Show calculations</label><div><button type="button" onClick={reset}>Reset</button><button type="button" disabled={!Object.keys(example).length} onClick={()=>setRaw({...raw,...example})}>Load example</button></div></div>
  </div>;
