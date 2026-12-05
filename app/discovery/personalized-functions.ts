@@ -9,6 +9,8 @@ export type PersonalizedFunctionRelationship = {
 };
 
 export const personalizedFunctionRelationships: PersonalizedFunctionRelationship[] = [
+  {"problemId":"problem-23","solutionId":"payments","outcomeId":"positive-financial-faster-cash-collection","functionIds":["function-follows-up-on-unpaid-invoices"]},
+  {"problemId":"problem-23","solutionId":"payments","outcomeId":"positive-financial-less-money-lost-from-unpaid-invoices","functionIds":["function-follows-up-on-unpaid-invoices","function-supports-payment-plans"]},
   {"problemId":"problem-1","solutionId":"inbound","outcomeId":"positive-operational-fewer-lost-leads","functionIds":["function-answers-incoming-calls"]},
   {"problemId":"problem-1","solutionId":"inbound","outcomeId":"positive-financial-increased-revenue-potential","functionIds":["function-answers-incoming-calls"]},
   {"problemId":"problem-1","solutionId":"inbound","outcomeId":"positive-financial-less-wasted-marketing-spend","functionIds":["function-answers-incoming-calls"]},
