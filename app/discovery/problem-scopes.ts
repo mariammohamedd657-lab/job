@@ -1,6 +1,5 @@
 import type {Problem} from "./data";
 type Activity={label:string;agent:string|readonly string[];operational:readonly string[];financial:readonly string[]};
-const sales=["lost-leads","fewer-closes"] as const;
 const revenue=["lost-potential-revenue"] as const;
 const objectionAgents=["inbound","speed","revival"] as const;
 const objections:readonly Activity[]=[
@@ -12,14 +11,15 @@ const objections:readonly Activity[]=[
  {label:"During closing conversations",agent:objectionAgents,operational:["fewer-closes"],financial:revenue},
 ];
 const supportsAgent=(activity:Activity,agentId:string)=>typeof activity.agent==="string"?activity.agent===agentId:activity.agent.includes(agentId);
+const languageSales=["lost-leads","lost-qualified-leads","fewer-appointments-booked","fewer-closes"] as const;
 const languages:readonly Activity[]=[
- {label:"Incoming calls",agent:"inbound",operational:sales,financial:revenue},
- {label:"New lead conversations",agent:"speed",operational:sales,financial:revenue},
- {label:"Previous lead conversations",agent:"revival",operational:sales,financial:revenue},
+ {label:"Incoming calls",agent:"inbound",operational:languageSales,financial:revenue},
+ {label:"New lead conversations",agent:"speed",operational:languageSales,financial:revenue},
+ {label:"Previous lead conversations",agent:"revival",operational:["fewer-old-leads-reactivated",...languageSales],financial:revenue},
  {label:"Appointment management",agent:"guardian",operational:["fewer-appointments-attended"],financial:revenue},
- {label:"Customer support",agent:"support",operational:["fewer-customers-served","fewer-closes"],financial:revenue},
- {label:"Payment collection",agent:"payments",operational:["more-unpaid-invoices"],financial:["delayed-cash-collection","money-lost-from-unpaid-invoices"]},
- {label:"Review requests",agent:"reviews",operational:["fewer-customer-reviews"],financial:revenue},
+ {label:"Customer support",agent:"support",operational:["lost-existing-customers","fewer-closes"],financial:revenue},
+ {label:"Payment collection",agent:"payments",operational:[],financial:["delayed-cash-collection","money-lost-from-unpaid-invoices"]},
+ {label:"Review requests",agent:"reviews",operational:[],financial:revenue},
 ];
 export const activityScopes:Readonly<Record<string,readonly Activity[]>>={"problem-29":objections,"problem-30":languages};
 export type ActivitySelections=Record<string,string[]>;
