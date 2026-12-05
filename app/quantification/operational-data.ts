@@ -11,7 +11,7 @@ type Method="invoice-follow-ups"|"payment-reminders"|"calls"|"leads"|"qualified"
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
 export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-29":{"lost-leads":"direct-leads","fewer-closes":"direct-sales-closes"},
- "problem-30":{"lost-leads":"direct-leads","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","fewer-customers-served":"unserved","more-unpaid-invoices":"direct-invoices","fewer-customer-reviews":"direct-reviews"},
+ "problem-30":{"lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","more-unpaid-invoices":"direct-invoices"},
  "problem-1":{"lost-leads":"calls"},
  "problem-2":{"lost-leads":"calls"},
  "problem-3":{"fewer-appointments-booked":"booking"},
