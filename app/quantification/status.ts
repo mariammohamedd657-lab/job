@@ -11,8 +11,8 @@ export function quantificationStatus(config: Config, figures: Figures, confirmed
   if (result.errors.length || result.blocked.size) return "incomplete";
   const has = (key: string) => Number.isFinite(result.values[key]) && !result.blocked.has(key);
   const positive = (key: string) => has(key) && result.values[key] > 0;
-  // Overload is directly measured by required versus available employee hours.
-  if (config.id === "problem-28") return has("hours") && has("target") ? "complete" : "incomplete";
+  // Measure current wasted time against total working time or an observation duration.
+  if (config.id === "problem-28") return has("wasteHours") && (has("workHours") || positive("days")) ? "complete" : "incomplete";
   // A count is meaningful with a known population or observation period.
   const quantity = has("affected") && (has("total") || positive("days"));
   // Duration in months, comparison targets, and redundant percentages are optional.
