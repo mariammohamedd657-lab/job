@@ -12,7 +12,7 @@ export type PopulationLink={
 };
 export function operationalPopulationLinks(problemId:string,method:string,primary:string):PopulationLink[]{
  const subset=(member:string):PopulationLink=>({population:"affected",member,kind:"subset",label:member+" is a subset of the affected population"});
- const attributable=(member:string):PopulationLink=>({population:"affected",member,kind:"attributed",label:member+" is attributable to the affected population"});
+ const attributable=(member:string):PopulationLink=>({population:problemId==="problem-28"?"wasteHours":"affected",member,kind:"attributed",label:member+" is attributable to the affected population"});
  const links:PopulationLink[]=[];
  // Missed/unanswered call panels use the supplied one-lead-per-call model.
  // The lead count remains a subset, not an identity.
