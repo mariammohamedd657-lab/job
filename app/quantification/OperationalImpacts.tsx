@@ -4,7 +4,7 @@ import type {OperationalPanel} from "./operational-data";
 import {calculationConfigs} from "./config";
 import {ContentRoutes,ContentResult,ContentRow} from "./FinancialImpacts";
 import {operationalAlternatives,shortfallField,shortfallRoute,routeFields} from "./step2-content";
-import {format,type Figures,type Result} from "./solver";
+import {type Figures,type Result} from "./solver";
 import NumericalInput, {resolveQuantity} from "./NumericalInput";
 import { QuantityLimits } from "./QuantityLimits";
 import "./operational.css";
@@ -27,22 +27,25 @@ export default function OperationalImpacts({problemId,panels,raw,result,show,set
   <div className="op-impact-panels">{panels.map(panel=>{
     const id=problemId+":"+panel.id,open=!collapsed[id],primary=panel.fields.find(f=>f.primary)!;
     const summary=resolved(panel.primaryKey);
+    const supporting=panel.fields.filter(field=>field.key!==panel.primaryKey);
+    const alternatives=operationalAlternatives(config,panel.id);
+    const hasDetails=supporting.length>0||alternatives.length>0||!panel.verified;
+    const resultBox=<div className="op-result op-editable-result"><label className="op-result-row"><span>{primary.label}</span><NumericalInput step="any" min={0} max={primary.unit==="%"?100:undefined} aria-label={primary.label} data-quantity={panel.primaryKey} value={summary.value} placeholder="—" className={"op-result-input"+(result.blocked.has(panel.primaryKey)?" q-invalid":summary.computed?" q-calculated":"")} onValueChange={value=>update(panel.primaryKey,value)}/><span>{primary.unit}</span></label><QuantityLimits quantity={panel.primaryKey} unit={primary.unit} result={result} value={summary.value} show={show}/>{show&&summary.computed&&<div className="q-formula">{result.calculated[panel.primaryKey]}</div>}</div>;
+    if(!hasDetails)return <section className="op-direct-card" key={id} data-impact={panel.id}>{resultBox}</section>;
     return <section className="op-impact-card" key={id} data-impact={panel.id}>
       <button type="button" className="op-impact-toggle" aria-expanded={open} onClick={()=>setCollapsed(old=>({...old,[id]:open}))}><span className="op-result-tick"><Icon kind="check"/></span><span>{panel.name}</span><span className={"q-arrow "+(open?"q-open":"")}><Icon kind="chevron"/></span></button>
       <div className="op-impact-body" hidden={!open}>
-        <div className="op-impact-fields">{panel.fields.map(field=>{
+        {supporting.length>0&&<div className="op-impact-fields">{supporting.map(field=>{
           const v=resolved(field.key);
           return <div className="q-field" key={field.key}>
             <label className={field.primary?"op-primary":field.shared?"q-general":""}><span>{field.shared&&<span className="op-linked-icon"><Icon kind="link"/></span>}{field.label}</span><NumericalInput step="any" min={/^(op:missed-payment-reminders|op:inconsistent-invoice-follow-ups):difference$/.test(field.key)?undefined:0} max={field.unit==="%"&&!/^(op:missed-payment-reminders|op:inconsistent-invoice-follow-ups):target-rate$/.test(field.key)?100:undefined} aria-label={field.label} data-quantity={field.key} value={v.value} placeholder="—" className={result.blocked.has(field.key)?"q-invalid":""} onValueChange={value=>update(field.key,value)}/><span className="q-unit">{field.unit}</span></label>
             <QuantityLimits quantity={field.key} unit={field.unit} result={result} value={v.value} show={show}/>
             {show&&v.computed&&<div className="q-formula">{result.calculated[field.key]}</div>}
           </div>;
-        })}</div>
+        })}</div>}
         {!panel.verified&&<p className="op-pending">Supporting quantities and calculations pending approved configuration.</p>}
-        <div className="op-result-wrap"><div className="op-result">
-          <div className="op-result-row"><span>{primary.label}</span><strong>{summary.valid?format(result.values[panel.primaryKey]):"—"}</strong><span>{primary.unit}</span></div>
-        </div></div>
-        <ContentRoutes routes={operationalAlternatives(config,panel.id)} exclude={panel.fields.map(f=>f.key)} {...{raw,result,show,update}}/>
+        <div className={supporting.length?"op-result-wrap":"op-result-wrap op-result-wrap-plain"}>{resultBox}</div>
+        <ContentRoutes routes={alternatives} exclude={panel.fields.map(f=>f.key)} {...{raw,result,show,update}}/>
       </div>
     </section>;
   })}</div>
