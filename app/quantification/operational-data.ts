@@ -11,11 +11,11 @@ type Method="invoice-follow-ups"|"payment-reminders"|"calls"|"leads"|"qualified"
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
 export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-29":{"lost-leads":"direct-leads","fewer-old-leads-reactivated":"direct-reactivation","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
- "problem-30":{"lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","more-unpaid-invoices":"direct-invoices"},
+ "problem-30":{"lost-leads":"direct-leads","fewer-old-leads-reactivated":"direct-reactivation","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","lost-existing-customers":"existing-buyers"},
  "problem-1":{"lost-leads":"calls"},
  "problem-2":{"lost-leads":"calls"},
  "problem-3":{"fewer-appointments-booked":"booking"},
- "problem-4":{"lost-leads":"direct-leads","fewer-closes":"direct-sales-closes"},
+ "problem-4":{"lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-closes":"direct-sales-closes"},
  "problem-5":{"lost-leads":"leads"},
  "problem-6":{"lost-leads":"leads"},
  "problem-7":{"lost-qualified-leads":"qualified"},
