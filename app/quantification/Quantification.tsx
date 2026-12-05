@@ -36,7 +36,8 @@ const problemFieldLabels:Record<string,Record<string,string>>={
  "problem-5":{total:"New leads needing a response",affected:"Late responses",unaffected:"Quick responses",affectedPct:"Late response rate",unaffectedPct:"Quick response rate",recordedUnits:"Leads you measured their response times",hours:"Total response time",averageMinutes:"Average response time"},
  "problem-6":{total:"Total new leads",affected:"New leads abandoned",unaffected:"New leads called",affectedPct:"Abandoned lead rate",unaffectedPct:"Called lead rate"},
  "problem-9":{total:"Total old leads",affected:"Old leads abandoned",unaffected:"Old leads called",affectedPct:"Abandoned old lead rate",unaffectedPct:"Called old lead rate"},
- "problem-8":{total:"Total warm leads",affected:"Warm leads not followed up with",unaffected:"Warm leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average leads not followed up with"},
+ "problem-8":{total:"Total new leads",affected:"New leads not followed up with",unaffected:"New leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average new leads not followed up with"},
+ "problem-28":{daily:"Average occurrences of wasted employee time"},
  "problem-11":{total:"Reactivated leads needing a second follow-up",affected:"Reactivated leads not followed up with",unaffected:"Reactivated leads followed up with",affectedPct:"No follow-up rate",unaffectedPct:"Follow-up rate",daily:"Average leads not followed up with"},
  "problem-7":{total:"Total new leads",affected:"Late qualifications",unaffected:"Quick qualifications",affectedPct:"Late qualification rate",unaffectedPct:"Quick qualification rate",recordedUnits:"Leads you measured their qualification times",hours:"Total qualification time",averageMinutes:"Average qualification time",daily:"Average late qualifications"},
  "problem-4":{affected:"Failed transfers",unaffected:"Successful transfers",affectedPct:"Failed transfer rate",unaffectedPct:"Successful transfer rate",daily:"Average failed transfers"},
@@ -64,10 +65,11 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  // Resolve each quantity once per problem. Every occurrence uses the same actual
  // input value, whether entered directly or calculated in another section.
  const displayedValues=Object.fromEntries([...new Set(Object.values(c.fields).flat().map(f=>f.key))].map(key=>[key,resolveQuantity(key,raw,result)]));
- const row=(f:Field)=>{const {value,computed}=displayedValues[f.key];return <div className="q-field" key={f.key}><label className={f.general?"q-general":""}><span>{f.label}</span><NumericalInput key={selected+":"+f.key} step="any" min={f.key==="difference"?undefined:0} max={f.key==="affectedPct"||f.key==="unaffectedPct"?100:undefined} aria-label={f.label} data-quantity={f.key} className={computed?"q-calculated":result.blocked.has(f.key)?"q-invalid":""} value={value} placeholder="—" onValueChange={value=>update(f.key,value)}/><span className="q-unit">{f.unit}</span></label><QuantityLimits quantity={f.key} unit={f.unit} result={result} value={value} show={show}/>{show&&computed&&<div className="q-formula">{result.calculated[f.key]}</div>}</div>};
+ const row=(f:Field)=>{const {value,computed}=displayedValues[f.key];return <div className="q-field" key={f.key}><label className={f.general?"q-general":""}><span>{f.label}</span><NumericalInput key={selected+":"+f.key} step="any" min={f.key==="difference"?undefined:0} max={["affectedPct","unaffectedPct","wastePct","nonWastePct"].includes(f.key)?100:undefined} aria-label={f.label} data-quantity={f.key} className={computed?"q-calculated":result.blocked.has(f.key)?"q-invalid":""} value={value} placeholder="—" onValueChange={value=>update(f.key,value)}/><span className="q-unit">{f.unit}</span></label><QuantityLimits quantity={f.key} unit={f.unit} result={result} value={value} show={show}/>{show&&computed&&<div className="q-formula">{result.calculated[f.key]}</div>}</div>};
  const frequencyPeriod=frequencySelections[selected]??"Per day";
  const scale=frequencyDays[frequencyPeriod];
- const frequencyField=c.fields.Frequency.find(f=>f.key==="daily");
+ const frequencyKey=selected==="problem-28"?"wasteDaily":"daily";
+ const frequencyField=c.fields.Frequency.find(f=>f.key===frequencyKey);
  const durationUnit=durationSelections[selected]??"Days";
  const durationFactor=durationScale[durationUnit];
  const durationRow=(f:Field)=>{
@@ -80,10 +82,10 @@ function Calculator({selected,setSelected,c,raw,result,statuses,setRaw,update,sh
  const affectedLabel=affectedField?displayProblemField(selected,affectedField).label:"affected quantity";
  const averageLabel=problemFieldLabels[selected]?.daily??("Average "+affectedLabel.charAt(0).toLowerCase()+affectedLabel.slice(1));
  const frequencyRow=()=>{
-  const {value,computed}=displayedValues.daily;
-  const bounds=result.bounds?.daily;
-  const scaledResult:Result=bounds?{...result,bounds:{...result.bounds,daily:{...bounds,min:bounds.min===undefined?undefined:bounds.min*scale,max:bounds.max===undefined?undefined:bounds.max*scale}}}:result;
-  return <div className="q-field" key="daily"><label style={{gridTemplateColumns:"minmax(0,1fr) minmax(65px,94px) minmax(102px,132px)"}}><span>{averageLabel}</span><NumericalInput key={selected+":daily:"+frequencyPeriod} step="any" min={0} aria-label={averageLabel} data-quantity="daily" displayScale={scale} className={computed?"q-calculated":result.blocked.has("daily")?"q-invalid":""} value={value} placeholder="—" onValueChange={v=>update("daily",v)}/><ScenarioDropdown label="Frequency period" options={frequencyPeriods} value={frequencyPeriod} onChange={v=>setFrequencySelections(old=>({...old,[selected]:v as FrequencyPeriod}))}/></label><QuantityLimits quantity="daily" unit={frequencyPeriod} result={scaledResult} value={value} show={show}/>{show&&computed&&<div className="q-formula">{result.calculated.daily}{scale!==1?" · Displayed average = daily average × "+format(scale):""}</div>}</div>;
+  const {value,computed}=displayedValues[frequencyKey];
+  const bounds=result.bounds?.[frequencyKey];
+  const scaledResult:Result=bounds?{...result,bounds:{...result.bounds,[frequencyKey]:{...bounds,min:bounds.min===undefined?undefined:bounds.min*scale,max:bounds.max===undefined?undefined:bounds.max*scale}}}:result;
+  return <div className="q-field" key={frequencyKey}><label style={{gridTemplateColumns:"minmax(0,1fr) minmax(65px,94px) minmax(102px,132px)"}}><span>{averageLabel}</span><NumericalInput key={selected+":"+frequencyKey+":"+frequencyPeriod} step="any" min={0} aria-label={averageLabel} data-quantity={frequencyKey} displayScale={scale} className={computed?"q-calculated":result.blocked.has(frequencyKey)?"q-invalid":""} value={value} placeholder="—" onValueChange={v=>update(frequencyKey,v)}/><ScenarioDropdown label="Frequency period" options={frequencyPeriods} value={frequencyPeriod} onChange={v=>setFrequencySelections(old=>({...old,[selected]:v as FrequencyPeriod}))}/></label><QuantityLimits quantity={frequencyKey} unit={frequencyPeriod} result={scaledResult} value={value} show={show}/>{show&&computed&&<div className="q-formula">{result.calculated[frequencyKey]}{scale!==1?" · Displayed average = daily average × "+format(scale):""}</div>}</div>;
  };
  const p=result.values.affectedPct,u=result.values.unaffectedPct;
  const bar=p!==undefined&&u!==undefined&&!result.blocked.has("affectedPct")&&!result.blocked.has("unaffectedPct")&&Math.abs(p+u-100)<.001;
@@ -118,7 +120,7 @@ export default function Quantification({onOutcomeSnapshot,onOutcomeProblems,busi
  const storageKey=selected;
  const raw=figures[storageKey]??{};
  const impacts=operationalPanels(c,operationalSelections[selected]??[]);
- const includeShortfall=selected==="problem-28"&&shortfall;
+ const includeShortfall=selected==="problem-28"&&!!c.actualKey&&shortfall;
  const result=solve(c,raw,calculationGraph(c,operationalSelections[selected]??[],financialSelections[selected]??[]),{includeBounds:Object.values(raw).some(value=>value.trim()!==""),correctionKey:lastEdited[storageKey]});
  const merged=selected==="problem-12";
  const confirmationConfig=calculationConfigs.find(x=>x.id==="problem-13")!;
