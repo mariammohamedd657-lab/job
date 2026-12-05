@@ -44,6 +44,7 @@ const opKeys:Record<string,Record<string,string>>={
 export function canonicalId(problemId:string,key:string):string{
  const n=Number(problemId.split("-")[1]),core=problemQuantityDefinitions.find(p=>p.problemId===problemId);
  if(!core)throw Error("Unknown problem "+problemId);
+ if(n===28){const waste:Record<string,string>={workHours:"employee_working_hours",wasteHours:"employee_wasted_hours",nonWasteHours:"employee_nonwasted_hours",wasteOccurrences:"employee_waste_occurrences",wasteDaily:"employee_waste_daily",wasteAverage:"employee_waste_average",wastePct:"employee_waste_pct",nonWastePct:"employee_nonwaste_pct"};if(waste[key])return waste[key];}
  if(coreRoles[key])return key==="total"&&(n===20||n===28)?"tasks.total":core.prefix+"."+coreRoles[key];
  const base:Record<string,string>={months:"problem_duration",days:"measurement_period",daily:"affected_daily_rate",recordedUnits:"recorded_units",hours:n===28?"required_staff_hours":[5,7,18].includes(n)?"recorded_duration":"affected_duration",averageMinutes:averages[n],target:n===28?"available_staff_hours":[5,18].includes(n)?"target_response_time":n===7?"target_qualification_time":"target_value",difference:"actual_target_difference",targetPct:"percentage_of_target",moneyTotal:n===22?"payments_without_reminders_amount":"affected_invoices_amount",moneyAverage:n===22?"average_payment_amount":"average_invoice_amount","step2:staff-shortfall":"staff_hour_shortfall","step2:payments-without-reminders":"affected_payments"};
  if(base[key])return base[key];
