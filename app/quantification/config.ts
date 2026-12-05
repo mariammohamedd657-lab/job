@@ -18,7 +18,7 @@ const specs: Record<string, Spec> = {
   "problem-5": {total:"New leads requiring a response",affected:"New leads with slow responses",unaffected:"New leads with timely responses",rate:"Slow response rate",sections:["Quantity","Time","Comparison"],time:"recorded",actual:"Average response time",actualKey:"averageMinutes",compareUnit:"min",reference:"prior-discussion"},
   "problem-6": {total:"New leads requiring calls",affected:"New leads never called",unaffected:"New leads called",rate:"Uncalled lead rate",reference:"screenshot"},
   "problem-7": {total:"Leads requiring qualification",affected:"Late lead qualifications",unaffected:"Timely lead qualifications",rate:"Late qualification rate",time:"recorded",actual:"Average qualification time",actualKey:"averageMinutes",compareUnit:"min"},
-  "problem-8": {total:"Warm leads requiring contact",affected:"Warm leads not contacted",unaffected:"Warm leads contacted",rate:"Uncontacted warm lead rate"},
+  "problem-8": {total:"New leads requiring follow-up",affected:"New leads not followed up with",unaffected:"New leads followed up with",rate:"No follow-up rate"},
   "problem-9": {total:"Old leads requiring calls",affected:"Old leads not called",unaffected:"Old leads called",rate:"Uncalled old lead rate"},
   "problem-11": {total:"Warm old leads requiring further contact",affected:"Warm old leads not contacted again",unaffected:"Warm old leads contacted again",rate:"Uncontacted warm old lead rate"},
   "problem-12": {total:"Appointments requiring reminders",affected:"Missed appointment reminders",unaffected:"Appointment reminders sent",rate:"Missed reminder rate"},
@@ -33,12 +33,17 @@ const specs: Record<string, Spec> = {
   "problem-23": {total:"Invoices requiring follow-up",affected:"Invoices not followed up regularly",unaffected:"Invoices followed up regularly",rate:"Irregular invoice follow-up rate",unit:"Invoices"},
   "problem-28": {total:"Total tasks",affected:"Tasks affected by employee overload",unaffected:"Tasks not affected by employee overload",rate:"Affected task rate",time:"staff",actual:"Required staff hours",actualKey:"hours",compareUnit:"hrs",target:"Available staff hours"},
 };
-const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Contacted warm lead rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Sent reminder rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Prompt request handling rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate","Handled objection rate","No language barrier rate"];
+const unaffectedRates=["Answered call rate","Answered call rate","Completed booking rate","Routed urgent call rate","Timely response rate","Called lead rate","Timely qualification rate","Follow-up rate","Called old lead rate","Regular follow-up rate","Contacted warm old lead rate","Sent reminder rate","Confirmed appointment rate","Attendance rate","Prompt rescheduling rate","Filled slot rate","Other question rate","Prompt answer rate","Other question rate","Non-manual task rate","Prompt request handling rate","Sent payment reminder rate","Regular invoice follow-up rate","Review request rate","Complete record rate","Completed update rate","Visible activity rate","Unaffected task rate","Handled objection rate","No language barrier rate"];
 const field=(key:string,label:string,unit:string,general=false):Field=>({key,label,unit,general});
 // One Discovery problem can retain multiple independent historical measurement scopes.
 export const discoveryProblemId=(id:string)=>id==="problem-13"?"problem-12":id;
 export const calculationConfigs: Config[] = problemCategories.flatMap(category => category.problemIds.flatMap(id=>id==="problem-12"?[id,"problem-13"]:[id]).map(id=>{
   const problem=problems.find(p=>p.id===discoveryProblemId(id))!;
+  if(id==="problem-28"){
+    const fields:Record<Section,Field[]>={Quantity:[],Time:[field("months","Duration of the problem","months",true),field("workHours","Total employee working hours","hrs",true),field("wasteHours","Wasted employee time","hrs"),field("nonWasteHours","Non-wasted employee time","hrs"),field("wasteAverage","Average time wasted per occurrence","min")],Frequency:[field("wasteOccurrences","Occurrences of wasted employee time","Occurrences"),field("days","Measurement period","Days"),field("wasteDaily","Average occurrences of wasted employee time","/day")],Comparison:[field("wastePct","Percentage of employee time wasted","%"),field("nonWastePct","Percentage of employee time not wasted","%")],Money:[]};
+    for(const section of sectionOrder)fields[section]=fields[section].map(f=>normalizeField(id,f));
+    return {id,name:problem.name,category:category.title,fields,example:{months:String(30*12/365),workHours:"400",wasteHours:"120",wasteDaily:"8"},reference:"prior-discussion"};
+  }
   const s=specs[id]; if(!s)throw new Error("Missing quantification config: "+id);
   const unit=s.unit??"Units";
   const available=new Set<Section>(s.sections??["Quantity","Time","Frequency","Comparison",...(s.money?["Money" as const]:[])]);
