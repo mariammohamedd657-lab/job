@@ -268,6 +268,7 @@ export const personalizedExplanations: Record<string, Record<string, Record<stri
   },
   "problem-25": {
     "dashboard": {
+      "positive-financial-increased-revenue-potential": "Employees can use available call records, transcripts and outcomes to identify missed sales activities and act on them. Revenue may increase only where this prevents attributable sales losses; displaying records alone does not produce revenue.",
       "positive-operational-more-complete-business-information": "Employees can listen to previous calls, read conversations and check recorded call outcomes. They can find out what callers requested, what answers they received, which appointments were booked and which requests failed. They no longer need to rely entirely on memory or incomplete records."
     }
   },
