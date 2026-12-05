@@ -179,7 +179,7 @@ export const baseScopeNotes:Record<string,string>={
  "problem-24":"Forgone reviews do not establish lost buyers.",
  "problem-25":"Do not double-count missing recordings and outcomes for the same call.",
  "problem-26":"Missing CRM updates do not automatically establish lost leads.",
- "problem-28":"A shortfall does not establish additional paid staff hours. Manual tasks are not necessarily incomplete tasks; avoidable required staff time is not automatically paid time saved. For repetitive questions, use the task count and average task time for the matching question population; not every repeated question represents avoidable time. Do not count the same work twice."
+ "problem-28":"Use the same employee population and observation period for total working hours, wasted hours and non-wasted hours. Count distinct waste occurrences without duplicating overlapping activities. Wasted time is not automatically paid time saved."
 };
 export function routeFields(routes:ContentRoute[]):ContentField[]{return routes.flatMap(r=>[...r.fields,...routeFields(r.children??[])]);}
 
