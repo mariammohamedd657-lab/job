@@ -29,8 +29,8 @@ export const operationalMethods:Record<string,Record<string,Method>>={
  "problem-21":{"fewer-customers-served":"unserved","lost-existing-customers":"existing-buyers","fewer-closes":"direct-sales-closes"},
  "problem-24":{"fewer-customer-reviews":"reviews","lost-leads":"direct-leads"},
  "problem-25":{"missing-business-information":"information","lost-leads":"direct-sales-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
- "problem-26":{"missing-business-information":"information","lost-leads":"direct-leads"},
- "problem-28":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","missed-payment-reminders":"payment-reminders","more-unpaid-invoices":"invoices","inconsistent-invoice-follow-ups":"invoice-follow-ups"}
+ "problem-26":{"missing-business-information":"information","lost-leads":"direct-leads","fewer-old-leads-reactivated":"direct-reactivation","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
+ "problem-28":{"less-staff-time-available-for-other-work":"time","fewer-tasks-completed":"tasks","fewer-customers-served":"unserved","lost-leads":"direct-leads","fewer-old-leads-reactivated":"direct-reactivation","lost-existing-customers":"existing-buyers","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","missed-payment-reminders":"payment-reminders","more-unpaid-invoices":"invoices","inconsistent-invoice-follow-ups":"invoice-follow-ups"}
 };
 
 const close=(a:number,b:number)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
