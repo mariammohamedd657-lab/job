@@ -11,7 +11,7 @@ function sum(a:string,b:string,c:string,label:string):Relation{return {keys:[a,b
 // a = b*c*factor. A zero divisor is indeterminate, never infinity.
 export function product(a:string,b:string,c:string,factor:number,label:string):Relation{return {keys:[a,b,c],label,terms:[{coefficient:1,keys:[a]},{coefficient:-factor,keys:[b,c]}],operation:(v,k)=>{const f=factor===1?"":factor===.01?" ÷ 100":factor===1/60?" ÷ 60":" × "+format(factor);const inv=factor===1?"":factor===.01?" × 100":factor===1/60?" × 60":" ÷ "+format(factor);return k===a?format(v[b])+" × "+format(v[c])+f:format(v[a])+" ÷ "+format(v[k===b?c:b])+inv;},impossible:(v,k)=>k!==a&&v[k===b?c:b]===0&&v[a]!==0,derive:(v,k)=>k===a?v[b]*v[c]*factor:k===b?div(v[a],v[c]*factor):div(v[a],v[b]*factor),valid:v=>close(v[a],v[b]*v[c]*factor)};}
 function ratio(a:string,b:string,c:string,factor:number,label:string):Relation{return product(a,b,c,factor,label);}
-const validValue=(key:string,n:number)=>Number.isFinite(n)&&(key==="difference"||n>=0)&&(!["affectedPct","unaffectedPct"].includes(key)||n<=100);
+const validValue=(key:string,n:number)=>Number.isFinite(n)&&(key==="difference"||n>=0)&&(!["affectedPct","unaffectedPct","wastePct","nonWastePct"].includes(key)||n<=100);
 export type AdditionalConstraint={keys:string[];message:string;violated:(values:Record<string,number>)=>boolean};
 export type ZeroInference={target:string;dependencies:string[];label:string};
 export type AdditionalEquations={sumLimits?:{population:string;members:string[];label:string}[];signedKeys?:string[];actualIntegerKeys?:string[];unboundedRateKeys?:string[];positiveParts?:{result:string;difference:string}[];fields:{key:string;label:string;unit:string}[];relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];integerKeys?:string[];estimatedKeys?:string[];populationLinks?:PopulationLink[];inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
@@ -20,10 +20,10 @@ export type AdditionalEquations={sumLimits?:{population:string;members:string[];
 export type PrecisionOptions={exactInputs?:ReadonlySet<string>;estimatedInputs?:ReadonlySet<string>; includeBounds?:boolean;correctionKey?:string};
 export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,precision:PrecisionOptions={}):Result{
  const labels=Object.fromEntries([...Object.values(config.fields).flat(),...(additional?.fields??[])].map(f=>[f.key,f.label]));
- const integerKeys=new Set(["total","affected","unaffected","recordedUnits",...(additional?.integerKeys??[])]);
+ const integerKeys=new Set(["total","affected","unaffected","recordedUnits","wasteOccurrences",...(additional?.integerKeys??[])]);
  const actualIntegerKeys=new Set(additional?.actualIntegerKeys??[]);
  const inherentEstimates=new Set(additional?.estimatedKeys??[]);
- const estimateInputs=new Set([...Object.values(config.fields).flat(),...(additional?.fields??[])].filter(f=>f.unit==="%"||f.key==="averageMinutes"||f.key==="daily"||f.key==="moneyAverage").map(f=>f.key));
+ const estimateInputs=new Set([...Object.values(config.fields).flat(),...(additional?.fields??[])].filter(f=>f.unit==="%"||f.key==="averageMinutes"||f.key==="daily"||f.key==="wasteDaily"||f.key==="wasteAverage"||f.key==="moneyAverage").map(f=>f.key));
  const inputEstimated=(key:string)=>!actualIntegerKeys.has(key)&&!precision.exactInputs?.has(key)&&(precision.estimatedInputs?.has(key)||estimateInputs.has(key)||inherentEstimates.has(key));
  // Only correct machine-precision residue of an exact integral calculation.
  // Never round an estimated count to an integer.
@@ -31,7 +31,10 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  const isValid=(key:string,n:number,computed=false,estimate=false)=>(additional?.signedKeys?.includes(key)?Number.isFinite(n):validValue(key,n))&&(!additional?.fields.some(f=>f.key===key&&f.unit==="%")||additional?.unboundedRateKeys?.includes(key)||n<=100)&&(!integerKeys.has(key)||(estimate?Math.abs(n)<=Number.MAX_SAFE_INTEGER:computed?nearInteger(n):Number.isSafeInteger(n)));
  const numericValue=(key:string,n:number,estimate:boolean)=>integerKeys.has(key)&&!estimate?Math.round(n):n===0?0:n;
 
+ const wasteTime=config.id==="problem-28"&&config.fields.Time.some(f=>f.key==="wasteHours");
+ const wasteRates=["wastePct","nonWastePct"];
  const relations:Relation[]=[];
+ if(wasteTime)relations.push(sum("workHours","wasteHours","nonWasteHours","Total employee working hours = wasted time + non-wasted time"),product("wasteHours","workHours","wastePct",.01,"Wasted employee time = working hours × percentage wasted ÷ 100"),product("nonWasteHours","workHours","nonWastePct",.01,"Non-wasted employee time = working hours × percentage not wasted ÷ 100"),{keys:wasteRates,label:"Wasted and non-wasted percentages total 100",terms:[{coefficient:1,keys:["wastePct"]},{coefficient:1,keys:["nonWastePct"]},{coefficient:-100,keys:[]}],derive:(v,k)=>100-v[k==="wastePct"?"nonWastePct":"wastePct"],valid:v=>close(v.wastePct+v.nonWastePct,100)},product("wasteHours","wasteOccurrences","wasteAverage",1/60,"Wasted employee hours = waste occurrences × average minutes wasted ÷ 60"));
  if(config.fields.Quantity.length)relations.push(sum("total","affected","unaffected","Total = affected + unaffected"),ratio("affected","total","affectedPct",.01,"Affected = total × affected % ÷ 100"),ratio("unaffected","total","unaffectedPct",.01,"Unaffected = total × unaffected % ÷ 100"),{keys:["affectedPct","unaffectedPct"],label:"Affected % + unaffected % = 100",terms:[{coefficient:1,keys:["affectedPct"]},{coefficient:1,keys:["unaffectedPct"]},{coefficient:-100,keys:[]}],operation:(v,k)=>"100 − "+format(v[k==="affectedPct"?"unaffectedPct":"affectedPct"]),derive:(v,k)=>100-v[k==="affectedPct"?"unaffectedPct":"affectedPct"],valid:v=>close(v.affectedPct+v.unaffectedPct,100)});
  if(config.timePopulation)relations.push(product("hours",config.timePopulation,"averageMinutes",1/60,"Hours = quantity × average minutes ÷ 60"));
  if(config.fields.Frequency.length){
@@ -39,7 +42,7 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
   // Days remain a derived compatibility quantity, never a separate visible input.
   const daysPerMonth=365/12;
   relations.push({keys:["days","months"],label:"Duration in days = duration in months × 365 ÷ 12",terms:[{coefficient:1,keys:["days"]},{coefficient:-daysPerMonth,keys:["months"]}],derive:(v,k)=>k==="days"?v.months*daysPerMonth:v.days/daysPerMonth,operation:(v,k)=>k==="days"?format(v.months)+" × 365 ÷ 12":format(v.days)+" × 12 ÷ 365",valid:v=>close(v.days,v.months*daysPerMonth)});
-  relations.push(product("affected","days","daily",1,"Affected quantity = duration in days × quantity per day"));
+  relations.push(wasteTime?product("wasteOccurrences","days","wasteDaily",1,"Waste occurrences = duration in days × average occurrences per day"):product("affected","days","daily",1,"Affected quantity = duration in days × quantity per day"));
  }
  if(config.actualKey)relations.push(sum(config.actualKey,"target","difference","Actual = target + difference"),ratio(config.actualKey,"target","targetPct",.01,"Actual = target × percentage of target ÷ 100"),{
   keys:["difference","target","targetPct"],label:"Difference = target × (percentage of target ÷ 100 − 1)",
@@ -56,12 +59,13 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
  }
  if(additional)relations.push(...additional.relations);
  const complements:ComplementRate[]=relations.flatMap(rel=>rel.complement?[rel.complement]:[]);
+ if(wasteTime)complements.push({population:"workHours",components:["nonWasteHours"],rate:"wastePct",label:"Wasted percentage is the complement of non-wasted time"},{population:"workHours",components:["wasteHours"],rate:"nonWastePct",label:"Non-wasted percentage is the complement of wasted time"});
  if(config.fields.Quantity.length)complements.push(
   {population:"total",components:["unaffected"],rate:"affectedPct",label:"Affected rate is the complement of unaffected quantity ÷ total"},
   {population:"total",components:["affected"],rate:"unaffectedPct",label:"Unaffected rate is the complement of affected quantity ÷ total"});
  const algebra=relations.flatMap(rel=>rel.terms?[{keys:rel.keys,label:rel.label,terms:rel.terms}]:[]);
- const rateDenominators:Record<string,string>={affectedPct:"total",unaffectedPct:"total",targetPct:"target",daily:"days",...Object.fromEntries((additional?.undefinedRates??[]).map(x=>[x.rate,x.denominator]))};
- const domain=(key:string):[number,number]=>[key==="difference"||additional?.signedKeys?.includes(key)?-Infinity:0,["affectedPct","unaffectedPct"].includes(key)||additional?.fields.some(f=>f.key===key&&f.unit==="%")&&!additional?.unboundedRateKeys?.includes(key)?100:Infinity];
+ const rateDenominators:Record<string,string>={...(wasteTime?{wastePct:"workHours",nonWastePct:"workHours",wasteDaily:"days",wasteAverage:"wasteOccurrences"}:{}),affectedPct:"total",unaffectedPct:"total",targetPct:"target",daily:"days",...Object.fromEntries((additional?.undefinedRates??[]).map(x=>[x.rate,x.denominator]))};
+ const domain=(key:string):[number,number]=>[key==="difference"||additional?.signedKeys?.includes(key)?-Infinity:0,["affectedPct","unaffectedPct","wastePct","nonWastePct"].includes(key)||additional?.fields.some(f=>f.key===key&&f.unit==="%")&&!additional?.unboundedRateKeys?.includes(key)?100:Infinity];
  const manual:Record<string,number>={},blocked=new Set<string>(),errors=new Set<string>();
  for(const [k,s] of Object.entries(raw)){if(!labels[k]||s.trim()==="")continue;const n=Number(s);if(!isValid(k,n,false,inputEstimated(k))){blocked.add(k);errors.add((labels[k]??k)+": invalid value.");}else manual[k]=n;}
  let values:Record<string,number>={},calculated:Record<string,string>={},estimated=new Set<string>();
@@ -155,6 +159,7 @@ export function solve(config:Config,raw:Figures,additional?:AdditionalEquations,
   if(active("total")&&values.total===0){for(const k of ["affectedPct","unaffectedPct"])if(active(k)){if(k in manual)contradict(["total",k],"Percentages are undefined when total quantity is zero.");else {delete values[k];delete calculated[k];}}}
   if(active("target")&&values.target===0&&active("targetPct")){if("targetPct" in manual)contradict(["target","targetPct"],"Percentage of target is undefined when target is zero.");else{delete values.targetPct;delete calculated.targetPct;}}
   if(active("days")&&values.days===0&&active("daily")){if("daily" in manual)contradict(["days","daily"],"Frequency is undefined for a zero measurement period.");else{delete values.daily;delete calculated.daily;}}
+  if(wasteTime)for(const rate of ["wastePct","nonWastePct","wasteDaily","wasteAverage"]){const denominator=rateDenominators[rate];if(active(denominator)&&values[denominator]===0&&active(rate)){if(rate in manual)contradict([denominator,rate],(labels[rate]??rate)+" is undefined when "+(labels[denominator]??denominator)+" is zero.");else{delete values[rate];delete calculated[rate];}}}
   // Extra checks belong only to active impact equations; the original problem rules remain unchanged.
   const known=Object.fromEntries(Object.entries(values).filter(([key])=>active(key)));
   for(const constraint of additional?.constraints??[])if(constraint.violated(known))contradict(constraint.keys.filter(active),constraint.message);
