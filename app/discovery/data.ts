@@ -261,7 +261,7 @@ export const problems: Problem[] = [
   {
     id: "problem-28",
     name: "Employees overloaded / insufficient time for other work",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["lost-existing-customers"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["lost-existing-customers"], negativeOperationalImpacts["more-unpaid-invoices"]],
     financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
       relationship("problem-28", "inbound", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Answering incoming calls."),
