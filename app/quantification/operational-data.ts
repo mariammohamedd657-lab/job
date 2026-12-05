@@ -7,10 +7,10 @@ import { product, format, type AdditionalEquations, type AdditionalConstraint, t
 export type ImpactField=Field&{shared?:boolean;primary?:boolean;integer?:boolean};
 export type OperationalPanel={id:string;name:string;fields:ImpactField[];primaryKey:string;relations:Relation[];constraints?:AdditionalConstraint[];undefinedRates?:{denominator:string;rate:string}[];example?:Record<string,string>;verified:boolean;populationLinks?:PopulationLink[];estimated?:boolean;inferZeros?:(values:Record<string,number>)=>ZeroInference[]};
 const prefix="negative-operational-";
-type Method="invoice-follow-ups"|"payment-reminders"|"calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads"|"direct-sales-leads"|"direct-sales-qualified"|"direct-sales-booking"|"direct-sales-attendance"|"direct-sales-closes"|"direct-reviews"|"direct-invoices";
+type Method="invoice-follow-ups"|"payment-reminders"|"calls"|"leads"|"qualified"|"reactivation"|"booking"|"attendance"|"slots"|"new-buyers"|"existing-buyers"|"unserved"|"time"|"tasks"|"invoices"|"reviews"|"information"|"direct-leads"|"direct-sales-leads"|"direct-sales-qualified"|"direct-sales-booking"|"direct-sales-attendance"|"direct-sales-closes"|"direct-reactivation"|"direct-reviews"|"direct-invoices";
 // Explicit, reviewed problem-to-impact mapping. Do not infer a method from a similar problem name.
 export const operationalMethods:Record<string,Record<string,Method>>={
- "problem-29":{"lost-leads":"direct-leads","fewer-closes":"direct-sales-closes"},
+ "problem-29":{"lost-leads":"direct-leads","fewer-old-leads-reactivated":"direct-reactivation","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes"},
  "problem-30":{"lost-leads":"direct-leads","lost-qualified-leads":"direct-sales-qualified","fewer-appointments-booked":"direct-sales-booking","fewer-appointments-attended":"direct-sales-attendance","fewer-closes":"direct-sales-closes","more-unpaid-invoices":"direct-invoices"},
  "problem-1":{"lost-leads":"calls"},
  "problem-2":{"lost-leads":"calls"},
@@ -157,6 +157,7 @@ export function operationalPanels(config:Config,selectedIds:readonly string[]):O
    case "direct-sales-booking":return direct("Lost bookings","Bookings");
    case "direct-sales-attendance":return direct("Lost attendance","Appointments");
    case "direct-sales-closes":return direct("Lost closes","Closes");
+   case "direct-reactivation":return direct("Potential reactivations lost","Leads",true);
    case "direct-reviews":return direct("Potential reviews lost","Reviews",true);
    case "direct-invoices":return direct("Additional unpaid invoices","Invoices");
    default:throw new Error("Missing approved operational configuration: "+config.id+" / "+impact.id);
