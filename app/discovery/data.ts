@@ -75,7 +75,7 @@ export const problems: Problem[] = [
   {
     id: "problem-30",
     name: "Language barriers",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["more-unpaid-invoices"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["lost-existing-customers"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"]],
     solutions: [relationship("problem-30", "inbound", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "speed", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "revival", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "guardian", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "support", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "payments", "conditional", "Applies to the selected activity only when the required language is supported."), relationship("problem-30", "reviews", "conditional", "Applies to the selected activity only when the required language is supported.")],
     links: [],
@@ -116,7 +116,7 @@ export const problems: Problem[] = [
   {
     id: "problem-4",
     name: "Failed call transfers",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-closes"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-4", "inbound", "conditional", "Routes urgent incoming calls to staff according to configured routing rules."),
