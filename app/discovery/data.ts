@@ -190,7 +190,7 @@ export const problems: Problem[] = [
   {
     id: "problem-12",
     name: "Missed appointment reminders / unconfirmed appointments",
-    operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["unused-appointment-slots"]],
+    operationalImpacts: [negativeOperationalImpacts["fewer-appointments-attended"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-staffing-costs"]],
     solutions: [
       relationship("problem-12", "guardian", "direct", "Direct match."),
@@ -231,7 +231,7 @@ export const problems: Problem[] = [
   {
     id: "problem-24",
     name: "Buyers not asked for reviews",
-    operationalImpacts: [negativeOperationalImpacts["fewer-customer-reviews"], negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["higher-cost-per-customer"]],
     solutions: [
       relationship("problem-24", "reviews", "direct", "Direct match."),
@@ -242,7 +242,7 @@ export const problems: Problem[] = [
     id: "problem-25",
     name: "Missing call recordings / transcripts / quality scores",
     operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
-    financialImpacts: [],
+    financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"]],
     solutions: [
       relationship("problem-25", "dashboard", "direct", "Provides access to call activity, recordings, transcripts and outcomes."),
     ],
@@ -251,7 +251,7 @@ export const problems: Problem[] = [
   {
     id: "problem-26",
     name: "Inaccurate contact details / deal stages / call outcomes / next steps in CRM",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"]],
     financialImpacts: [negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["wasted-marketing-spend"]],
     solutions: [
       relationship("problem-26", "crm", "direct", "Records collected information and call outcomes through configured CRM connections."),
@@ -261,7 +261,7 @@ export const problems: Problem[] = [
   {
     id: "problem-28",
     name: "Employees overloaded / insufficient time for other work",
-    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["more-unpaid-invoices"]],
+    operationalImpacts: [negativeOperationalImpacts["lost-leads"], negativeOperationalImpacts["fewer-old-leads-reactivated"], negativeOperationalImpacts["lost-qualified-leads"], negativeOperationalImpacts["fewer-appointments-booked"], negativeOperationalImpacts["fewer-appointments-attended"], negativeOperationalImpacts["fewer-closes"], negativeOperationalImpacts["lost-existing-customers"]],
     financialImpacts: [negativeFinancialImpacts["higher-staffing-costs"], negativeFinancialImpacts["wasted-staffing-costs"], negativeFinancialImpacts["lost-potential-revenue"], negativeFinancialImpacts["delayed-cash-collection"], negativeFinancialImpacts["money-lost-from-unpaid-invoices"], negativeFinancialImpacts["higher-collection-costs"]],
     solutions: [
       relationship("problem-28", "inbound", "conditional", "Each solution applies only if its specific tasks contribute to the staff's workload. Answering incoming calls."),
